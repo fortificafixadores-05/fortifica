@@ -7,8 +7,9 @@ interface Props {
   lead?: string;
   crumbs?: { href?: string; label: string }[];
   photo?: ImageMetadata;
+  destaque?: string; // imagem da peça que gira no topo (páginas de linha)
 }
-const { eyebrow, title, lead, crumbs, photo } = Astro.props;
+const { eyebrow, title, lead, crumbs, photo, destaque } = Astro.props;
 ---
 
 <section class="page-hero is-dark" data-dark>
@@ -19,6 +20,7 @@ const { eyebrow, title, lead, crumbs, photo } = Astro.props;
       </div>
     )
   }
+  <canvas class="hero-cena" data-cena="nuvem" data-destaque={destaque} aria-hidden="true"></canvas>
   <div class="container">
     {
       crumbs && (
@@ -38,3 +40,7 @@ const { eyebrow, title, lead, crumbs, photo } = Astro.props;
     <slot />
   </div>
 </section>
+
+<script>
+  import '../scripts/cena3d';
+</script>

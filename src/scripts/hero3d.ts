@@ -2,30 +2,27 @@
 // topo, arruelas e porcas sobem girando por trás, e a câmera dá a volta na peça.
 import {
   ACESFilmicToneMapping,
-  BoxGeometry,
-  CanvasTexture,
   Color,
-  CylinderGeometry,
   DirectionalLight,
-  ExtrudeGeometry,
   Fog,
+  FrontSide,
   Group,
   HemisphereLight,
   Mesh,
-  MeshStandardMaterial,
-  Path,
+  MeshPhysicalMaterial,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
   PointLight,
-  RepeatWrapping,
   Scene,
-  Shape,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
   type Material,
+  type Object3D,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { arruela, estudio, materialAco, parafuso, porca, texturaEscovada } from '../three/pecas';
 
 const sec = document.querySelector<HTMLElement>('[data-hero3d]');
 
@@ -53,92 +50,88 @@ if (sec) {
     renderer.toneMappingExposure = 1.05;
 
     const scene = new Scene();
-    const fundo = new Color('#17181b');
+    const fundo = new Color('#141518');
     scene.fog = new Fog(fundo, 20, 56);
     const pmrem = new PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = pmrem.fromScene(estudio(true), 0.02).texture;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFSoftShadowMap;
 
     const camera = new PerspectiveCamera(32, 1, 0.1, 120);
 
-    // ---------- materiais
-    const listras = (() => {
-      const c = document.createElement('canvas');
-      c.width = 8;
-      c.height = 64;
-      const g = c.getContext('2d')!;
-      g.fillStyle = '#808080';
-      g.fillRect(0, 0, 8, 64);
-      for (let y = 0; y < 64; y += 8) {
-        const gr = g.createLinearGradient(0, y, 0, y + 8);
-        gr.addColorStop(0, '#202020');
-        gr.addColorStop(0.5, '#f0f0f0');
-        gr.addColorStop(1, '#202020');
-        g.fillStyle = gr;
-        g.fillRect(0, y, 8, 8);
-      }
-      const t = new CanvasTexture(c);
-      t.wrapS = t.wrapT = RepeatWrapping;
-      t.repeat.set(1, 7);
-      return t;
-    })();
-
-    const aco = new MeshStandardMaterial({ color: '#d4d8dd', metalness: 1, roughness: 0.28 });
-    const rosca = new MeshStandardMaterial({ color: '#c9ced4', metalness: 1, roughness: 0.38, bumpMap: listras, bumpScale: 2.2 });
-    const zinco = new MeshStandardMaterial({ color: '#b9bfc6', metalness: 1, roughness: 0.34 });
-    const perfil = new MeshStandardMaterial({ color: '#3b3f46', metalness: 0.55, roughness: 0.5 });
-    const chapa = new MeshStandardMaterial({ color: '#e0661a', metalness: 0.35, roughness: 0.45 });
+    // ---------- materiais: aço pintado (perfis), chapa galvanizada e fixadores zincados
+    const rugPerfil = texturaEscovada(21);
+    rugPerfil.repeat.set(3, 3);
+    const perfil = new MeshPhysicalMaterial({
+      color: '#4a4f57',
+      metalness: 0.45,
+      roughness: 0.62,
+      roughnessMap: rugPerfil,
+      bumpMap: rugPerfil,
+      bumpScale: 0.6,
+      clearcoat: 0.15,
+      clearcoatRoughness: 0.6,
+    });
+    const chapa = new MeshPhysicalMaterial({
+      color: '#8b9097',
+      metalness: 0.85,
+      roughness: 0.42,
+      roughnessMap: texturaEscovada(5),
+      envMapIntensity: 0.9,
+    });
+    const aco = materialAco('zincado', 2);
+    aco.side = FrontSide;
 
     // ---------- estrutura: pilar (I) + viga (I) + chapa de topo
     const estrutura = new Group();
     scene.add(estrutura);
     const caixa = (w: number, h: number, d: number, m: Material, x = 0, y = 0, z = 0) => {
-      const mesh = new Mesh(new BoxGeometry(w, h, d), m);
+      const mesh = new Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(0.03, w / 4, h / 4, d / 4)), m);
       mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
       estrutura.add(mesh);
       return mesh;
     };
     const H = 18;
-    // pilar: mesas viradas para +z / -z
     caixa(3.4, H, 0.26, perfil, 0, 0, 1.45);
     caixa(3.4, H, 0.26, perfil, 0, 0, -1.45);
     caixa(0.2, H, 2.64, perfil, 0, 0, 0);
-    // chapa de topo da viga, encostada na mesa do pilar
     const zChapa = 1.58 + 0.16;
     caixa(3.0, 4.6, 0.32, chapa, 0, 0, zChapa);
-    // viga saindo em +z
     const L = 7.5;
     const zViga = zChapa + 0.16 + L / 2;
     caixa(2.6, 0.24, L, perfil, 0, 1.75, zViga);
     caixa(2.6, 0.24, L, perfil, 0, -1.75, zViga);
     caixa(0.18, 3.26, L, perfil, 0, 0, zViga);
-    // enrijecedores do pilar
     caixa(1.5, 0.18, 2.64, perfil, 0.85, 1.75, 0);
     caixa(1.5, 0.18, 2.64, perfil, -0.85, 1.75, 0);
     caixa(1.5, 0.18, 2.64, perfil, 0.85, -1.75, 0);
     caixa(1.5, 0.18, 2.64, perfil, -0.85, -1.75, 0);
 
-    // ---------- conjuntos parafuso + arruela + porca
-    const hexHead = new CylinderGeometry(0.34, 0.34, 0.24, 6).rotateX(Math.PI / 2);
-    const corpo = new CylinderGeometry(0.17, 0.17, 0.75, 28).rotateX(Math.PI / 2);
-    const fio = new CylinderGeometry(0.17, 0.17, 0.75, 28, 1, true).rotateX(Math.PI / 2);
-    const arruelaGeo = (() => {
-      const s = new Shape().absarc(0, 0, 0.36, 0, Math.PI * 2, false);
-      s.holes.push(new Path().absarc(0, 0, 0.19, 0, Math.PI * 2, true));
-      return new ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false, curveSegments: 36 });
-    })();
-    const porcaGeo = (() => {
-      const s = new Shape();
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-        const x = Math.cos(a) * 0.34;
-        const y = Math.sin(a) * 0.34;
-        if (k === 0) s.moveTo(x, y);
-        else s.lineTo(x, y);
-      }
-      s.closePath();
-      s.holes.push(new Path().absarc(0, 0, 0.17, 0, Math.PI * 2, true));
-      return new ExtrudeGeometry(s, { depth: 0.28, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 2, curveSegments: 24 });
-    })();
+    // ---------- conjuntos parafuso + arruela + porca (modelos com rosca de verdade)
+    const D = 0.34; // diâmetro do parafuso na cena
+    const sombra = (o: Object3D) => {
+      o.traverse((m) => {
+        m.castShadow = true;
+        m.receiveShadow = true;
+      });
+      return o;
+    };
+    const moldeParafuso = parafuso({ comprimento: 4.6, rosca: 2.2, pesado: true, material: aco, leve: true });
+    moldeParafuso.scale.setScalar(D);
+    moldeParafuso.rotation.x = Math.PI / 2; // cabeça para +z
+    const moldePorca = porca({ pesada: true, material: aco, leve: true });
+    moldePorca.scale.setScalar(D);
+    moldePorca.rotation.x = -Math.PI / 2; // corpo para -z
+    const moldeArruela = arruela({ material: aco });
+    moldeArruela.scale.setScalar(D);
+    moldeArruela.rotation.x = -Math.PI / 2;
+    const novo = (molde: Object3D) => {
+      const g = new Group();
+      g.add(sombra(molde.clone()));
+      return g;
+    };
 
     const zFace = zChapa + 0.16; // face externa da chapa
     const zTras = 1.45 - 0.13; // face interna da mesa do pilar
@@ -150,45 +143,28 @@ if (sec) {
       [-0.95, -1.45],
       [0.95, -1.45],
     ];
-    type Conjunto = { parafuso: Group; arruela: Mesh; porca: Mesh; ancora: Vector3 };
+    type Conjunto = { parafuso: Group; arruela: Group; porca: Group };
     const conjuntos: Conjunto[] = furos.map(([x, y]) => {
-      const parafuso = new Group();
-      const cabeca = new Mesh(hexHead, aco);
-      cabeca.position.z = 0.12;
-      const liso = new Mesh(corpo, aco);
-      liso.position.z = -0.375;
-      const roscado = new Mesh(fio, rosca);
-      roscado.position.z = -1.12;
-      parafuso.add(cabeca, liso, roscado);
-      parafuso.position.set(x, y, zFace);
-      const arruela = new Mesh(arruelaGeo, zinco);
-      arruela.position.set(x, y, zTras - 0.06);
-      const porca = new Mesh(porcaGeo, zinco);
-      porca.position.set(x, y, zTras - 0.06 - 0.3);
-      estrutura.add(parafuso, arruela, porca);
-      return { parafuso, arruela, porca, ancora: new Vector3(x, y, zFace) };
+      const p = novo(moldeParafuso);
+      p.position.set(x, y, zFace);
+      const a = novo(moldeArruela);
+      a.position.set(x, y, zTras - 0.06);
+      const n = novo(moldePorca);
+      n.position.set(x, y, zTras - 0.36);
+      estrutura.add(p, a, n);
+      return { parafuso: p, arruela: a, porca: n };
     });
 
     // ---------- peças soltas ao fundo (profundidade)
     const soltas = new Group();
     scene.add(soltas);
-    const nSoltas = celular ? 10 : 22;
+    const nSoltas = celular ? 8 : 18;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     for (let i = 0; i < nSoltas; i++) {
-      const g = new Group();
       const tipo = i % 3;
-      if (tipo === 0) {
-        const c = new Mesh(hexHead, aco);
-        c.position.z = 0.12;
-        const s1 = new Mesh(corpo, aco);
-        s1.position.z = -0.375;
-        const s2 = new Mesh(fio, rosca);
-        s2.position.z = -1.12;
-        g.add(c, s1, s2);
-      } else if (tipo === 1) g.add(new Mesh(porcaGeo, zinco));
-      else g.add(new Mesh(arruelaGeo, zinco));
-      const esc = rnd(1.4, 3.2);
-      g.scale.setScalar(esc);
+      const g = novo(tipo === 0 ? moldeParafuso : tipo === 1 ? moldePorca : moldeArruela);
+      g.traverse((m) => (m.castShadow = false));
+      g.scale.setScalar(rnd(1.6, 3.4));
       const lado = i % 2 ? 1 : -1;
       g.position.set(lado * rnd(7, 20), rnd(-9, 9), rnd(-30, -6));
       g.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6));
@@ -198,15 +174,26 @@ if (sec) {
       soltas.add(g);
     }
 
-    // ---------- luzes: chave fria + contraluz laranja
-    scene.add(new HemisphereLight('#c9d2dc', '#24201c', 0.35));
-    const chave = new DirectionalLight('#ffffff', 2.2);
-    chave.position.set(8, 12, 14);
+    // ---------- luzes: chave fria com sombra + contraluz laranja
+    scene.add(new HemisphereLight('#c9d2dc', '#1c1a18', 0.25));
+    const chave = new DirectionalLight('#ffffff', 2.6);
+    chave.position.set(7, 10, 12);
+    chave.castShadow = true;
+    chave.shadow.mapSize.set(celular ? 1024 : 2048, celular ? 1024 : 2048);
+    chave.shadow.camera.left = -6;
+    chave.shadow.camera.right = 6;
+    chave.shadow.camera.top = 6;
+    chave.shadow.camera.bottom = -6;
+    chave.shadow.camera.near = 2;
+    chave.shadow.camera.far = 40;
+    chave.shadow.bias = -0.0004;
+    chave.shadow.normalBias = 0.02;
+    chave.shadow.radius = 4;
     scene.add(chave);
-    const recorte = new DirectionalLight('#ff7a1a', 3.2);
+    const recorte = new DirectionalLight('#ff7a1a', 3.4);
     recorte.position.set(-10, 4, -12);
     scene.add(recorte);
-    const brilho = new PointLight('#ff6a00', 40, 26, 1.6);
+    const brilho = new PointLight('#ff6a00', 30, 26, 1.6);
     brilho.position.set(-4, -3, 6);
     scene.add(brilho);
 
@@ -270,9 +257,9 @@ if (sec) {
         const n = faixa(ini + 0.09, ini + 0.17, p);
         c.parafuso.position.z = zFace + (1 - b) * 9;
         c.parafuso.visible = b > 0.001;
-        c.arruela.position.z = zTras - 0.06 - (1 - w) * 4;
+        c.arruela.position.z = zTras - (1 - w) * 4;
         c.arruela.visible = w > 0.001;
-        c.porca.position.z = zTras - 0.36 - (1 - saida(n)) * 5;
+        c.porca.position.z = zTras - 0.06 - (1 - saida(n)) * 5;
         c.porca.rotation.z = (1 - n) * Math.PI * 6;
         c.porca.visible = n > 0.001;
         if (n >= 1) prontos++;

@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import Background from '../components/Background.astro';
 import Icon from '../components/Icon.astro';
+import marca from '../assets/marca-claro.svg';
 import { SITE, waLink } from '../data/site';
 
 interface Props {
@@ -55,9 +56,23 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (sessionStorage.getItem('fx-cortina') === '1') {
+          sessionStorage.removeItem('fx-cortina');
+          document.documentElement.classList.add('cortina-chegada');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <div class="cortina" aria-hidden="true">
+      <div class="cortina-painel">
+        <img src={marca.src} alt="" width="64" height="64" />
+        <span class="cortina-barra"><i></i></span>
+      </div>
+    </div>
     <Background />
     <Header solid={solidHeader} />
     <main id="conteudo">

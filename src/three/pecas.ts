@@ -1,0 +1,410 @@
+// Modelos 3D dos fixadores (parafuso, porca, arruela, barra roscada) com rosca helicoidal de verdade,
+// cabeça sextavada com chanfro de 30° e materiais de aço. Usado pelas imagens do catálogo e pela home.
+// Unidade: diâmetro nominal = 1.
+import {
+  BoxGeometry,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  Scene,
+  BackSide,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  CircleGeometry,
+  Color,
+  CylinderGeometry,
+  DoubleSide,
+  Group,
+  LatheGeometry,
+  Mesh,
+  MeshPhysicalMaterial,
+  RepeatWrapping,
+  RingGeometry,
+  SRGBColorSpace,
+  Vector2,
+  type Material,
+} from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const TAU = Math.PI * 2;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+// ---------------------------------------------------------------- texturas procedurais
+function ruido(tam: number, semente: number, desenhar: (g: CanvasRenderingContext2D, r: () => number) => void) {
+  let s = semente;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const c = document.createElement('canvas');
+  c.width = c.height = tam;
+  const g = c.getContext('2d')!;
+  desenhar(g, r);
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Rugosidade com riscos finos de usinagem (escovado) e manchas leves. */
+export function texturaEscovada(semente = 3) {
+  return ruido(512, semente, (g, r) => {
+    g.fillStyle = '#7a7a7a';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) {
+      const v = Math.floor(90 + r() * 90);
+      g.strokeStyle = `rgba(${v},${v},${v},${0.08 + r() * 0.18})`;
+      g.lineWidth = 0.5 + r() * 1.2;
+      const y = r() * 512;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(512, y + (r() - 0.5) * 3);
+      g.stroke();
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = r() * 512;
+      const y = r() * 512;
+      const rad = 20 + r() * 80;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      const v = r() > 0.5 ? 255 : 0;
+      gr.addColorStop(0, `rgba(${v},${v},${v},0.07)`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+  });
+}
+
+/** Cor com leves variações (zinco/galvanizado tem pequenas manchas). */
+export function texturaZinco(semente = 11) {
+  const t = ruido(512, semente, (g, r) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 900; i++) {
+      const x = r() * 512;
+      const y = r() * 512;
+      const rad = 4 + r() * 26;
+      const v = Math.floor(205 + r() * 50);
+      g.fillStyle = `rgba(${v},${v},${Math.min(255, v + 4)},0.18)`;
+      g.beginPath();
+      g.arc(x, y, rad, 0, TAU);
+      g.fill();
+    }
+  });
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+export type Acabamento = 'zincado' | 'galvanizado' | 'inox' | 'preto';
+
+export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
+  const rug = texturaEscovada();
+  rug.repeat.set(repetir, repetir);
+  const base: Record<Acabamento, { cor: string; rug: number; clear: number }> = {
+    zincado: { cor: '#cfd3d8', rug: 0.3, clear: 0.25 },
+    galvanizado: { cor: '#b4b9bf', rug: 0.46, clear: 0 },
+    inox: { cor: '#dde0e3', rug: 0.2, clear: 0.4 },
+    preto: { cor: '#3d4046', rug: 0.42, clear: 0.3 },
+  };
+  const b = base[acab];
+  const m = new MeshPhysicalMaterial({
+    color: new Color(b.cor),
+    metalness: 1,
+    roughness: b.rug,
+    roughnessMap: rug,
+    clearcoat: b.clear,
+    clearcoatRoughness: 0.35,
+    envMapIntensity: 1.15,
+    side: DoubleSide,
+  });
+  return m;
+}
+
+// ---------------------------------------------------------------- rosca helicoidal
+/**
+ * Superfície roscada ao longo de +y, de y0 a y1. Perfil trapezoidal (ISO/UNC) com crista e raiz planas.
+ * entradaInicio/entradaFim: chanfro de 45° nas pontas. saidaInicio: a rosca "nasce" do corpo liso.
+ */
+export function geometriaRosca(o: {
+  r: number;
+  passo: number;
+  y0: number;
+  y1: number;
+  interna?: boolean;
+  chanfroInicio?: boolean;
+  chanfroFim?: boolean;
+  saidaInicio?: boolean;
+  seg?: number;
+  porPasso?: number;
+}) {
+  const { r, passo, y0, y1 } = o;
+  const prof = passo * 0.54;
+  const rMin = r - prof;
+  const N = o.seg ?? 120;
+  const porPasso = o.porPasso ?? 20;
+  const linhas = Math.max(2, Math.ceil(((y1 - y0) / passo) * porPasso));
+  const pos = new Float32Array((N + 1) * (linhas + 1) * 3);
+  const perfil = (t: number) => {
+    // 0 = raiz, 1 = crista
+    if (t < 0.125) return 1;
+    if (t < 0.4375) return 1 - (t - 0.125) / 0.3125;
+    if (t < 0.6875) return 0;
+    return (t - 0.6875) / 0.3125;
+  };
+  let k = 0;
+  for (let j = 0; j <= linhas; j++) {
+    const y = y0 + ((y1 - y0) * j) / linhas;
+    for (let i = 0; i <= N; i++) {
+      const th = (TAU * i) / N;
+      let f = (y / passo + th / TAU) % 1;
+      if (f < 0) f += 1;
+      let p = perfil(f);
+      // suaviza levemente as quinas do perfil
+      p = p * p * (3 - 2 * p) * 0.35 + p * 0.65;
+      let rr: number;
+      if (o.interna) {
+        rr = rMin + prof * (1 - p) + prof * 0.12; // furo da porca: crista para dentro
+      } else {
+        rr = rMin + prof * p;
+        if (o.saidaInicio) {
+          const s = clamp((y - y0) / (passo * 1.6), 0, 1);
+          rr = r - (r - rr) * s;
+        }
+        if (o.chanfroInicio) rr = Math.min(rr, rMin - passo * 0.05 + (y - y0));
+        if (o.chanfroFim) rr = Math.min(rr, rMin - passo * 0.05 + (y1 - y));
+      }
+      pos[k++] = Math.cos(th) * rr;
+      pos[k++] = y;
+      pos[k++] = -Math.sin(th) * rr;
+    }
+  }
+  const idx: number[] = [];
+  for (let j = 0; j < linhas; j++) {
+    for (let i = 0; i < N; i++) {
+      const a = j * (N + 1) + i;
+      const b = a + 1;
+      const c = a + (N + 1);
+      const d = c + 1;
+      if (o.interna) idx.push(a, c, b, b, c, d);
+      else idx.push(a, b, c, b, d, c);
+    }
+  }
+  let g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g = mergeVertices(g, 1e-5);
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------------------------------------------------------------- sextavado com chanfro
+/** Prisma sextavado (eixo y, de 0 a h) com chanfro cônico de 30° em cima e/ou embaixo. */
+export function geometriaSextavado(o: { s: number; h: number; chanfroTopo?: boolean; chanfroBase?: boolean; seg?: number }) {
+  const a = o.s / 2; // apótema
+  const M = o.seg ?? 6 * 28;
+  const rc = a * 0.97; // diâmetro onde o chanfro começa
+  const k = 1 / Math.tan(Math.PI / 6); // 30°
+  // linhas mais densas perto das bordas, onde o chanfro desenha os arcos
+  const ys: number[] = [];
+  const nB = 26;
+  for (let i = 0; i <= nB; i++) ys.push(((a / Math.cos(Math.PI / 6) - rc) / k) * 1.15 * (i / nB));
+  const yb = ys[ys.length - 1];
+  const meio = o.h - 2 * yb;
+  for (let i = 1; i < 4; i++) ys.push(yb + (meio * i) / 4);
+  for (let i = nB; i >= 0; i--) ys.push(o.h - ((a / Math.cos(Math.PI / 6) - rc) / k) * 1.15 * (i / nB));
+  const pos: number[] = [];
+  for (const y of ys) {
+    for (let i = 0; i <= M; i++) {
+      const th = (TAU * i) / M;
+      const loc = ((th + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6;
+      let r = a / Math.cos(loc);
+      if (o.chanfroTopo) r = Math.min(r, rc + (o.h - y) * k);
+      if (o.chanfroBase) r = Math.min(r, rc + y * k);
+      pos.push(Math.cos(th) * r, y, -Math.sin(th) * r);
+    }
+  }
+  const idx: number[] = [];
+  for (let j = 0; j < ys.length - 1; j++) {
+    for (let i = 0; i < M; i++) {
+      const p = j * (M + 1) + i;
+      const q = p + M + 1;
+      idx.push(p, p + 1, q, p + 1, q + 1, q);
+    }
+  }
+  let g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setIndex(idx);
+  g = mergeVertices(g, 1e-5);
+  g.computeVertexNormals();
+  return { geo: g, rTopo: o.chanfroTopo ? rc : a, rBase: o.chanfroBase ? rc : a };
+}
+
+/** Face plana sextavada (no plano y = 0), mesmos vértices do prisma; normal para baixo. */
+function tampaSextavada(a: number, M = 6 * 28) {
+  const pos: number[] = [0, 0, 0];
+  for (let i = 0; i <= M; i++) {
+    const th = (TAU * i) / M;
+    const loc = ((th + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6;
+    const r = a / Math.cos(loc);
+    pos.push(Math.cos(th) * r, 0, -Math.sin(th) * r);
+  }
+  const idx: number[] = [];
+  for (let i = 1; i <= M; i++) idx.push(0, i, i + 1);
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------------------------------------------------------------- peças
+export type OpParafuso = {
+  comprimento?: number; // corpo, em diâmetros
+  rosca?: number; // comprimento roscado; = comprimento → rosca total
+  pesado?: boolean; // cabeça estrutural (A325)
+  passo?: number;
+  material: Material;
+  leve?: boolean; // menos polígonos (animações em tempo real)
+};
+
+/** Parafuso sextavado. Cabeça para +y, ponta em y = -comprimento. */
+export function parafuso(o: OpParafuso) {
+  const L = o.comprimento ?? 4.5;
+  const Lr = Math.min(L, o.rosca ?? L);
+  const passo = o.passo ?? 0.135;
+  const s = o.pesado ? 1.625 : 1.5;
+  const kc = o.pesado ? 0.63 : 0.65;
+  const g = new Group();
+  const q = o.leve ? { seg: 40, porPasso: 8 } : {};
+  const cab = geometriaSextavado({ s, h: kc, chanfroTopo: true, seg: o.leve ? 6 * 10 : undefined });
+  const cabeca = new Mesh(cab.geo, o.material);
+  g.add(cabeca);
+  const topo = new Mesh(new CircleGeometry(cab.rTopo + 0.002, 120).rotateX(-Math.PI / 2), o.material);
+  topo.position.y = kc;
+  g.add(topo);
+  // face de apoio (arruela integrada) embaixo da cabeça
+  const apoio = new Mesh(new CylinderGeometry(s * 0.47, s * 0.47, 0.035, 120), o.material);
+  apoio.position.y = -0.0175;
+  g.add(apoio);
+  const fundo = new Mesh(tampaSextavada(s / 2), o.material);
+  fundo.position.y = 0.0005;
+  g.add(fundo);
+
+  const liso = L - Lr;
+  if (liso > 0.01) {
+    const corpo = new Mesh(new CylinderGeometry(0.5, 0.5, liso, 120, 1, true), o.material);
+    corpo.position.y = -liso / 2 - 0.035;
+    g.add(corpo);
+  }
+  const yFim = -L;
+  const yIni = -L + Lr - (liso > 0.01 ? 0.035 : 0.035);
+  const rosca = new Mesh(
+    geometriaRosca({ r: 0.5, passo, y0: yFim, y1: yIni, chanfroInicio: true, ...q }),
+    o.material,
+  );
+  g.add(rosca);
+  const ponta = new Mesh(new CircleGeometry(0.5 - passo * 0.6, 120).rotateX(Math.PI / 2), o.material);
+  ponta.position.y = yFim;
+  g.add(ponta);
+  return g;
+}
+
+/** Barra roscada ao longo de y, centrada na origem. */
+export function barraRoscada(o: { comprimento?: number; passo?: number; material: Material }) {
+  const L = o.comprimento ?? 9;
+  const passo = o.passo ?? 0.135;
+  const g = new Group();
+  g.add(new Mesh(geometriaRosca({ r: 0.5, passo, y0: -L / 2, y1: L / 2, chanfroInicio: true, chanfroFim: true, porPasso: 16 }), o.material));
+  for (const y of [-L / 2, L / 2]) {
+    const t = new Mesh(new CircleGeometry(0.5 - passo * 0.6, 120).rotateX(y < 0 ? Math.PI / 2 : -Math.PI / 2), o.material);
+    t.position.y = y;
+    g.add(t);
+  }
+  return g;
+}
+
+/** Porca sextavada (furo no eixo y), de y = 0 a y = altura. */
+export function porca(o: { pesada?: boolean; passo?: number; material: Material; leve?: boolean }) {
+  const s = o.pesada ? 1.625 : 1.5;
+  const h = o.pesada ? 0.98 : 0.84;
+  const passo = o.passo ?? 0.135;
+  const g = new Group();
+  const hex = geometriaSextavado({ s, h, chanfroTopo: true, chanfroBase: true, seg: o.leve ? 6 * 10 : undefined });
+  g.add(new Mesh(hex.geo, o.material));
+  const rFuro = 0.5 - passo * 0.54 + passo * 0.12;
+  const esc = 0.07; // escareado da entrada do furo
+  for (const [y, sinal] of [
+    [h, 1],
+    [0, -1],
+  ] as const) {
+    const face = new Mesh(new RingGeometry(rFuro + esc + 0.02, hex.rTopo + 0.002, 120, 1).rotateX(sinal > 0 ? -Math.PI / 2 : Math.PI / 2), o.material);
+    face.position.y = y;
+    g.add(face);
+    // cone do escareado
+    const pts = [new Vector2(rFuro + esc + 0.02, 0), new Vector2(rFuro + 0.04, -esc)];
+    const cone = new Mesh(new LatheGeometry(sinal > 0 ? pts : pts.reverse(), 120), o.material);
+    cone.material = o.material;
+    if (sinal > 0) cone.position.y = y;
+    else {
+      cone.rotation.x = Math.PI;
+      cone.position.y = y;
+    }
+    g.add(cone);
+  }
+  const furo = new Mesh(geometriaRosca({ r: 0.5, passo, y0: 0.06, y1: h - 0.06, interna: true, ...(o.leve ? { seg: 40, porPasso: 8 } : {}) }), o.material);
+  g.add(furo);
+  return g;
+}
+
+/** Arruela lisa (eixo y), de y = 0 a y = espessura. */
+export function arruela(o: { externo?: number; espessura?: number; material: Material }) {
+  const R = (o.externo ?? 2.05) / 2;
+  const ri = 0.55;
+  const e = o.espessura ?? 0.17;
+  const q = 0.018; // arredondamento das quinas
+  const pts: Vector2[] = [];
+  const canto = (cx: number, cy: number, a0: number) => {
+    for (let i = 0; i <= 5; i++) {
+      const a = a0 + (i / 5) * (Math.PI / 2);
+      pts.push(new Vector2(cx + Math.cos(a) * q, cy + Math.sin(a) * q));
+    }
+  };
+  // contorno no sentido anti-horário visto de fora: furo embaixo → borda externa embaixo → em cima → furo em cima
+  canto(ri + q, q, Math.PI);
+  canto(R - q, q, -Math.PI / 2);
+  canto(R - q, e - q, 0);
+  canto(ri + q, e - q, Math.PI / 2);
+  pts.push(pts[0].clone());
+  let geo: BufferGeometry = new LatheGeometry(pts.reverse(), 160);
+  geo.deleteAttribute('normal');
+  geo.deleteAttribute('uv');
+  geo = mergeVertices(geo, 1e-5);
+  geo.computeVertexNormals();
+  const m = new Mesh(geo, o.material);
+  (o.material as MeshPhysicalMaterial).side = DoubleSide;
+  const g = new Group();
+  g.add(m);
+  return g;
+}
+
+/**
+ * Estúdio fotográfico para reflexos: fundo escuro e softboxes brancas (como foto de catálogo).
+ * Use com PMREMGenerator.fromScene(estudio()).
+ */
+export function estudio(quente = false) {
+  const sc = new Scene();
+  const sala = new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: '#7d8187', side: BackSide }));
+  sc.add(sala);
+  const luz = (w: number, h: number, x: number, y: number, z: number, cor: string, f = 1) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(f), side: DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    sc.add(m);
+  };
+  luz(18, 8, 0, 13, 2, '#ffffff', 2.6); // teto
+  luz(6, 16, -13, 2, 4, '#ffffff', 2.2); // lateral esquerda
+  luz(5, 16, 13, 1, -2, '#ffffff', 1.6); // lateral direita
+  luz(16, 5, 0, -2, 13, '#f2f5f9', 1.5); // frente
+  luz(16, 1.2, 0, 3.5, 13, '#101114', 1); // faixas escuras: dão o contraste do metal
+  luz(1.4, 16, 9, 0, 9, '#101114', 1);
+  luz(18, 6, 0, -13, 0, '#26282c', 1); // chão
+  luz(6, 6, 6, 6, -13, quente ? '#ff7a1a' : '#ffffff', quente ? 2.4 : 1.0); // contra-luz
+  return sc;
+}

@@ -51,6 +51,10 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             data-pdp-img
             style={`view-transition-name: prod-${p.slug}; view-transition-class: prod-img`}
           />
+          {typeof p.image === 'string' && !p.image.startsWith('http') && (
+            <canvas class="pdp-3d" data-cena="peca" data-peca={p.image} aria-label={`Modelo 3D: ${p.titulo}`} role="img"></canvas>
+          )}
+          <span class="pdp-hint mono" aria-hidden="true">Arraste para girar</span>
           <div class="pdp-tags">
             <span class="chip">{p.norma}</span>
             <span class="chip chip-neutral">{p.linha.singular}</span>
@@ -227,6 +231,39 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     filter: drop-shadow(0 30px 30px rgba(20, 22, 26, 0.28));
     transition: transform 0.2s linear;
   }
+  .pdp-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease);
+  }
+  .pdp-media:global(.arrastando) .pdp-3d {
+    cursor: grabbing;
+  }
+  .pdp-media:global(.peca-pronta) .pdp-3d {
+    opacity: 1;
+  }
+  .pdp-media:global(.peca-pronta) :global([data-pdp-img]) {
+    opacity: 0;
+  }
+  .pdp-hint {
+    position: absolute;
+    top: 22px;
+    right: 18px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .pdp-media:global(.peca-pronta) .pdp-hint {
+    opacity: 1;
+  }
   .pdp-tags {
     position: absolute;
     left: 18px;
@@ -353,6 +390,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
 </style>
 
 <script>
+    import '../../../scripts/cena3d';
   import { addItem, productCode, flyToCart, toast } from '../../../scripts/cart';
 
   const form = document.querySelector<HTMLFormElement>('[data-config]');

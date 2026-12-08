@@ -21,6 +21,34 @@ export const lockScroll = (on: boolean) => {
 };
 (window as any).__lockScroll = lockScroll;
 
+/* ---------- Transição entre páginas ---------- */
+if (!reduce) {
+  const html = document.documentElement;
+  // remove a classe de chegada quando a animação termina
+  if (html.classList.contains('cortina-chegada')) {
+    setTimeout(() => html.classList.remove('cortina-chegada'), 1300);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.dataset.semTransicao !== undefined) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // âncora na mesma página
+    if (url.pathname.startsWith('/admin')) return;
+    e.preventDefault();
+    try {
+      sessionStorage.setItem('fx-cortina', '1');
+    } catch {}
+    html.classList.add('cortina-saida');
+    setTimeout(() => (location.href = url.href), 560);
+  });
+  // voltar/avançar do navegador (cache de página): tira a cortina
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) html.classList.remove('cortina-saida', 'cortina-chegada');
+  });
+}
+
 /* ---------- Header ---------- */
 const header = document.querySelector<HTMLElement>('[data-header]');
 const escuros = [...document.querySelectorAll<HTMLElement>('[data-dark]')];
@@ -39,6 +67,10 @@ const onScroll = () => {
 };
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+// depois da cortina de chegada a página volta ao lugar: recalcula a cor do header
+setTimeout(onScroll, 400);
+setTimeout(onScroll, 1250);
 
 /* Mega menu */
 const mega = document.querySelector<HTMLElement>('[data-mega]');
