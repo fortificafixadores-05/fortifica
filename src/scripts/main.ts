@@ -57,8 +57,15 @@ if (!reduce) {
 /* ---------- Header ---------- */
 const header = document.querySelector<HTMLElement>('[data-header]');
 const escuros = [...document.querySelectorAll<HTMLElement>('[data-dark]')];
+// true quando uma faixa escura cobre a tela inteira: o fundo animado fica escondido e pode parar
+let fundoCoberto = false;
 const onScroll = () => {
   header?.classList.toggle('is-scrolled', window.scrollY > 12);
+  const H = window.innerHeight;
+  fundoCoberto = escuros.some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top <= 0 && r.bottom >= H;
+  });
   if (!header || !escuros.length) return;
   // o header fica claro quando passa por cima de uma faixa escura
   const y = header.offsetHeight / 2;
@@ -189,14 +196,24 @@ document.querySelectorAll('[data-count]').forEach((el) => countIO.observe(el));
 
 /* ---------- Luz que segue o mouse nos cards ---------- */
 if (finePointer) {
+  // no máximo uma atualização por quadro, e só no card que está sob o mouse
+  let ev: PointerEvent | null = null;
+  let pedido = 0;
+  const luz = () => {
+    pedido = 0;
+    const e = ev;
+    if (!e) return;
+    const card = (e.target as HTMLElement).closest?.<HTMLElement>('.spot');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+    card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+  };
   document.addEventListener(
     'pointermove',
     (e) => {
-      const card = (e.target as HTMLElement).closest?.<HTMLElement>('.spot');
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      ev = e;
+      if (!pedido) pedido = requestAnimationFrame(luz);
     },
     { passive: true },
   );
@@ -280,6 +297,11 @@ if (canvas && !reduce) {
     }
     const passo = ultimo ? Math.min(3, (t - ultimo) / 16.7) : 1;
     ultimo = t;
+    if (fundoCoberto) {
+      // faixa escura por cima: nada a desenhar (o canvas fica escondido)
+      requestAnimationFrame(draw);
+      return;
+    }
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < beams.length; i++) {
       const b = beams[i];
