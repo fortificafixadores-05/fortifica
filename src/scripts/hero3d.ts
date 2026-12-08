@@ -11,7 +11,7 @@ import {
   HemisphereLight,
   Mesh,
   MeshPhysicalMaterial,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
   PointLight,
@@ -22,6 +22,7 @@ import {
   type Material,
   type Object3D,
 } from 'three';
+import { adaptar } from '../three/desempenho';
 import { simular, type Corpo } from '../three/fisica';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { arruela, estudio, materialAco, parafuso, porca, texturaEscovada } from '../three/pecas';
@@ -46,7 +47,11 @@ if (sec) {
 
   function iniciar() {
     const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.5 : 1.8));
+    const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.25 : 1.4), (n) => {
+      // máquina lenta: a sombra para de ser recalculada a cada quadro
+      if (n >= 2) renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+    });
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.88;
@@ -57,7 +62,7 @@ if (sec) {
     const pmrem = new PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(estudio(true), 0.02).texture;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
 
     const camera = new PerspectiveCamera(32, 1, 0.1, 120);
 
@@ -162,7 +167,7 @@ if (sec) {
     const soltas = new Group();
     scene.add(soltas);
     const corpos: Corpo[] = [];
-    const nSoltas = celular ? 6 : 14;
+    const nSoltas = celular ? 5 : 9;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const tam = new Vector3();
     for (let i = 0; i < nSoltas; i++) {
@@ -191,7 +196,7 @@ if (sec) {
     const chave = new DirectionalLight('#ffffff', 2.0);
     chave.position.set(7, 10, 12);
     chave.castShadow = true;
-    chave.shadow.mapSize.set(celular ? 1024 : 2048, celular ? 1024 : 2048);
+    chave.shadow.mapSize.set(1024, 1024);
     chave.shadow.camera.left = -6;
     chave.shadow.camera.right = 6;
     chave.shadow.camera.top = 6;
@@ -309,7 +314,10 @@ if (sec) {
     // só desenha quando a seção está na tela
     let visivel = true;
     let raf = 0;
+    let tQ = 0;
     const loop = (t: number) => {
+      if (tQ) medir((t - tQ) / 1000);
+      tQ = t;
       quadro(t);
       raf = visivel ? requestAnimationFrame(loop) : 0;
     };

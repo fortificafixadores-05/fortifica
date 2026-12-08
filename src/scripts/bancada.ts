@@ -28,6 +28,7 @@ import {
   type Material,
   type Object3D,
 } from 'three';
+import { adaptar } from '../three/desempenho';
 import { arruela, estudio, materialAco, parafuso, porca } from '../three/pecas';
 
 type Bitola = { nome: string; d: number; tpi: number };
@@ -99,7 +100,7 @@ export function iniciar(raiz: HTMLElement) {
   const range = q<HTMLInputElement>('[data-b-range]');
 
   const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.4 : 1.75));
+  const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.4 : 1.6));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
@@ -442,6 +443,7 @@ export function iniciar(raiz: HTMLElement) {
   let ocioso = 0;
   const loop = (t: number) => {
     const dt = Math.min(0.05, (t - ant) / 1000);
+    medir((t - ant) / 1000);
     ant = t;
     if (alvoGiro !== null) {
       const vel = giro > voltasAteEncostar() - 0.02 ? 0.5 : 4.5; // voltas/s; mais lento no aperto final

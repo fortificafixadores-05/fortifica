@@ -19,6 +19,7 @@ import {
 } from 'three';
 import { estudio } from '../three/pecas';
 import { SPECS, medida, montarPeca, specDe, type Medida, type Spec } from '../three/catalogo3d';
+import { adaptar } from '../three/desempenho';
 import { simular, type Corpo } from '../three/fisica';
 
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +40,7 @@ export const depois = (fn: () => void, atraso = 520) =>
 
 function base(canvas: HTMLCanvasElement, quente: boolean) {
   const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.4 : 1.75));
+  const medir = adaptar(renderer, Math.min(devicePixelRatio, quente ? (celular ? 1.2 : 1.3) : celular ? 1.4 : 1.6));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = quente ? 0.88 : 1.04;
@@ -66,7 +67,7 @@ function base(canvas: HTMLCanvasElement, quente: boolean) {
   };
   new ResizeObserver(ajustar).observe(canvas);
   ajustar();
-  return { renderer, scene, camera };
+  return { renderer, scene, camera, medir };
 }
 
 function laco(alvo: Element, quadro: (t: number, dt: number) => void) {
@@ -114,7 +115,7 @@ function centralizar(o: Object3D) {
 // ---------------------------------------------------------------- nuvem de peças (com colisão)
 function nuvem(canvas: HTMLCanvasElement) {
   const sec = canvas.closest<HTMLElement>('section') ?? canvas;
-  const { renderer, scene, camera } = base(canvas, true);
+  const { renderer, scene, camera, medir } = base(canvas, true);
   camera.position.set(0, 0, 16);
 
   const destaqueNome = canvas.dataset.destaque;
@@ -138,7 +139,7 @@ function nuvem(canvas: HTMLCanvasElement) {
   }
 
   // as peças entram uma por quadro, para não travar a página
-  const n = celular ? 5 : 10;
+  const n = celular ? 4 : 7;
   const fila: number[] = Array.from({ length: n }, (_, i) => i);
   const criar = (i: number) => {
     const nome = destaqueNome && i % 2 === 0 ? destaqueNome.replace(/\.[a-z]+$/, '') : nomes[(i * 5) % nomes.length];
@@ -161,6 +162,7 @@ function nuvem(canvas: HTMLCanvasElement) {
 
   const sm = { x: 0, y: 0 };
   laco(sec, (t, dt) => {
+    medir(dt);
     if (fila.length) criar(fila.shift()!);
     const r = sec.getBoundingClientRect();
     const rol = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
@@ -202,7 +204,7 @@ function peca(canvas: HTMLCanvasElement) {
   const spec = specDe(canvas.dataset.peca ?? '');
   if (!spec) return;
   const caixa = canvas.parentElement!;
-  const { renderer, scene, camera } = base(canvas, false);
+  const { renderer, scene, camera, medir } = base(canvas, false);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('cotas');
   svg.setAttribute('aria-hidden', 'true');
@@ -350,6 +352,7 @@ function peca(canvas: HTMLCanvasElement) {
   };
 
   laco(caixa, (_, dt) => {
+    medir(dt);
     if (!arrasto) {
       ang += vel * dt;
       vel += ((reduz ? 0 : 0.35) - vel) * Math.min(1, dt * 1.5);

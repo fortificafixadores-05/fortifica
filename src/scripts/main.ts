@@ -235,7 +235,7 @@ if (canvas && !reduce) {
   type Beam = { horiz: boolean; line: number; pos: number; speed: number; len: number; dir: 1 | -1 };
   const beams: Beam[] = [];
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = 1; // linhas finas: resolução 1 basta e custa 4x menos em telas retina
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     canvas.width = w * dpr;
@@ -270,12 +270,20 @@ if (canvas && !reduce) {
     running = !document.hidden;
     if (running) requestAnimationFrame(draw);
   });
-  function draw() {
+  // 30 quadros por segundo bastam para os feixes e liberam a GPU para o 3D
+  let ultimo = 0;
+  function draw(t = 0) {
     if (!running) return;
+    if (t - ultimo < 32) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    const passo = ultimo ? Math.min(3, (t - ultimo) / 16.7) : 1;
+    ultimo = t;
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < beams.length; i++) {
       const b = beams[i];
-      b.pos += b.speed * b.dir;
+      b.pos += b.speed * b.dir * passo;
       const span = b.horiz ? w : h;
       if ((b.dir === 1 && b.pos - b.len > span) || (b.dir === -1 && b.pos + b.len < 0)) {
         beams[i] = spawn();

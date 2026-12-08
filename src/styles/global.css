@@ -191,14 +191,12 @@ main {
     radial-gradient(40% 35% at 18% 12%, rgba(242, 112, 2, 0.16), transparent 70%),
     radial-gradient(35% 30% at 85% 30%, rgba(255, 160, 80, 0.07), transparent 70%),
     radial-gradient(45% 40% at 60% 105%, rgba(242, 112, 2, 0.1), transparent 70%);
-  filter: blur(20px);
-  animation: aurora 26s var(--ease) infinite alternate;
+  /* estático: o desfoque animado em tela cheia forçava repintura a cada quadro */
 }
 .bg-layers .bg-grain {
   position: absolute;
   inset: 0;
   opacity: 0.05;
-  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes aurora {
@@ -1785,7 +1783,6 @@ html.cortina-chegada main {
   position: absolute;
   inset: 0;
   opacity: 0.55;
-  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .54  0 0 0 0 .52  0 0 0 -1.6 1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
   background-size: 900px 900px;
 }
