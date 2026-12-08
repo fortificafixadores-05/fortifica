@@ -38,7 +38,7 @@ const { solid = false } = Astro.props;
           {
             LINHAS.map((l) => (
               <a href={`/produtos/${l.slug}/`}>
-                <Image src={imgProduto(l.imagem)} alt="" width={128} height={128} />
+                <Image src={imgProduto(l.imagem)} alt="" width={256} height={256} widths={[128, 256]} sizes="128px" />
                 <span>
                   <strong>{l.nome}</strong>
                   <span>{l.resumo}</span>

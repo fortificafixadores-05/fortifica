@@ -82,7 +82,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
                 <span>0{i + 1}</span>
                 <span>{produtosDaLinha(l.tipo).length} itens</span>
               </div>
-              <Image src={imgProduto(l.imagem)} alt="" width={300} height={300} />
+              <Image src={imgProduto(l.imagem)} alt="" width={800} height={800} widths={[320, 520, 800]} sizes="(max-width: 760px) 80vw, 280px" quality={88} />
               <div>
                 <h3>{l.nome}</h3>
                 <p>{l.resumo}</p>

@@ -15,8 +15,11 @@ const { p, vt = true } = Astro.props;
     <Image
       src={imgProduto(p.image)}
       alt={p.titulo}
-      width={300}
-      height={300}
+      width={1000}
+      height={1000}
+      widths={[360, 560, 800, 1000]}
+      sizes="(max-width: 760px) 85vw, (max-width: 1060px) 45vw, 360px"
+      quality={88}
       style={vt ? `view-transition-name: prod-${p.slug}; view-transition-class: prod-img` : undefined}
     />
   </div>
