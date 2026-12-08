@@ -80,6 +80,54 @@ function criarEscovada(semente: number) {
   });
 }
 
+/** Grão fino de superfície (relevo): poros e microrrugosidade de peça zincada/galvanizada. */
+let grao: CanvasTexture | null = null;
+export function texturaGrao() {
+  if (grao) return grao;
+  grao = ruido(512, 29, (g, r) => {
+    const img = g.createImageData(512, 512);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 128 + (r() - 0.5) * 70;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    // poros e pequenas marcas
+    for (let i = 0; i < 1800; i++) {
+      const v = r() > 0.5 ? 70 : 200;
+      g.fillStyle = `rgba(${v},${v},${v},${0.25 + r() * 0.35})`;
+      g.beginPath();
+      g.arc(r() * 512, r() * 512, 0.6 + r() * 1.6, 0, TAU);
+      g.fill();
+    }
+  });
+  grao.repeat.set(4, 4);
+  return grao;
+}
+
+/** Cor com manchas suaves (o zinco não tem tom perfeitamente uniforme). */
+let manchas: CanvasTexture | null = null;
+export function texturaManchas() {
+  if (manchas) return manchas;
+  manchas = ruido(512, 17, (g, r) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 260; i++) {
+      const x = r() * 512;
+      const y = r() * 512;
+      const rad = 10 + r() * 60;
+      const v = Math.floor(200 + r() * 55);
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, `rgba(${v},${v},${Math.min(255, v + 3)},0.35)`);
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+  });
+  manchas.colorSpace = SRGBColorSpace;
+  return manchas;
+}
+
 /** Cor com leves variações (zinco/galvanizado tem pequenas manchas). */
 export function texturaZinco(semente = 11) {
   const t = ruido(512, semente, (g, r) => {
@@ -122,6 +170,10 @@ export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
     clearcoatRoughness: 0.35,
     envMapIntensity: 0.9,
     side: DoubleSide,
+    // superfície real: tom levemente manchado e grão fino em relevo (sem aspecto de plástico liso)
+    map: texturaManchas(),
+    bumpMap: texturaGrao(),
+    bumpScale: acab === 'inox' ? 0.4 : acab === 'galvanizado' ? 1.1 : 0.8,
   });
   return m;
 }
