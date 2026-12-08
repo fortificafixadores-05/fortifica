@@ -1,6 +1,6 @@
 const DEFAULTS = {
   nome: 'Fortifica Fixadores',
-  url: 'https://fortifica.vercel.app',
+  url: 'https://fortificafixadores.com.br',
   descricao:
     'Fornecedor de fixadores estruturais: parafusos ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, linhas DIN e inox 304.',
   whatsapp: '5511988449534',

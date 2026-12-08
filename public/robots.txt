@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fortifica.vercel.app/sitemap-index.xml
+Sitemap: https://fortificafixadores.com.br/sitemap-index.xml

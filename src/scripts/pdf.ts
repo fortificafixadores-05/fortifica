@@ -82,7 +82,7 @@ export async function gerarPdf(c: Record<string, string>, items: Item[]) {
 
   const H = doc.internal.pageSize.getHeight();
   doc.setDrawColor(220).setLineWidth(0.3).line(M, H - 18, W - M, H - 18);
-  doc.setFontSize(8.5).setTextColor(110).text(`${SITE.nome} · ${SITE.telefone} · ${SITE.email} · fortifica.vercel.app`, W / 2, H - 12, { align: 'center' });
+  doc.setFontSize(8.5).setTextColor(110).text(`${SITE.nome} · ${SITE.telefone} · ${SITE.email} · fortificafixadores.com.br`, W / 2, H - 12, { align: 'center' });
 
   doc.save(`orcamento-fortifica-${hoje.replace(/\//g, '-')}.pdf`);
 }

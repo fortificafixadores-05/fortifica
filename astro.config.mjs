@@ -24,7 +24,7 @@ async function lerPlanilha() {
 const planilha = await lerPlanilha();
 
 export default defineConfig({
-  site: 'https://fortifica.vercel.app',
+  site: 'https://fortificafixadores.com.br',
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (page) => !page.includes('/admin/') })],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
