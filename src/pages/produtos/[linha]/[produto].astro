@@ -55,6 +55,10 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             <canvas class="pdp-3d" data-cena="peca" data-peca={p.image} aria-label={`Modelo 3D: ${p.titulo}`} role="img"></canvas>
           )}
           <span class="pdp-hint mono" aria-hidden="true">Arraste para girar</span>
+          <button type="button" class="pdp-medidas" data-mostrar-medidas aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21H3v-4Zm11-11 1.5 1.5M11 9l1.5 1.5M8 12l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-t>Mostrar medidas</span>
+          </button>
           <div class="pdp-tags">
             <span class="chip">{p.norma}</span>
             <span class="chip chip-neutral">{p.linha.singular}</span>
@@ -276,27 +280,54 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     overflow: visible;
     transition: opacity 0.3s;
   }
-  .pdp-media:global(.arrastando) :global(.cotas) {
+  .pdp-media:global(.arrastando) :global(.cotas),
+  .pdp-media:not(:global(.com-medidas)) :global(.cotas) {
     opacity: 0;
   }
+  .pdp-medidas {
+    position: absolute;
+    right: 18px;
+    bottom: 44px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 600 13px/1 var(--font-body);
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s, background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .pdp-media:global(.peca-pronta) .pdp-medidas {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pdp-medidas[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
   .pdp-media :global(.cotas line) {
-    stroke: rgba(217, 98, 0, 0.75);
+    stroke: #171717;
     stroke-width: 1;
   }
   .pdp-media :global(.cotas line.guia) {
     stroke-dasharray: 2 3;
-    stroke: rgba(217, 98, 0, 0.45);
+    stroke: rgba(23, 23, 23, 0.5);
   }
   .pdp-media :global(.cotas text) {
-    fill: #4a5058;
+    fill: #171717;
+    font-weight: 600;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.04em;
     text-anchor: middle;
     dominant-baseline: middle;
-    paint-order: stroke;
-    stroke: rgba(255, 255, 255, 0.85);
-    stroke-width: 3px;
   }
   .pdp-tags {
     position: absolute;
@@ -427,6 +458,15 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     import '../../../scripts/cena3d';
   import '../../../scripts/selecao';
   import { addItem, productCode, flyToCart, toast } from '../../../scripts/cart';
+
+  // cotas só quando o visitante pede
+  const btMedidas = document.querySelector<HTMLButtonElement>('[data-mostrar-medidas]');
+  btMedidas?.addEventListener('click', () => {
+    const on = btMedidas.getAttribute('aria-pressed') !== 'true';
+    btMedidas.setAttribute('aria-pressed', String(on));
+    btMedidas.querySelector('[data-t]')!.textContent = on ? 'Ocultar medidas' : 'Mostrar medidas';
+    btMedidas.closest('.pdp-media')?.classList.toggle('com-medidas', on);
+  });
 
   const form = document.querySelector<HTMLFormElement>('[data-config]');
   if (form) {

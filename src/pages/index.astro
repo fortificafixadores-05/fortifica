@@ -1,11 +1,28 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha } from '../data/catalogo';
+import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } from '../data/catalogo';
 import { imgProduto, foto } from '../data/imagens';
 import { waLink } from '../data/site';
+
+// Monte seu conjunto: parafuso A325 + arruela F436 + porca A194 2H
+const kitProds = ['a325-rp', 'f436', 'a194-2h'].map((id) => produtoPorId(id)!);
+const kit = await Promise.all(
+  kitProds.map(async (p) => ({
+    id: p.id,
+    nome: p.titulo,
+    tipo: p.productType,
+    url: p.url,
+    img: (await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' })).src,
+    base: p.baseCode,
+    diameters: p.configurableOptions.diameters,
+    lengths: p.configurableOptions.lengths,
+  })),
+);
+const kitBitolas = kitProds.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), kitProds[0].configurableOptions.diameters);
+const kitAcab = kitProds[0].configurableOptions.finishes;
 
 const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
 ---
@@ -141,60 +158,51 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     </div>
   </section>
 
-  <!-- 5. Bancada de montagem interativa -->
+  <!-- 5. Monte seu conjunto -->
   <section class="section bancada-sec">
     <div class="container">
       <div class="section-head" style="grid-template-columns:1fr auto;align-items:end">
         <div style="display:grid;gap:14px">
-          <span class="eyebrow" data-reveal>Bancada de montagem</span>
-          <h2 class="h2" data-split>Aperte você mesmo a ligação.</h2>
+          <span class="eyebrow" data-reveal>Monte seu conjunto</span>
+          <h2 class="h2" data-split>Parafuso, arruela e porca na medida certa.</h2>
         </div>
         <a href="/produtos/" class="link-arrow" data-reveal>Catálogo completo <Icon name="arrow" /></a>
       </div>
-      <div class="bancada" data-bancada data-reveal>
+      <div class="bancada" data-conjunto data-kit={JSON.stringify(kit)} data-reveal>
         <div class="b-palco">
-          <canvas tabindex="0" aria-label="Ligação aparafusada em 3D. Use as setas para girar a porca."></canvas>
-          <p class="b-dica mono" aria-hidden="true"><span>⟷</span> Arraste para os lados para girar a porca</p>
+          <canvas aria-label="Parafuso, arruela e porca do conjunto em 3D, na escala real da bitola escolhida."></canvas>
+          <p class="b-dica mono" aria-hidden="true"><span>⟷</span> Arraste para girar</p>
           <div class="b-acoes">
-            <button type="button" class="b-bt b-bt-pri" data-b-apertar>Apertar</button>
-            <button type="button" class="b-bt" data-b-soltar>Soltar</button>
-            <button type="button" class="b-bt" data-b-explodir aria-pressed="false">Explodir</button>
-            <button type="button" class="b-bt" data-b-corte aria-pressed="false">Corte</button>
+            <button type="button" class="b-bt" data-c-explodir aria-pressed="false">Separar</button>
           </div>
         </div>
-        <aside class="b-painel">
+        <form class="b-painel" data-c-form>
           <div class="b-grupo">
-            <span class="b-rot mono">Bitola</span>
-            <div class="b-chips" role="group" aria-label="Bitola">
-              {['1/2"', '5/8"', '3/4"', '7/8"', '1"'].map((n) => (
-                <button type="button" class="b-chip" data-b-bitola={n} aria-pressed={n === '3/4"' ? 'true' : 'false'}>{n}</button>
+            <span class="b-rot mono" id="c-bit">Bitola</span>
+            <div class="b-chips" role="radiogroup" aria-labelledby="c-bit">
+              {kitBitolas.map((n) => (
+                <label class="b-chip"><input type="radio" name="diametro" value={n} checked={n === '3/4"'} /><span>{n}</span></label>
               ))}
             </div>
           </div>
-          <div class="b-grupo">
-            <span class="b-rot mono">Situação</span>
-            <strong class="b-fase" data-b-fase role="status">Encaixando a rosca</strong>
-            <div class="b-medidor" data-b-medidor aria-hidden="true">
-              <i class="b-zona"></i><b></b>
-            </div>
-            <div class="b-escala mono" aria-hidden="true"><span>0°</span><span>ideal 120°</span><span>180°</span></div>
-            <label class="b-range">
-              <span class="sr-only">Quanto a porca já girou</span>
-              <input type="range" min="0" max="1000" value="0" data-b-range />
+          <div class="b-linha">
+            <label class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento"></select></label>
+            <label class="b-campo"><span class="b-rot mono">Acabamento</span>
+              <select name="acabamento">{kitAcab.map((a) => <option>{a}</option>)}</select>
             </label>
           </div>
-          <dl class="b-dados">
-            <div><dt>Passo da rosca</dt><dd class="mono" data-b-passo>2,54 mm</dd></div>
-            <div><dt>Voltas até encostar</dt><dd class="mono" data-b-voltas>0</dd></div>
-            <div><dt>Avanço da porca</dt><dd class="mono" data-b-avanco>0 mm</dd></div>
-            <div><dt>Giro após encostar</dt><dd class="mono" data-b-giro>0°</dd></div>
-            <div><dt>Pré-carga</dt><dd class="mono" data-b-carga>0%</dd></div>
+          <dl class="b-dados b-kit">
+            <div><dt>Parafuso ASTM A325</dt><dd class="mono" data-c-par>—</dd></div>
+            <div><dt>Arruela ASTM F436</dt><dd class="mono" data-c-arr>—</dd></div>
+            <div><dt>Porca ASTM A194 2H</dt><dd class="mono" data-c-por>—</dd></div>
+            <div><dt>Pega máxima (chapas)</dt><dd class="mono" data-c-sobra>—</dd></div>
           </dl>
-          <div class="b-info">
-            <strong data-b-info-t>Toque numa peça</strong>
-            <p data-b-info-p>Gire a porca arrastando para os lados ou use os botões.</p>
+          <div class="b-fim">
+            <label class="b-campo b-qtd"><span class="b-rot mono">Conjuntos</span><input type="number" name="qtd" min="1" value="1" inputmode="numeric" /></label>
+            <button type="submit" class="btn btn-primary b-add">Adicionar ao orçamento</button>
           </div>
-        </aside>
+          <p class="b-nota">Medidas conforme ASME B18.2.6, ASTM F436 e ASME B18.2.2. As três peças entram no orçamento com a mesma bitola e acabamento.</p>
+        </form>
       </div>
     </div>
   </section>
@@ -539,7 +547,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     height: 100%;
     display: block;
     touch-action: pan-y;
-    cursor: ew-resize;
+    cursor: grab;
     outline: none;
   }
   .b-palco canvas:focus-visible {
@@ -640,58 +648,6 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     border-color: var(--text);
     color: #fff;
   }
-  .b-fase {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    line-height: 1.25;
-    min-height: 2.5em;
-  }
-  [data-estado='ok'] .b-fase {
-    color: #15803d;
-  }
-  [data-estado='alto'] .b-fase {
-    color: #c2410c;
-  }
-  .b-medidor {
-    --carga: 0;
-    position: relative;
-    height: 10px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .b-medidor b {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--carga) * 100%);
-    background: linear-gradient(90deg, #f6a04d, var(--orange));
-    border-radius: inherit;
-  }
-  [data-estado='ok'] .b-medidor b {
-    background: linear-gradient(90deg, #4ade80, #16a34a);
-  }
-  [data-estado='alto'] .b-medidor b {
-    background: linear-gradient(90deg, #fb923c, #dc2626);
-  }
-  .b-zona {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 64%;
-    width: 9%;
-    background: rgba(34, 197, 94, 0.25);
-  }
-  .b-escala {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10.5px;
-    color: var(--dim);
-  }
-  .b-range input {
-    width: 100%;
-    accent-color: var(--orange);
-  }
   .b-dados {
     margin: 0;
     display: grid;
@@ -714,23 +670,82 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     font-weight: 600;
     white-space: nowrap;
   }
-  .b-info {
-    padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    background: var(--orange-soft);
-    border: 1px solid rgba(242, 112, 2, 0.18);
-    min-height: 108px;
+  .b-chips {
+    grid-template-columns: repeat(4, 1fr);
   }
-  .b-info strong {
-    display: block;
-    font-size: 14.5px;
-    margin-bottom: 4px;
+  .b-chip {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
-  .b-info p {
+  .b-chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
     margin: 0;
-    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .b-chip:has(input:checked) {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
+  .b-chip:has(input:focus-visible) {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .b-linha {
+    display: grid;
+    grid-template-columns: 0.8fr 1.5fr;
+    gap: 10px;
+  }
+  .b-campo {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .b-campo select,
+  .b-campo input {
+    font: 600 13.5px/1.2 var(--font-body);
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    color: var(--text);
+    width: 100%;
+    min-width: 0;
+  }
+  .b-kit div {
+    display: grid;
+    gap: 3px;
+  }
+  .b-kit dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .b-kit dd {
+    white-space: normal;
+    font-size: 12.5px;
+    font-weight: 500;
     color: var(--muted);
+  }
+  .b-fim {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .b-add {
+    justify-content: center;
+    width: 100%;
+  }
+  .b-nota {
+    margin: 0;
+    font-size: 12px;
     line-height: 1.5;
+    color: var(--dim);
   }
   .bancada.sem-3d .b-palco {
     display: none;
@@ -761,5 +776,5 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
 
 <script>
   import '../scripts/hero3d';
-  import '../scripts/bancada';
+  import '../scripts/conjunto';
 </script>

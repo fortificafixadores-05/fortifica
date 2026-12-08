@@ -268,9 +268,10 @@ function peca(canvas: HTMLCanvasElement) {
       const rc = dim.cantos / 2;
       const gap = Math.max(2, m.d * 0.25);
       const pol = dim.pol;
-      cotas.push({ a: new Vector3(rc + gap, -h2, 0), b: new Vector3(rc + gap, h2, 0), texto: `Altura ${pol ? `${pol.altura} (${mmTxt(dim.altura)})` : mmTxt(dim.altura)}`, lado: 1, fora: 1 });
+      cotas.push({ a: new Vector3(rc + gap, -h2, 0), b: new Vector3(rc + gap, h2, 0), texto: `Altura ${pol ? `${pol.altura} (${mmTxt(dim.altura)})` : mmTxt(dim.altura)}`, lado: 1 });
+      cotas.push({ a: new Vector3(-r, h2, 0), b: new Vector3(r, h2, 0), texto: `Furo Ø ${nomeD}`, lado: 1 });
       cotas.push({ a: new Vector3(-dim.chave / 2, h2 + gap, 0), b: new Vector3(dim.chave / 2, h2 + gap, 0), texto: `Largura (chave) ${pol ? `${pol.chave} (${mmTxt(dim.chave)})` : mmTxt(dim.chave)}`, lado: -1 });
-      cotas.push({ a: new Vector3(-rc, -h2 - gap, 0), b: new Vector3(rc, -h2 - gap, 0), texto: `Largura total ${mmTxt(dim.cantos)} (entre cantos)`, lado: 1 });
+      cotas.push({ a: new Vector3(-rc, -h2 - gap, 0), b: new Vector3(rc, -h2 - gap, 0), texto: `Largura geral ${mmTxt(dim.cantos)} (entre cantos)`, lado: 1 });
     } else if (dim?.tipo === 'arruela') {
       const e2 = dim.esp / 2;
       const gap = Math.max(2, m.d * 0.25);
