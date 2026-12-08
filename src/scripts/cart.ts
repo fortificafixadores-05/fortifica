@@ -12,6 +12,7 @@ export type Item = {
   acabamento: string;
   qtd: number;
   codigo: string;
+  obs?: string; // descritivo próprio (item que não está no catálogo)
 };
 
 const KEY = 'fortifica:orcamento:v1';
@@ -33,7 +34,7 @@ export const setQty = (key: string, qtd: number) =>
   save(getItems().map((i) => (i.key === key ? { ...i, qtd: Math.max(1, Math.round(qtd) || 1) } : i)));
 export const removeItem = (key: string) => save(getItems().filter((i) => i.key !== key));
 export const addItem = (item: Omit<Item, 'key'>) => {
-  const key = [item.id, item.diametro, item.comprimento, item.acabamento].join('|');
+  const key = [item.id, item.diametro, item.comprimento, item.acabamento, item.obs ?? ''].join('|');
   const items = getItems();
   const found = items.find((i) => i.key === key);
   if (found) found.qtd += item.qtd;
@@ -79,6 +80,8 @@ export function productCode(
 }
 
 export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string }) => {
+  if (!i.diametro && !i.comprimento) return '—';
+  if (!i.diametro) return i.comprimento;
   if (!i.comprimento) {
     // porca e arruela: medidas da norma (altura/largura; Ø externo/interno/espessura)
     const d = i.id ? dimensoes(i.id, i.diametro) : undefined;
@@ -130,7 +133,7 @@ function render(bump = false) {
     const a = node.querySelector<HTMLAnchorElement>('[data-f="nome"]')!;
     a.textContent = i.nome;
     a.href = i.url;
-    node.querySelector('[data-f="meta"]')!.textContent = `${medida(i)} · ${i.acabamento}`;
+    node.querySelector('[data-f="meta"]')!.textContent = [medida(i), i.acabamento, i.obs].filter((x) => x && x !== '—').join(' · ');
     const q = node.querySelector<HTMLInputElement>('[data-f="qtd"]')!;
     q.value = String(i.qtd);
     q.addEventListener('change', () => setQty(i.key, Number(q.value)));

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import { ACABAMENTOS } from '../data/catalogo';
 ---
 
 <Base title="Orçamento" description="Monte sua lista de fixadores, gere o PDF do pedido e envie pelo WhatsApp para a Fortifica Fixadores.">
@@ -29,10 +30,33 @@ import Icon from '../components/Icon.astro';
         </div>
         <div class="empty-state" data-q-empty>
           <Icon name="quote" />
-          <p>Nenhum item ainda. Escolha os produtos no catálogo e clique em "Adicionar ao orçamento".</p>
+          <p>Nenhum item ainda. Escolha os produtos no catálogo ou monte um descritivo próprio logo abaixo.</p>
           <a href="/produtos/" class="btn btn-primary btn-sm">Ir para o catálogo <Icon name="arrow" /></a>
         </div>
         <a href="/produtos/" class="link-arrow add-more" data-q-more hidden><Icon name="plus" /> Adicionar mais itens</a>
+
+        <details class="q-esp" data-q-esp>
+          <summary><span class="q-esp-ic"><Icon name="plus" /></span><span><strong>Não achou a peça? Monte um descritivo próprio</strong><small>Descreva o material do jeito que precisa e ele entra no orçamento e no PDF.</small></span></summary>
+          <div class="q-esp-form" data-q-esp-form>
+            <div class="form-grid">
+              <div class="field"><label for="e-tipo">Peça *</label>
+                <select class="select" id="e-tipo" data-e="tipo" data-lista>
+                  {['Parafuso', 'Porca', 'Arruela', 'Barra roscada', 'Chumbador', 'Prisioneiro', 'Outro'].map((t) => <option>{t}</option>)}
+                </select>
+              </div>
+              <div class="field"><label for="e-norma">Norma / material</label><input class="input" id="e-norma" data-e="norma" placeholder="Ex.: ASTM A193 B7, DIN 931 10.9" /></div>
+              <div class="field"><label for="e-bitola">Bitola</label><input class="input" id="e-bitola" data-e="bitola" placeholder='Ex.: 5/8" ou M20' /></div>
+              <div class="field"><label for="e-comp">Comprimento</label><input class="input" id="e-comp" data-e="comp" placeholder='Ex.: 3-1/2" ou 120 mm' /></div>
+              <div class="field"><label for="e-acab">Acabamento</label><input class="input" id="e-acab" data-e="acab" list="e-acabs" placeholder="Ex.: Galvanizado a Fogo" />
+                <datalist id="e-acabs">{ACABAMENTOS.map((a) => <option value={a} />)}</datalist>
+              </div>
+              <div class="field"><label for="e-qtd">Quantidade *</label><input class="input" id="e-qtd" data-e="qtd" type="number" min="1" value="1" inputmode="numeric" /></div>
+              <div class="field full"><label for="e-desc">Descritivo *</label><textarea class="textarea" id="e-desc" data-e="desc" rows="3" placeholder="Ex.: cabeça quadrada, rosca UNC até 80 mm, com 2 porcas e 1 arruela, conforme desenho."></textarea></div>
+            </div>
+            <p class="form-error" data-e-erro role="alert" hidden></p>
+            <button type="button" class="btn btn-primary" data-e-add><Icon name="plus" /> Adicionar ao orçamento</button>
+          </div>
+        </details>
       </div>
 
       <form class="card q-form" data-q-form data-reveal style="--i:1" novalidate>
@@ -108,6 +132,60 @@ import Icon from '../components/Icon.astro';
     color: var(--dim);
     font-family: var(--font-mono);
     font-size: 11.5px;
+  }
+  .q-table :global(.q-obs) {
+    display: block;
+    font-style: normal;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: normal;
+    max-width: 34ch;
+  }
+  .q-esp {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .q-esp summary {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+  }
+  .q-esp summary::-webkit-details-marker {
+    display: none;
+  }
+  .q-esp summary strong {
+    display: block;
+    font-size: 15px;
+  }
+  .q-esp summary small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .q-esp-ic {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--orange-soft);
+    color: var(--orange);
+    transition: transform 0.3s;
+  }
+  .q-esp[open] .q-esp-ic {
+    transform: rotate(45deg);
+  }
+  .q-esp-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .q-esp-form .btn {
+    justify-self: start;
   }
   .q-aviso {
     margin: 0;
@@ -185,8 +263,9 @@ import Icon from '../components/Icon.astro';
 </style>
 
 <script>
-  import { abrevAcab, getItems, setQty, removeItem, clearItems, medida, type Item } from '../scripts/cart';
+  import { abrevAcab, addItem, getItems, setQty, removeItem, clearItems, medida, toast, type Item } from '../scripts/cart';
   import { SITE } from '../data/site';
+  import '../scripts/selecao';
 
   const body = document.querySelector<HTMLElement>('[data-q-body]')!;
   const table = document.querySelector<HTMLElement>('[data-q-table]')!;
@@ -211,9 +290,9 @@ import Icon from '../components/Icon.astro';
     body.innerHTML = items
       .map(
         (i) => `<tr data-key="${esc(i.key)}">
-          <td><div class="q-prod"><img src="${esc(i.img)}" alt="" width="48" height="48"><span><a href="${esc(i.url)}">${esc(i.nome)}</a><small>${esc(i.codigo)}</small></span></div></td>
+          <td><div class="q-prod"><img src="${esc(i.img)}" alt="" width="48" height="48"><span>${i.url && i.url !== '#' ? `<a href="${esc(i.url)}">${esc(i.nome)}</a>` : `<strong>${esc(i.nome)}</strong>`}${i.obs ? `<em class="q-obs">${esc(i.obs)}</em>` : ''}<small>${esc(i.codigo)}</small></span></div></td>
           <td data-l="Medida" class="q-medida">${esc(medida(i))}</td>
-          <td data-l="Acabamento" style="font-family:var(--font-body)" title="${esc(i.acabamento)}">${esc(abrevAcab(i.acabamento))}</td>
+          <td data-l="Acabamento" style="font-family:var(--font-body)" title="${esc(i.acabamento)}">${esc(abrevAcab(i.acabamento) || '—')}</td>
           <td><div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" min="1" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div></td>
           <td><button type="button" class="q-remove" data-a="rm" aria-label="Remover item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
         </tr>`,
@@ -236,6 +315,38 @@ import Icon from '../components/Icon.astro';
     setQty(inp.closest<HTMLElement>('tr')!.dataset.key!, Number(inp.value));
   });
   clear.addEventListener('click', () => clearItems());
+
+  // Descritivo próprio: item fora do catálogo, montado pelo cliente
+  const esp = document.querySelector<HTMLElement>('[data-q-esp-form]')!;
+  const campo = (k: string) => esp.querySelector<HTMLInputElement>(`[data-e="${k}"]`)!;
+  const erroE = esp.querySelector<HTMLElement>('[data-e-erro]')!;
+  esp.querySelector('[data-e-add]')!.addEventListener('click', () => {
+    const v = (k: string) => campo(k).value.trim();
+    const desc = v('desc');
+    const qtd = Math.max(1, Math.round(Number(v('qtd'))) || 1);
+    erroE.hidden = !!desc;
+    erroE.textContent = desc ? '' : 'Escreva o descritivo da peça.';
+    if (!desc) {
+      campo('desc').focus();
+      return;
+    }
+    addItem({
+      id: `especial-${Date.now()}`,
+      nome: [v('tipo'), v('norma')].filter(Boolean).join(' '),
+      tipo: 'especial',
+      url: '#',
+      img: '/item-especial.svg',
+      diametro: v('bitola'),
+      comprimento: v('comp'),
+      acabamento: v('acab'),
+      qtd,
+      codigo: 'ESPECIAL',
+      obs: desc,
+    });
+    ['norma', 'bitola', 'comp', 'acab', 'desc'].forEach((k) => (campo(k).value = ''));
+    campo('qtd').value = '1';
+    toast('Descritivo adicionado ao orçamento');
+  });
   window.addEventListener('cart:change', render);
   render();
 
@@ -278,7 +389,7 @@ import Icon from '../components/Icon.astro';
     if (c.endereco) m += `*Endereço:* ${c.endereco}\n`;
     m += '\n*Itens Solicitados:*\n';
     items.forEach((i, n) => {
-      m += `${n + 1}. *${i.nome}*\n   - Medida: ${medida(i)}\n   - Acab.: ${i.acabamento}, Qtd: ${i.qtd}\n   - Código: ${i.codigo}\n`;
+      m += `${n + 1}. *${i.nome}*\n${i.obs ? `   - Descritivo: ${i.obs}\n` : ''}   - Medida: ${medida(i)}\n   - Acab.: ${i.acabamento || '—'}, Qtd: ${i.qtd}\n   - Código: ${i.codigo}\n`;
     });
     if (c.obs) m += `\n*Observações:*\n${c.obs}`;
     return m;

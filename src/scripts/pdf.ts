@@ -64,7 +64,7 @@ export async function gerarPdf(c: Record<string, string>, items: Item[], baixar 
     startY: 68,
     margin: { left: M, right: M },
     head: [['Código', 'Produto', 'Medida', 'Acabamento', 'Qtd.', 'Preço un.', 'Total']],
-    body: items.map((i) => [i.codigo, abrev(i.nome), medida(i), abrevAcab(i.acabamento), String(i.qtd), '', '']),
+    body: items.map((i) => [i.codigo, abrev(i.nome) + (i.obs ? `\n${i.obs}` : ''), medida(i), abrevAcab(i.acabamento), String(i.qtd), '', '']),
     styles: { fontSize: 8.5, cellPadding: 2.4, lineColor: [210, 210, 210], lineWidth: 0.2, textColor: 30 },
     headStyles: { fillColor: [23, 23, 23], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [247, 247, 247] },
