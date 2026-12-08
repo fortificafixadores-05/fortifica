@@ -7,7 +7,12 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matc
 /* ---------- Rolagem suave ---------- */
 let lenis: Lenis | null = null;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.11, anchors: { offset: -90 } });
+  lenis = new Lenis({
+    lerp: 0.11,
+    anchors: { offset: -90 },
+    // painéis com rolagem própria (orçamento, menu, listas): a roda do mouse rola o painel, não a página
+    prevent: (node) => !!node.closest?.('.drawer-body, .mobile-menu, .lista-opcoes, [data-lenis-prevent]'),
+  });
   const raf = (t: number) => {
     lenis!.raf(t);
     requestAnimationFrame(raf);

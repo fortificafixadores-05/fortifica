@@ -106,10 +106,11 @@ export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
   void repetir;
   const rug = texturaEscovada();
   const base: Record<Acabamento, { cor: string; rug: number; clear: number }> = {
-    zincado: { cor: '#b9bec5', rug: 0.34, clear: 0.15 },
-    galvanizado: { cor: '#a7acb3', rug: 0.48, clear: 0 },
-    inox: { cor: '#c9cdd2', rug: 0.24, clear: 0.25 },
-    preto: { cor: '#3d4046', rug: 0.42, clear: 0.3 },
+    // acabamento acetinado (fosco leve): rugosidade média e sem verniz, para não parecer líquido
+    zincado: { cor: '#cdd2d8', rug: 0.5, clear: 0 },
+    galvanizado: { cor: '#bcc1c7', rug: 0.62, clear: 0 },
+    inox: { cor: '#d6dade', rug: 0.4, clear: 0 },
+    preto: { cor: '#4a4e55', rug: 0.58, clear: 0 },
   };
   const b = base[acab];
   const m = new MeshPhysicalMaterial({
@@ -433,7 +434,7 @@ export function arruela(o: { externo?: number; espessura?: number; material: Mat
  */
 export function estudio(quente = false) {
   const sc = new Scene();
-  const sala = new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: '#62666c', side: BackSide }));
+  const sala = new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: '#80858c', side: BackSide }));
   sc.add(sala);
   const luz = (w: number, h: number, x: number, y: number, z: number, cor: string, f = 1) => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(f), side: DoubleSide }));
