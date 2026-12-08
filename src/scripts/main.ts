@@ -23,7 +23,20 @@ export const lockScroll = (on: boolean) => {
 
 /* ---------- Header ---------- */
 const header = document.querySelector<HTMLElement>('[data-header]');
-const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
+const escuros = [...document.querySelectorAll<HTMLElement>('[data-dark]')];
+const onScroll = () => {
+  header?.classList.toggle('is-scrolled', window.scrollY > 12);
+  if (!header || !escuros.length) return;
+  // o header fica claro quando passa por cima de uma faixa escura
+  const y = header.offsetHeight / 2;
+  header.classList.toggle(
+    'on-dark',
+    escuros.some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top <= y && r.bottom >= y;
+    }),
+  );
+};
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
