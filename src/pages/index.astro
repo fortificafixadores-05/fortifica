@@ -209,10 +209,10 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
             </div>
           </div>
           <div class="b-linha">
-            <label class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento" class="select" data-lista></select></label>
-            <label class="b-campo"><span class="b-rot mono">Acabamento</span>
-              <select name="acabamento" class="select" data-lista>{kits[0].acabamentos.map((a) => <option>{a}</option>)}</select>
-            </label>
+            <div class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento" class="select" data-lista aria-label="Comprimento"></select></div>
+            <div class="b-campo"><span class="b-rot mono">Acabamento</span>
+              <select name="acabamento" class="select" data-lista aria-label="Acabamento">{kits[0].acabamentos.map((a) => <option>{a}</option>)}</select>
+            </div>
           </div>
           <dl class="b-dados b-kit">
             <div><dt data-c-par-t>{kits[0].partes[0].rotulo}</dt><dd class="mono" data-c-par>—</dd></div>
