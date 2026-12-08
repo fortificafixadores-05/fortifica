@@ -192,9 +192,11 @@ const fracao = (pol: number) => {
   }
   return num ? `${int ? int + '-' : ''}${num}/${den}"` : `${int}"`;
 };
-const fmt = (mm: number, m: Medida) => (m.metrico ? `${Math.round(mm)} mm` : fracao(mm / 25.4));
+const mmTxt = (mm: number) => `${(Math.round(mm * 10 + 1e-6) / 10).toLocaleString('pt-BR')} mm`;
+/** Métrico: só mm. Polegada: fração e mm, ex. 1-1/2" (38,1 mm). */
+const fmt = (mm: number, m: Medida) => (m.metrico ? mmTxt(mm) : `${fracao(mm / 25.4)} (${mmTxt(mm)})`);
 
-type Cota = { a: Vector3; b: Vector3; texto: string; lado: number };
+type Cota = { a: Vector3; b: Vector3; texto: string; lado: number; fora?: -1 | 1 }; // fora: lado para onde o texto sai se não couber
 
 function peca(canvas: HTMLCanvasElement) {
   const spec = specDe(canvas.dataset.peca ?? '');
@@ -245,8 +247,8 @@ function peca(canvas: HTMLCanvasElement) {
       const cab = ponta + m.L;
       if (m.rosca !== undefined && m.rosca < m.L - 0.5) {
         const fimRosca = ponta + m.rosca;
-        cotas.push({ a: new Vector3(off, ponta, 0), b: new Vector3(off, fimRosca, 0), texto: `Rosca ${fmt(m.rosca, m)}`, lado: 1 });
-        cotas.push({ a: new Vector3(off, fimRosca, 0), b: new Vector3(off, cab, 0), texto: `Corpo liso ${fmt(m.L - m.rosca, m)}`, lado: 1 });
+        cotas.push({ a: new Vector3(off, ponta, 0), b: new Vector3(off, fimRosca, 0), texto: `Rosca ${mmTxt(m.rosca)}`, lado: 1, fora: -1 });
+        cotas.push({ a: new Vector3(off, fimRosca, 0), b: new Vector3(off, cab, 0), texto: `Corpo liso ${mmTxt(m.L - m.rosca)}`, lado: 1, fora: 1 });
         cotas.push({ a: new Vector3(-off, ponta, 0), b: new Vector3(-off, cab, 0), texto: `Comprimento ${fmt(m.L, m)}`, lado: -1 });
       } else {
         cotas.push({ a: new Vector3(off, ponta, 0), b: new Vector3(off, cab, 0), texto: `Comprimento ${fmt(m.L, m)} · rosca total`, lado: 1 });
@@ -326,8 +328,22 @@ function peca(canvas: HTMLCanvasElement) {
       const tx = (nx / nl) * 5;
       const ty = (ny / nl) * 5;
       const s = c.lado * (Math.abs(ang) > 90 ? -1 : 1);
-      const mx = (x1 + x2) / 2 + (nx / nl) * 11 * s;
-      const my = (y1 + y2) / 2 + (ny / nl) * 11 * s;
+      let mx = (x1 + x2) / 2 + (nx / nl) * 11 * s;
+      let my = (y1 + y2) / 2 + (ny / nl) * 11 * s;
+      // texto maior que a cota: sai pela ponta indicada, para não encavalar com a vizinha
+      const seg = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const larg = c.texto.length * 6.7;
+      if (c.fora && larg + 14 > seg) {
+        const ux = (x2 - x1) / seg;
+        const uy = (y2 - y1) / seg;
+        const k = c.fora * (seg / 2 + larg / 2 + 10);
+        mx += ux * k;
+        my += uy * k;
+        const [ex, ey] = c.fora > 0 ? [x2, y2] : [x1, y1];
+        const fx = ex + ux * c.fora * (larg + 16);
+        const fy = ey + uy * c.fora * (larg + 16);
+        html += `<line class="guia" x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}"/>`;
+      }
       html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/><line x1="${(x1 - tx).toFixed(1)}" y1="${(y1 - ty).toFixed(1)}" x2="${(x1 + tx).toFixed(1)}" y2="${(y1 + ty).toFixed(1)}"/><line x1="${(x2 - tx).toFixed(1)}" y1="${(y2 - ty).toFixed(1)}" x2="${(x2 + tx).toFixed(1)}" y2="${(y2 + ty).toFixed(1)}"/><text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" transform="rotate(${leg.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})">${c.texto}</text>`;
     }
     svg.innerHTML = html;

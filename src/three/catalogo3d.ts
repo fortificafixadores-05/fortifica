@@ -36,7 +36,7 @@ export function polegadas(t: string) {
 }
 const UNC: Record<string, number> = { '0.25': 20, '0.3125': 18, '0.375': 16, '0.4375': 14, '0.5': 13, '0.625': 11, '0.75': 10, '0.875': 9, '1': 8, '1.125': 7, '1.25': 7, '1.375': 6, '1.5': 6 };
 const METRICO: Record<number, number> = { 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2, 16: 2, 20: 2.5, 22: 2.5, 24: 3, 27: 3, 30: 3.5, 33: 3.5, 36: 4 };
-/** Comprimento de rosca do A325 (ASTM) por diâmetro, em polegadas. */
+/** Comprimento de rosca do parafuso estrutural (ASME B18.2.6, usado pelo ASTM A325/F3125), em polegadas. */
 const ROSCA_A325: Record<string, number> = { '0.5': 1, '0.625': 1.25, '0.75': 1.375, '0.875': 1.5, '1': 1.75, '1.125': 2, '1.25': 2, '1.375': 2.25, '1.5': 2.25 };
 
 export type Medida = { d: number; L?: number; passo: number; rosca?: number; metrico: boolean };
@@ -68,8 +68,11 @@ export function medida(diametro: string, comprimento?: string, s?: Spec): Medida
   }
   let rosca: number | undefined;
   if (s?.tipo === 'parafuso' && s.rosca !== undefined && L) {
-    // rosca parcial: tabela do A325; métrico: 2d + 6 (DIN 931)
-    const r = metrico ? 2 * d + 6 : (ROSCA_A325[String(polegadas(diametro))] ?? 2 * polegadas(diametro)) * 25.4;
+    // rosca parcial. Polegada: comprimento de rosca da ASME B18.2.6 (parafuso estrutural A325).
+    // Métrico: DIN 931 / ISO 4014: b = 2d+6 (L ≤ 125), 2d+12 (125 < L ≤ 200), 2d+25 (L > 200).
+    const r = metrico
+      ? 2 * d + (L <= 125 ? 6 : L <= 200 ? 12 : 25)
+      : (ROSCA_A325[String(polegadas(diametro))] ?? 2 * polegadas(diametro)) * 25.4;
     rosca = Math.min(L, r);
   }
   return { d, L, passo, rosca, metrico };
