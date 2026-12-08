@@ -1,0 +1,394 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } from '../data/catalogo';
+import { imgProduto, foto } from '../data/imagens';
+import { waLink } from '../data/site';
+
+const destaques = ['a325-rp', 'barra-b7', 'a194-2h', 'f436'].map((id) => produtoPorId(id)).filter((p) => p !== undefined);
+const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
+---
+
+<Base title="Fortifica Fixadores">
+  <!-- 1. Montagem 3D na rolagem -->
+  <section class="assembly" data-assembly aria-label="Apresentação">
+    <div class="assembly-stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="assembly-fallback" aria-hidden="true">
+        <Image src={foto('banner-home-2.jpg')} alt="" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+      </div>
+      <div class="assembly-veil" data-veil aria-hidden="true"></div>
+      <div class="assembly-shade" aria-hidden="true"></div>
+
+      <div class="container phrases">
+        <div class="phrase" style="--k: var(--phrase-0, 1)" data-p="0">
+          <span class="eyebrow">Fixadores estruturais</span>
+          <h1 class="display">Fixação que <span class="grad-text">segura a obra.</span></h1>
+          <p class="lead">Parafusos, barras roscadas, porcas e arruelas nas normas ASTM, DIN e inox, com atendimento técnico para estruturas metálicas e indústria.</p>
+          <div class="cta-actions">
+            <a href="/produtos/" class="btn btn-primary" data-magnetic>Ver catálogo <Icon name="arrow" /></a>
+            <a href="/orcamento/" class="btn btn-ghost">Montar orçamento</a>
+          </div>
+        </div>
+        <div class="phrase" style="--k: var(--phrase-1, 0)" data-p="1" aria-hidden="true">
+          <span class="eyebrow">Conjunto completo</span>
+          <p class="display" style="font-size:clamp(2rem,5vw,4.2rem)">Parafuso, arruela e porca.<br /><span class="grad-text">Na norma certa.</span></p>
+          <p class="lead">Cada peça casada com a classe de resistência da outra, do A325 com porca 2H e arruela F436 ao DIN 933 com DIN 934.</p>
+        </div>
+        <div class="phrase phrase-end" style="--k: var(--phrase-2, 0)" data-p="2" aria-hidden="true">
+          <span class="eyebrow">Fortifica Fixadores</span>
+          <p class="display" style="font-size:clamp(2rem,5vw,4.2rem)">Pronto para montar.</p>
+        </div>
+      </div>
+
+      <div class="assembly-hint" data-hint aria-hidden="true">
+        <span class="mono">Role para montar</span>
+        <span class="mouse"><span></span></span>
+      </div>
+      <div class="assembly-progress" aria-hidden="true"><span data-progress></span></div>
+    </div>
+  </section>
+
+  <!-- 2. Normas -->
+  <div class="marquee" aria-label="Normas atendidas">
+    <div class="marquee-track">
+      {[...normasMarquee, ...normasMarquee].map((n) => <span>{n}</span>)}
+    </div>
+  </div>
+
+  <!-- 3. Linhas -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Linhas de produto</span>
+        <h2 class="h2" data-split>Quatro linhas, uma ligação completa.</h2>
+        <p class="lead" data-reveal style="--i:2">Escolha a linha e veja todos os itens, com bitolas, comprimentos e acabamentos disponíveis.</p>
+      </div>
+      <div class="grid grid-4 keep-2" data-stagger>
+        {
+          LINHAS.map((l, i) => (
+            <a href={`/produtos/${l.slug}/`} class="card spot l-card" data-reveal data-tilt>
+              <div class="l-num">
+                <span>0{i + 1}</span>
+                <span>{produtosDaLinha(l.tipo).length} itens</span>
+              </div>
+              <Image src={imgProduto(l.imagem)} alt="" width={300} height={300} />
+              <div>
+                <h3>{l.nome}</h3>
+                <p>{l.resumo}</p>
+                <span class="link-arrow" style="margin-top:14px;font-size:14px">Ver linha <Icon name="arrow" /></span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="thread-divider" aria-hidden="true"></div></div>
+
+  <!-- 4. Por que a Fortifica -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Por que a Fortifica</span>
+        <h2 class="h2" data-split>Atendimento técnico de quem entende de ligação parafusada.</h2>
+      </div>
+      <div class="bento" data-stagger>
+        <div class="card spot b-a why-photo" data-reveal>
+          <Image src={foto('banner-home-2.jpg')} alt="Ligação parafusada em estrutura metálica" widths={[600, 1000]} sizes="(max-width: 960px) 100vw, 50vw" class="why-img" />
+          <div class="icon-badge"><Icon name="users" /></div>
+          <div style="display:grid;gap:10px">
+            <h3 class="h3">Consultoria técnica</h3>
+            <p class="muted">Ajudamos a escolher o fixador certo para o projeto: norma, classe, bitola, comprimento e acabamento.</p>
+          </div>
+        </div>
+        <div class="card spot b-b" data-reveal>
+          <div class="icon-badge"><Icon name="shield" /></div>
+          <div style="display:grid;gap:8px">
+            <h3 class="h3">Qualidade e norma</h3>
+            <p class="muted">Produtos normatizados para obras que exigem planejamento mecânico e rastreabilidade.</p>
+          </div>
+        </div>
+        <div class="card spot b-c" data-reveal>
+          <div class="icon-badge"><Icon name="zap" /></div>
+          <div style="display:grid;gap:8px">
+            <h3 class="h3">Separação ágil</h3>
+            <p class="muted">Logística sob demanda, com retirada direta no nosso CD.</p>
+          </div>
+        </div>
+        <div class="card spot b-d" data-reveal>
+          <span class="stat-num"><span data-count={PRODUTOS.length}>{PRODUTOS.length}</span></span>
+          <p class="muted">produtos no catálogo</p>
+        </div>
+        <div class="card spot b-e" data-reveal>
+          <span class="stat-num"><span data-count={NORMAS.length}>{NORMAS.length}</span></span>
+          <p class="muted">normas e classes atendidas</p>
+        </div>
+        <div class="card spot b-f" data-reveal>
+          <span class="stat-num"><span data-count={ACABAMENTOS.length}>{ACABAMENTOS.length}</span></span>
+          <p class="muted">acabamentos: galvanizado a fogo, zincado, natural e inox</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Conjunto estrutural -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head" style="grid-template-columns:1fr auto;align-items:end">
+        <div style="display:grid;gap:14px">
+          <span class="eyebrow" data-reveal>Conjunto estrutural ASTM</span>
+          <h2 class="h2" data-split>O kit da estrutura metálica.</h2>
+        </div>
+        <a href="/produtos/" class="link-arrow" data-reveal>Catálogo completo <Icon name="arrow" /></a>
+      </div>
+      <div class="grid grid-4 keep-2" data-stagger>
+        {destaques.map((p) => <ProductCard p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Como funciona -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow" data-reveal>Como pedir</span>
+        <h2 class="h2" data-split>Orçamento em três passos.</h2>
+      </div>
+      <ol class="steps" data-stagger>
+        <li class="card spot" data-reveal>
+          <span class="step-n mono">01</span>
+          <Icon name="search" />
+          <h3 class="h3">Escolha no catálogo</h3>
+          <p class="muted">Encontre o produto pela linha, pela norma ou pela busca.</p>
+        </li>
+        <li class="card spot" data-reveal>
+          <span class="step-n mono">02</span>
+          <Icon name="ruler" />
+          <h3 class="h3">Configure</h3>
+          <p class="muted">Bitola, comprimento, acabamento e quantidade. Adicione quantos itens quiser.</p>
+        </li>
+        <li class="card spot" data-reveal>
+          <span class="step-n mono">03</span>
+          <Icon name="whatsapp" />
+          <h3 class="h3">Envie</h3>
+          <p class="muted">Gere o PDF do pedido e mande pelo WhatsApp. A equipe responde com preço e prazo.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .assembly {
+    position: relative;
+    height: 300vh;
+    background: #0a0a0b;
+  }
+  .assembly-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .assembly canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: filter, transform;
+  }
+  .assembly-fallback {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  .assembly-fallback img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) brightness(0.45) contrast(1.1);
+  }
+  :global(.no-webgl) .assembly-fallback {
+    display: block;
+  }
+  :global(.no-webgl) {
+    height: 100vh !important;
+  }
+  .assembly-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0;
+  }
+  .assembly-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0.35) 45%, transparent 70%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+  }
+  .phrases {
+    position: absolute;
+    inset: 0;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  .phrase {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: min(620px, 100%);
+    display: grid;
+    gap: 22px;
+    opacity: var(--k);
+    transform: translateY(calc(-50% + (1 - var(--k)) * 24px));
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+  }
+  .phrase .cta-actions {
+    margin-top: 6px;
+  }
+  [data-phase='0'] .phrase[data-p='0'],
+  :global(.no-webgl) .phrase[data-p='0'] {
+    pointer-events: auto;
+  }
+  .phrase-end {
+    top: auto;
+    bottom: 14vh;
+    transform: translateY(calc((1 - var(--k)) * 24px));
+  }
+  .assembly-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: opacity 0.4s;
+  }
+  .mouse {
+    width: 24px;
+    height: 38px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    display: grid;
+    justify-items: center;
+    padding-top: 7px;
+  }
+  .mouse span {
+    width: 3px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--orange);
+    animation: wheel 1.6s var(--ease) infinite;
+  }
+  @keyframes wheel {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+  .assembly-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .assembly-progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-2));
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .why-photo {
+    position: relative;
+    min-height: 380px;
+  }
+  .why-photo :global(.why-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    filter: grayscale(1) brightness(0.35) contrast(1.15);
+    transition: transform 1.2s var(--ease);
+  }
+  .why-photo::before {
+    z-index: -1;
+  }
+  .why-photo:hover :global(.why-img) {
+    transform: scale(1.05);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    counter-reset: s;
+  }
+  .steps li {
+    padding: 28px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .steps li > :global(svg) {
+    width: 30px;
+    height: 30px;
+    color: var(--orange-2);
+  }
+  .step-n {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    font-size: 40px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.07);
+  }
+  @media (max-width: 960px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .assembly-shade {
+      background:
+        linear-gradient(0deg, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.45) 45%, transparent 75%),
+        linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+    }
+    .phrase {
+      top: auto;
+      bottom: 12vh;
+      transform: translateY(calc((1 - var(--k)) * 24px));
+    }
+    .phrase-end {
+      bottom: 12vh;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/assembly';
+</script>

@@ -1,0 +1,420 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { PRODUTOS, produtoPorId, type ProdutoCompleto } from '../../../data/catalogo';
+import { imgProduto } from '../../../data/imagens';
+import { SITE, waLink } from '../../../data/site';
+
+export function getStaticPaths() {
+  return PRODUTOS.map((p) => ({ params: { linha: p.linha.slug, produto: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: ProdutoCompleto };
+const opt = p.configurableOptions;
+const relacionados = p.relatedProducts.map(produtoPorId).filter(Boolean) as ProdutoCompleto[];
+const thumb = await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' });
+const metric = opt.diameters[0]?.startsWith('M');
+const lenLabel = p.productType === 'barra' ? 'Comprimento da barra' : metric ? 'Comprimento (mm)' : 'Comprimento';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.titulo,
+  description: p.longDescription,
+  image: new URL(thumb.src, SITE.url).href,
+  brand: { '@type': 'Brand', name: SITE.nome },
+  category: p.linha.nome,
+  additionalProperty: p.technicalInfo.map((t) => ({ '@type': 'PropertyValue', name: t.label, value: t.value })),
+};
+const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
+---
+
+<Base title={p.titulo} description={`${p.shortDescription} ${p.norma}. Bitolas de ${opt.diameters[0]} a ${opt.diameters.at(-1)}. Peça seu orçamento.`} jsonLd={ld}>
+  <section class="pdp">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Você está em">
+        <a href="/">Início</a><span aria-hidden="true">/</span>
+        <a href="/produtos/">Produtos</a><span aria-hidden="true">/</span>
+        <a href={`/produtos/${p.linha.slug}/`}>{p.linha.nome}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{p.titulo}</span>
+      </nav>
+
+      <div class="pdp-grid">
+        <div class="pdp-media card" data-reveal="scale">
+          <div class="pdp-glow" aria-hidden="true"></div>
+          <Image
+            src={imgProduto(p.image)}
+            alt={p.titulo}
+            width={600}
+            height={600}
+            loading="eager"
+            data-pdp-img
+            style={`view-transition-name: prod-${p.slug}; view-transition-class: prod-img`}
+          />
+          <div class="pdp-tags">
+            <span class="chip">{p.norma}</span>
+            <span class="chip chip-neutral">{p.linha.singular}</span>
+          </div>
+          <div class="pdp-ruler" aria-hidden="true">
+            {Array.from({ length: 24 }).map((_, i) => <span class={i % 4 === 0 ? 'big' : ''}></span>)}
+          </div>
+        </div>
+
+        <div class="pdp-info">
+          <span class="eyebrow" data-reveal>{p.linha.nome}</span>
+          <h1 class="pdp-title" data-split>{p.titulo}</h1>
+          <p class="lead" data-reveal style="--i:2">{p.shortDescription}</p>
+
+          <form class="config card" data-config data-reveal style="--i:3"
+            data-id={p.id}
+            data-nome={p.titulo}
+            data-tipo={p.productType}
+            data-base={p.baseCode}
+            data-url={p.url}
+            data-img={thumb.src}
+            data-diameters={JSON.stringify(opt.diameters)}
+            data-lengths={JSON.stringify(opt.lengths)}
+          >
+            <fieldset>
+              <legend>Bitola</legend>
+              <div class="pills">
+                {
+                  opt.diameters.map((d, i) => (
+                    <label class="pill">
+                      <input type="radio" name="diametro" value={d} checked={i === 0} />
+                      <span>{d}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            {
+              opt.lengths && (
+                <div class="field">
+                  <label for="comprimento">{lenLabel}</label>
+                  <select id="comprimento" name="comprimento" class="select">
+                    {opt.lengths.map((l) => (
+                      <option value={l}>{metric ? `${l} mm` : l}</option>
+                    ))}
+                  </select>
+                </div>
+              )
+            }
+
+            <fieldset>
+              <legend>Acabamento</legend>
+              <div class="pills">
+                {
+                  opt.finishes.map((f, i) => (
+                    <label class="pill">
+                      <input type="radio" name="acabamento" value={f} checked={i === 0} />
+                      <span style="font-family:var(--font-body)">{f}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <div class="config-row">
+              <div class="field">
+                <label for="qtd">Quantidade (peças)</label>
+                <div class="qty qty-lg">
+                  <button type="button" data-q="-1" aria-label="Diminuir">−</button>
+                  <input id="qtd" name="qtd" type="number" min="1" value="100" inputmode="numeric" />
+                  <button type="button" data-q="1" aria-label="Aumentar">+</button>
+                </div>
+              </div>
+              <div class="code">
+                <span class="muted" style="font-size:12px">Código</span>
+                <strong class="mono" data-code>—</strong>
+              </div>
+            </div>
+
+            <div class="config-actions">
+              <button type="submit" class="btn btn-primary" data-magnetic><Icon name="plus" /> Adicionar ao orçamento</button>
+              <a class="btn btn-ghost" href={waLink(msgWa)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Tirar dúvida</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container pdp-details">
+      <div data-reveal>
+        <h2 class="h3" style="margin-bottom:16px">Especificações</h2>
+        <div class="table-wrap" style="border-radius:16px">
+          <table class="spec-table" style="min-width:0">
+            <tbody>
+              {p.technicalInfo.map((t) => (<tr><th>{t.label}</th><td>{t.value}</td></tr>))}
+              <tr><th>Bitolas</th><td>{opt.diameters.join(' · ')}</td></tr>
+              {opt.lengths && <tr><th>{lenLabel}</th><td>{opt.lengths.join(' · ')}</td></tr>}
+              <tr><th>Acabamentos</th><td>{opt.finishes.join(' · ')}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;gap:28px;align-content:start;--i:1" data-reveal>
+        <div>
+          <h2 class="h3" style="margin-bottom:12px">Sobre o produto</h2>
+          <p class="muted">{p.longDescription}</p>
+        </div>
+        <div>
+          <h2 class="h3" style="margin-bottom:12px">Aplicações</h2>
+          <ul class="apps">
+            {p.applicationsList.map((a) => <li><Icon name="check" />{a}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    relacionados.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow" data-reveal>Monte o conjunto</span>
+            <h2 class="h2" data-split>Combina com</h2>
+          </div>
+          <div class="grid grid-3" data-stagger>
+            {relacionados.map((r) => <ProductCard p={r} vt={false} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .pdp {
+    padding-top: calc(var(--header-h) + 28px);
+    padding-bottom: 24px;
+  }
+  .pdp-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .pdp-media {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(55% 55% at 50% 45%, rgba(255, 255, 255, 0.08), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 32px),
+      #121316;
+  }
+  .pdp-glow {
+    position: absolute;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 112, 2, 0.3), transparent 65%);
+    filter: blur(30px);
+  }
+  .pdp-media :global([data-pdp-img]) {
+    position: relative;
+    width: 72%;
+    height: auto;
+    filter: drop-shadow(0 34px 40px rgba(0, 0, 0, 0.7));
+    transition: transform 0.2s linear;
+  }
+  .pdp-tags {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    display: flex;
+    gap: 8px;
+  }
+  .pdp-ruler {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 16px;
+    height: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .pdp-ruler span {
+    width: 1px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .pdp-ruler span.big {
+    height: 14px;
+    background: var(--orange);
+  }
+  .pdp-info {
+    display: grid;
+    gap: 18px;
+  }
+  .pdp-title {
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+  }
+  .config {
+    padding: 22px;
+    display: grid;
+    gap: 20px;
+    margin-top: 6px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  legend {
+    font-size: 13px;
+    font-weight: 600;
+    color: #c9cdd2;
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .config-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .qty-lg button {
+    width: 44px;
+    height: 46px;
+  }
+  .qty-lg input {
+    width: 90px;
+    height: 46px;
+    font-size: 15px;
+  }
+  .code {
+    display: grid;
+    text-align: right;
+  }
+  .code strong {
+    font-size: 15px;
+    color: var(--orange-2);
+  }
+  .config-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .config-actions .btn-primary {
+    flex: 1 1 240px;
+  }
+  .pdp-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+  }
+  .apps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .apps li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .apps :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--orange-2);
+    margin-top: 3px;
+    flex: none;
+  }
+  @media (max-width: 900px) {
+    .pdp-grid,
+    .pdp-details {
+      grid-template-columns: 1fr;
+    }
+    .pdp-media {
+      position: relative;
+      top: 0;
+      aspect-ratio: 4 / 3;
+    }
+    .pdp-media :global([data-pdp-img]) {
+      width: 52%;
+    }
+  }
+</style>
+
+<script>
+  import { addItem, productCode, flyToCart, toast } from '../../../scripts/cart';
+
+  const form = document.querySelector<HTMLFormElement>('[data-config]');
+  if (form) {
+    const d = form.dataset;
+    const def = {
+      productType: d.tipo!,
+      baseCode: d.base!,
+      diameters: JSON.parse(d.diameters!),
+      lengths: JSON.parse(d.lengths!),
+    };
+    const codeEl = form.querySelector<HTMLElement>('[data-code]')!;
+    const qtd = form.querySelector<HTMLInputElement>('input[name="qtd"]')!;
+    const val = () => {
+      const fd = new FormData(form);
+      return {
+        diametro: String(fd.get('diametro') || ''),
+        comprimento: String(fd.get('comprimento') || ''),
+        acabamento: String(fd.get('acabamento') || ''),
+      };
+    };
+    const refresh = () => {
+      const v = val();
+      codeEl.textContent = productCode(def, v.diametro, v.comprimento, v.acabamento);
+    };
+    form.addEventListener('change', refresh);
+    refresh();
+    form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const step = Number(qtd.value) >= 100 ? 50 : 10;
+        qtd.value = String(Math.max(1, (Number(qtd.value) || 0) + Number(b.dataset.q) * step));
+      }),
+    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = val();
+      const n = Math.max(1, Math.round(Number(qtd.value)) || 1);
+      addItem({
+        id: d.id!,
+        nome: d.nome!,
+        tipo: d.tipo!,
+        url: d.url!,
+        img: d.img!,
+        ...v,
+        qtd: n,
+        codigo: productCode(def, v.diametro, v.comprimento, v.acabamento),
+      });
+      flyToCart(document.querySelector('[data-pdp-img]'), d.img!);
+      toast(`${n} peças adicionadas ao orçamento`);
+    });
+
+    // Peça acompanha levemente o mouse
+    const img = document.querySelector<HTMLElement>('[data-pdp-img]');
+    const media = img?.parentElement;
+    if (img && media && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      media.addEventListener('pointermove', (e) => {
+        const r = media.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        img.style.transform = `translate(${x * 18}px, ${y * 18}px) rotate(${x * 6}deg)`;
+      });
+      media.addEventListener('pointerleave', () => (img.style.transform = ''));
+    }
+  }
+</script>

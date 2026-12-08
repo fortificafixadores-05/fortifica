@@ -1,0 +1,1011 @@
+[
+  {
+    "id": "parafuso-inox",
+    "productType": "parafuso",
+    "baseCode": "304",
+    "name": "PARAFUSO SEXTAVADO ROSCA TOTAL INOX 304",
+    "image": "parafuso-inox-304.png",
+    "shortDescription": "Parafuso em aço inoxidável 304, resistente à corrosão.",
+    "longDescription": "Parafuso de aço inoxidável 304, ideal para aplicações que exigem alta resistência à corrosão, como em ambientes marinhos ou na indústria alimentícia.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\""
+      ],
+      "lengths": [
+        "1\"",
+        "1-1/4\"",
+        "1-1/2\"",
+        "1-3/4\"",
+        "2\"",
+        "2-1/4\"",
+        "2-1/2\"",
+        "2-3/4\"",
+        "3\""
+      ],
+      "finishes": [
+        "Inox Polido"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço Inoxidável AISI 304"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 933"
+      }
+    ],
+    "applicationsList": [
+      "Indústria naval",
+      "Equipamentos alimentícios",
+      "Construção civil em áreas litorâneas"
+    ],
+    "relatedProducts": [
+      "porca-inox",
+      "arruela-inox"
+    ]
+  },
+  {
+    "id": "a325-rp",
+    "productType": "parafuso",
+    "baseCode": "A325",
+    "name": "PARAFUSO SEXTAVADO ASTM A325 – ROSCA PARCIAL",
+    "image": "parafuso-a325-rp.png",
+    "shortDescription": "Shank liso para aplicação em cisalhamento e trabalho estrutural.",
+    "longDescription": "O parafuso sextavado ASTM A325 com rosca parcial é especificamente projetado para aplicações estruturais onde é necessário resistência superior ao cisalhamento. O shank liso permite que o parafuso trabalhe de forma otimizada em conexões por atrito, sendo fundamental em estruturas metálicas.",
+    "configurableOptions": {
+      "diameters": [
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": [
+        "1\"",
+        "1-1/4\"",
+        "1-1/2\"",
+        "1-3/4\"",
+        "2\"",
+        "2-1/4\"",
+        "2-1/2\"",
+        "2-3/4\"",
+        "3\"",
+        "3-1/4\"",
+        "3-1/2\"",
+        "3-3/4\"",
+        "4\"",
+        "4-1/4\"",
+        "4-1/2\"",
+        "4-3/4\"",
+        "5\"",
+        "5-1/4\"",
+        "5-1/2\"",
+        "5-3/4\"",
+        "6\"",
+        "6-1/4\"",
+        "6-1/2\"",
+        "6-3/4\"",
+        "7\"",
+        "7-1/4\"",
+        "7-1/2\"",
+        "7-3/4\"",
+        "8\""
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono chave pesada."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A325"
+      }
+    ],
+    "applicationsList": [
+      "Estruturas metálicas industriais",
+      "Pontes e viadutos",
+      "Edificações comerciais",
+      "Torres de transmissão",
+      "Conexões de vigas e colunas"
+    ],
+    "relatedProducts": [
+      "a194-2h",
+      "f436"
+    ]
+  },
+  {
+    "id": "a325-rt",
+    "productType": "parafuso",
+    "baseCode": "A325RT",
+    "name": "PARAFUSO SEXTAVADO ASTM A325 – ROSCA TOTAL",
+    "image": "parafuso-a325-rt.png",
+    "shortDescription": "Alta resistência, rosca total para máxima acessório. Ideal para estruturas metálicas com carga axial elevada.",
+    "longDescription": "Parafuso estrutural de alta resistência com rosca total, conforme ASTM A325. Ideal para aplicações que exigem engajamento completo da rosca e alta capacidade de carga axial.",
+    "configurableOptions": {
+      "diameters": [
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": [
+        "1\"",
+        "1-1/4\"",
+        "1-1/2\"",
+        "1-3/4\"",
+        "2\"",
+        "2-1/4\"",
+        "2-1/2\"",
+        "2-3/4\"",
+        "3\"",
+        "3-1/4\"",
+        "3-1/2\"",
+        "3-3/4\"",
+        "4\"",
+        "4-1/4\"",
+        "4-1/2\"",
+        "4-3/4\"",
+        "5\"",
+        "5-1/4\"",
+        "5-1/2\"",
+        "5-3/4\"",
+        "6\"",
+        "6-1/4\"",
+        "6-1/2\"",
+        "6-3/4\"",
+        "7\"",
+        "7-1/4\"",
+        "7-1/2\"",
+        "7-3/4\"",
+        "8\""
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono chave pesada."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A325 Tipo 1"
+      }
+    ],
+    "applicationsList": [
+      "Estruturas metálicas",
+      "Conexões com carga axial elevada",
+      "Equipamentos pesados"
+    ],
+    "relatedProducts": [
+      "a194-2h",
+      "f436",
+      "a325-rp"
+    ]
+  },
+  {
+    "id": "a307",
+    "productType": "parafuso",
+    "baseCode": "A307",
+    "name": "PARAFUSO SEXTAVADO ASTM A307",
+    "image": "parafuso-a307.png",
+    "shortDescription": "Parafuso leve para fixações industriais e prediais sem exigência de alta carga. Econômico e normatizado.",
+    "longDescription": "Parafuso de aço carbono de baixa resistência, ASTM A307 Grau A, para aplicações gerais em construção e indústria que não exigem alta capacidade de carga. Uma solução econômica e normatizada.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": [
+        "1\"",
+        "1-1/4\"",
+        "1-1/2\"",
+        "1-3/4\"",
+        "2\"",
+        "2-1/4\"",
+        "2-1/2\"",
+        "2-3/4\"",
+        "3\"",
+        "3-1/4\"",
+        "3-1/2\"",
+        "3-3/4\"",
+        "4\"",
+        "4-1/4\"",
+        "4-1/2\"",
+        "4-3/4\"",
+        "5\"",
+        "5-1/4\"",
+        "5-1/2\"",
+        "5-3/4\"",
+        "6\"",
+        "6-1/4\"",
+        "6-1/2\"",
+        "6-3/4\"",
+        "7\"",
+        "7-1/4\"",
+        "7-1/2\"",
+        "7-3/4\"",
+        "8\""
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono chave leve."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A307 Grau A"
+      }
+    ],
+    "applicationsList": [
+      "Estruturas leves",
+      "Fixações gerais não estruturais",
+      "Montagens industriais leves"
+    ],
+    "relatedProducts": [
+      "a563",
+      "a994-lisa"
+    ]
+  },
+  {
+    "id": "parafuso-din933-5-8",
+    "productType": "parafuso",
+    "baseCode": "93358",
+    "name": "PARAFUSO SEXTAVADO ROSCA INTEIRA DIN 933 5.8",
+    "image": "parafuso-din933-58.png",
+    "shortDescription": "Parafuso sextavado com rosca inteira DIN 933, classe de resistência 5.8.",
+    "longDescription": "Parafuso de aço carbono de média resistência, com rosca inteira, conforme norma DIN 933 classe 5.8. Ideal para aplicações gerais onde a rosca completa é necessária para o engajamento total.",
+    "configurableOptions": {
+      "diameters": [
+        "M6",
+        "M8",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M27",
+        "M30",
+        "M33",
+        "M36"
+      ],
+      "lengths": [
+        "10",
+        "12",
+        "16",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "90",
+        "100"
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 933 Classe 5.8"
+      }
+    ],
+    "applicationsList": [
+      "Montagens gerais",
+      "Estruturas leves",
+      "Fixações industriais"
+    ],
+    "relatedProducts": [
+      "porca-din934-5-8",
+      "arruela-din125"
+    ]
+  },
+  {
+    "id": "parafuso-din933-8-8",
+    "productType": "parafuso",
+    "baseCode": "93388",
+    "name": "PARAFUSO SEXTAVADO ROSCA INTEIRA DIN 933 8.8",
+    "image": "parafuso-din933-88.png",
+    "shortDescription": "Parafuso sextavado com rosca inteira DIN 933, classe de resistência 8.8.",
+    "longDescription": "Parafuso de aço de alta resistência, com rosca inteira, conforme norma DIN 933 classe 8.8. Ideal para aplicações que exigem alta capacidade de carga e resistência mecânica.",
+    "configurableOptions": {
+      "diameters": [
+        "M6",
+        "M8",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M27",
+        "M30",
+        "M33",
+        "M36"
+      ],
+      "lengths": [
+        "10",
+        "12",
+        "16",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "90",
+        "100"
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 933 Classe 8.8"
+      }
+    ],
+    "applicationsList": [
+      "Máquinas e equipamentos",
+      "Estruturas de alta carga",
+      "Indústria automotiva"
+    ],
+    "relatedProducts": [
+      "porca-din934-8-8",
+      "arruela-din125"
+    ]
+  },
+  {
+    "id": "barra-inox",
+    "productType": "barra",
+    "baseCode": "B304",
+    "name": "BARRA ROSCADA INOX 304",
+    "image": "barra-inox-304.png",
+    "shortDescription": "Barra roscada em aço inoxidável para máxima resistência à corrosão.",
+    "longDescription": "Barra roscada fabricada em aço inoxidável 304, com rosca total. Ideal para ancoragens, chumbadores e tirantes em ambientes agressivos.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\""
+      ],
+      "lengths": [
+        "1 Metro",
+        "3 Metros"
+      ],
+      "finishes": [
+        "Inox Polido"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço Inoxidável AISI 304"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "Dimensional"
+      }
+    ],
+    "applicationsList": [
+      "Instalações externas",
+      "Indústria química e petroquímica",
+      "Sistemas de suspensão"
+    ],
+    "relatedProducts": [
+      "porca-inox",
+      "arruela-inox"
+    ]
+  },
+  {
+    "id": "barra-1020",
+    "productType": "barra",
+    "baseCode": "B",
+    "name": "BARRA ROSCADA SAE 1010/1020",
+    "image": "barra-1020.png",
+    "shortDescription": "Barras com rosca total em aço carbono, para ancoragens, estruturas leves e tirantes.",
+    "longDescription": "Barra roscada fabricada em aço carbono SAE 1010/1020, com rosca total. Versátil para diversas aplicações como ancoragens, chumbadores, tirantes e montagens industriais diversas.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": [
+        "1 Metro",
+        "3 Metros",
+        "Outros (consultar)"
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono chave leve."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "SAE J429 (referência para propriedades)"
+      }
+    ],
+    "applicationsList": [
+      "Ancoragens",
+      "Tirantes",
+      "Estruturas leves",
+      "Uso industrial geral"
+    ],
+    "relatedProducts": [
+      "a563",
+      "a994-lisa"
+    ]
+  },
+  {
+    "id": "barra-b7",
+    "productType": "barra",
+    "baseCode": "B7",
+    "name": "BARRA ROSCADA ASTM A193 B7",
+    "image": "barra-b7.png",
+    "shortDescription": "Rosca contínua em aço liga Cr-Mo. Ideal para alta pressão, temperatura e montagens críticas.",
+    "longDescription": "Barra roscada de alta resistência em aço cromo-molibdênio (Cr-Mo), conforme ASTM A193 Grau B7. Projetada para aplicações de alta pressão e temperatura, como em vasos de pressão e flanges.",
+    "configurableOptions": {
+      "diameters": [
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": [
+        "1 Metro",
+        "3 Metros",
+        "Outros (consultar)"
+      ],
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono chave pesada."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A193 Grau B7"
+      }
+    ],
+    "applicationsList": [
+      "Vasos de pressão",
+      "Flanges de tubulação",
+      "Equipamentos petroquímicos",
+      "Aplicações de alta temperatura"
+    ],
+    "relatedProducts": [
+      "a194-2h",
+      "f436"
+    ]
+  },
+  {
+    "id": "porca-inox",
+    "productType": "porca",
+    "baseCode": "563304",
+    "name": "PORCA SEXTAVADA INOX 304",
+    "image": "porca-inox-304.png",
+    "shortDescription": "Porca em aço inoxidável 304 para alta resistência à corrosão.",
+    "longDescription": "Porca sextavada de aço inoxidável 304, ideal para uso com parafusos e barras roscadas de inox em ambientes corrosivos.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Inox Polido"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço Inoxidável AISI 304"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 934"
+      }
+    ],
+    "applicationsList": [
+      "Montagens com parafusos de inox",
+      "Equipamentos externos",
+      "Indústria química"
+    ],
+    "relatedProducts": [
+      "parafuso-inox",
+      "barra-inox",
+      "arruela-inox"
+    ]
+  },
+  {
+    "id": "a194-2h",
+    "productType": "porca",
+    "baseCode": "A1942H",
+    "name": "PORCA SEXTAVADA ASTM A194 2H",
+    "image": "porca-a194-2h.png",
+    "shortDescription": "Alta resistência, compatível com A325 e B7. Para uso estrutural e industrial pesado.",
+    "longDescription": "Porca sextavada de alta resistência, temperada e revenida, conforme ASTM A194 Grau 2H. Ideal para uso com parafusos de alta resistência como ASTM A325, A490 e barras roscadas ASTM A193 B7.",
+    "configurableOptions": {
+      "diameters": [
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono chave pesada."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A194 Grau 2H"
+      }
+    ],
+    "applicationsList": [
+      "Estruturas metálicas pesadas",
+      "Equipamentos de alta pressão",
+      "Flanges",
+      "Conjunto com parafusos A325/A490 e barras B7"
+    ],
+    "relatedProducts": [
+      "a325-rp",
+      "a325-rt",
+      "barra-b7"
+    ]
+  },
+  {
+    "id": "a563",
+    "productType": "porca",
+    "baseCode": "A563",
+    "name": "PORCA SEXTAVADA ASTM A563",
+    "image": "porca-a563.png",
+    "shortDescription": "Porca de aço carbono para uso geral.",
+    "longDescription": "Porca sextavada de aço carbono, conforme ASTM A563 Grau A. Adequada para uso geral em aplicações com parafusos de baixa e média resistência, como o ASTM A307.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono chave leve."
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM A563 Grau A"
+      }
+    ],
+    "applicationsList": [
+      "Fixações gerais",
+      "Estruturas leves",
+      "Montagens industriais com parafusos A307"
+    ],
+    "relatedProducts": [
+      "a307",
+      "barra-1020",
+      "a994-lisa"
+    ]
+  },
+  {
+    "id": "porca-din934-5-8",
+    "productType": "porca",
+    "baseCode": "93458",
+    "name": "PORCA SEXTAVADA DIN 934 5.8",
+    "image": "porca-din934-58.png",
+    "shortDescription": "Porca sextavada DIN 934, classe de resistência 5.8, para uso general.",
+    "longDescription": "Porca sextavada de aço baixo carbono, conforme norma DIN 934 classe 5.8. Utilizada em conjunto com parafusos de classes de resistência correspondentes para fixações gerais.",
+    "configurableOptions": {
+      "diameters": [
+        "M6",
+        "M8",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M27",
+        "M30",
+        "M33",
+        "M36"
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 934 Classe 5.8"
+      }
+    ],
+    "applicationsList": [
+      "Fixações leves",
+      "Montagens diversas",
+      "Uso industrial geral"
+    ],
+    "relatedProducts": [
+      "parafuso-din933-5-8",
+      "arruela-din125"
+    ]
+  },
+  {
+    "id": "porca-din934-8-8",
+    "productType": "porca",
+    "baseCode": "93488",
+    "name": "PORCA SEXTAVADA DIN 934 8.8",
+    "image": "porca-din934-88.png",
+    "shortDescription": "Porca sextavada DIN 934, classe de resistência 8.8, para aplicações de alta carga.",
+    "longDescription": "Porca sextavada de aço médio carbono, conforme norma DIN 934 classe 8.8. Projetada para uso com parafusos de alta resistência em aplicações que exigem maior segurança e durabilidade.",
+    "configurableOptions": {
+      "diameters": [
+        "M6",
+        "M8",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M27",
+        "M30",
+        "M33",
+        "M36"
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 934 Classe 8.8"
+      }
+    ],
+    "applicationsList": [
+      "Estruturas pesadas",
+      "Máquinas industriais",
+      "Conjuntos de alta resistência"
+    ],
+    "relatedProducts": [
+      "parafuso-din933-8-8",
+      "arruela-din125"
+    ]
+  },
+  {
+    "id": "arruela-inox",
+    "productType": "arruela",
+    "baseCode": "994304",
+    "name": "ARRUELA LISA INOX 304",
+    "image": "arruela-inox-304.png",
+    "shortDescription": "Arruela lisa em aço inox 304 para distribuição de carga e proteção contra corrosão.",
+    "longDescription": "Arruela lisa de aço inoxidável 304, utilizada para distribuir a carga de um parafuso ou porca e para prevenir danos à superfície que está sendo fixada.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Inox Polido"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço Inoxidável AISI 304"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 125 A"
+      }
+    ],
+    "applicationsList": [
+      "Montagens gerais com fixadores de inox",
+      "Indústria de alimentos e bebidas",
+      "Equipamentos médicos"
+    ],
+    "relatedProducts": [
+      "parafuso-inox",
+      "porca-inox"
+    ]
+  },
+  {
+    "id": "f436",
+    "productType": "arruela",
+    "baseCode": "F436",
+    "name": "ARRUELA LISA ASTM F436",
+    "image": "arruela-f436.png",
+    "shortDescription": "Endurecida para suportar carga estrutural.",
+    "longDescription": "Arruela lisa de aço temperado, conforme ASTM F436. Projetada para uso com parafusos estruturais de alta resistência (A325, A490) para distribuir a carga e prevenir o afrouxamento em conexões críticas.",
+    "configurableOptions": {
+      "diameters": [
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço médio carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "ASTM F436"
+      }
+    ],
+    "applicationsList": [
+      "Conexões estruturais com parafusos A325/A490",
+      "Juntas aparafusadas de alta performance",
+      "Distribuição de carga"
+    ],
+    "relatedProducts": [
+      "a325-rp",
+      "a325-rt",
+      "a194-2h"
+    ]
+  },
+  {
+    "id": "a994-lisa",
+    "productType": "arruela",
+    "baseCode": "A994L",
+    "name": "ARRUELA LISA ASTM A994",
+    "image": "arruela-a994.png",
+    "shortDescription": "Uso geral. Sem tratamento térmico. Ideal para estruturas secundárias ou aplicações de menor carga.",
+    "longDescription": "Arruela lisa de aço carbono, para uso geral. Sem tratamento térmico específico, ideal para aplicações que não exigem alta resistência ou distribuição de carga crítica. Frequentemente utilizada com parafusos ASTM A307 e porcas A563.",
+    "configurableOptions": {
+      "diameters": [
+        "1/4\"",
+        "5/16\"",
+        "3/8\"",
+        "1/2\"",
+        "5/8\"",
+        "3/4\"",
+        "7/8\"",
+        "1\"",
+        "1-1/8\"",
+        "1-1/4\"",
+        "1-1/2\""
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço baixo carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "Dimensional (ex: ASME B18.22.1)"
+      }
+    ],
+    "applicationsList": [
+      "Montagens gerais",
+      "Estruturas leves e secundárias",
+      "Mobiliário",
+      "Aplicações de baixa carga"
+    ],
+    "relatedProducts": [
+      "a307",
+      "a563",
+      "barra-1020"
+    ]
+  },
+  {
+    "id": "arruela-din125",
+    "productType": "arruela",
+    "baseCode": "125",
+    "name": "ARRUELA LISA DIN 125",
+    "image": "arruela-din125.png",
+    "shortDescription": "Arruela lisa DIN 125 para uso geral.",
+    "longDescription": "Arruela lisa de uso geral, conforme norma DIN 125. Utilizada para distribuir a carga e proteger as superfícies em diversas aplicações de fixação.",
+    "configurableOptions": {
+      "diameters": [
+        "M6",
+        "M8",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M27",
+        "M30",
+        "M33",
+        "M36"
+      ],
+      "lengths": null,
+      "finishes": [
+        "Galvanizado a Fogo",
+        "Zincado Branco",
+        "Natural (Polido)"
+      ]
+    },
+    "technicalInfo": [
+      {
+        "label": "Material Base",
+        "value": "Aço carbono"
+      },
+      {
+        "label": "Norma Principal",
+        "value": "DIN 125"
+      }
+    ],
+    "applicationsList": [
+      "Fixações gerais",
+      "Indústria leve",
+      "Construção civil"
+    ],
+    "relatedProducts": [
+      "parafuso-din933-5-8",
+      "porca-din934-5-8",
+      "parafuso-din933-8-8",
+      "porca-din934-8-8"
+    ]
+  }
+]

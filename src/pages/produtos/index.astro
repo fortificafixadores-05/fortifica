@@ -1,0 +1,193 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { LINHAS, PRODUTOS } from '../../data/catalogo';
+import { foto } from '../../data/imagens';
+---
+
+<Base title="Catálogo de fixadores" description="Catálogo completo da Fortifica Fixadores: parafusos ASTM A325, A307 e DIN 933, barras roscadas B7, porcas 2H, A563 e DIN 934, arruelas F436, A994 e DIN 125, linha inox 304.">
+  <PageHero
+    eyebrow="Catálogo"
+    title="Todos os fixadores, num só lugar."
+    lead={`${PRODUTOS.length} produtos em ${LINHAS.length} linhas. Filtre pela linha ou busque pela norma, material ou acabamento.`}
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Produtos' }]}
+    photo={foto('banner-home-1.jpg')}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="filters card" data-reveal>
+        <div class="filter-tabs" role="group" aria-label="Filtrar por linha">
+          <button type="button" class="ftab active" data-filter="todos" aria-pressed="true">Todos <span>{PRODUTOS.length}</span></button>
+          {
+            LINHAS.map((l) => (
+              <button type="button" class="ftab" data-filter={l.tipo} aria-pressed="false">
+                {l.nome} <span>{PRODUTOS.filter((p) => p.productType === l.tipo).length}</span>
+              </button>
+            ))
+          }
+        </div>
+        <label class="search">
+          <Icon name="search" />
+          <span class="sr-only">Buscar produto</span>
+          <input type="search" placeholder="Buscar: A325, inox, galvanizado…" data-search-input />
+        </label>
+      </div>
+
+      <p class="muted mono result-count" aria-live="polite" data-result-count>{PRODUTOS.length} produtos</p>
+
+      <div class="grid grid-3" data-stagger data-catalog>
+        {PRODUTOS.map((p) => <ProductCard p={p} />)}
+      </div>
+      <div class="empty-state" data-no-results hidden>
+        <Icon name="search" />
+        <p>Nenhum produto encontrado para essa busca.<br />Fale com a gente: temos outras medidas sob consulta.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Não achou a medida?" text="Trabalhamos com outras bitolas, comprimentos e acabamentos sob consulta. Mande a sua lista que a equipe verifica." />
+</Base>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    margin-bottom: 18px;
+    position: sticky;
+    top: calc(var(--header-h) + 10px);
+    z-index: 5;
+    background: rgba(18, 19, 22, 0.85);
+    backdrop-filter: blur(14px);
+  }
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ftab {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #c9cdd2;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .ftab {
+    white-space: nowrap;
+    flex: none;
+  }
+  .ftab span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.6;
+  }
+  .ftab:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .ftab.active {
+    background: var(--orange);
+    color: #120a02;
+  }
+  .search {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 360px;
+  }
+  .search :global(svg) {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 18px;
+    height: 18px;
+    color: var(--dim);
+  }
+  .search input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px 0 42px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .search input:focus {
+    outline: none;
+    border-color: var(--orange);
+  }
+  .result-count {
+    font-size: 12.5px;
+    margin: 0 0 16px 4px;
+  }
+  [data-catalog] > :global(.is-hidden) {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .filters {
+      position: static;
+    }
+    .filter-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      scrollbar-width: none;
+    }
+    .search {
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-catalog] > a')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const count = document.querySelector<HTMLElement>('[data-result-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-no-results]')!;
+  let tipo = 'todos';
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function apply() {
+    const q = norm(input.value.trim());
+    let n = 0;
+    cards.forEach((c) => {
+      const ok = (tipo === 'todos' || c.dataset.tipo === tipo) && (!q || norm(c.dataset.search || '').includes(q));
+      c.classList.toggle('is-hidden', !ok);
+      if (ok) {
+        n++;
+        c.classList.add('is-in');
+      }
+    });
+    count.textContent = `${n} ${n === 1 ? 'produto' : 'produtos'}`;
+    empty.hidden = n > 0;
+  }
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      tipo = t.dataset.filter!;
+      tabs.forEach((x) => {
+        x.classList.toggle('active', x === t);
+        x.setAttribute('aria-pressed', String(x === t));
+      });
+      apply();
+    }),
+  );
+  input.addEventListener('input', apply);
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) input.value = params.get('q')!;
+  const l = params.get('linha');
+  if (l) tabs.find((t) => t.dataset.filter === l)?.click();
+  else apply();
+</script>

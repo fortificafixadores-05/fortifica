@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { LINHAS, produtosDaLinha, type Linha } from '../../../data/catalogo';
+import { imgProduto } from '../../../data/imagens';
+
+export function getStaticPaths() {
+  return LINHAS.map((linha) => ({ params: { linha: linha.slug }, props: { linha } }));
+}
+const { linha } = Astro.props as { linha: Linha };
+const itens = produtosDaLinha(linha.tipo);
+const temComprimento = itens.some((p) => p.configurableOptions.lengths);
+---
+
+<Base title={`${linha.nome}: ASTM, DIN e inox`} description={`${linha.texto}`}>
+  <PageHero
+    eyebrow={`Linha ${linha.nome}`}
+    title={linha.nome}
+    lead={linha.texto}
+    crumbs={[{ href: '/', label: 'Início' }, { href: '/produtos/', label: 'Produtos' }, { label: linha.nome }]}
+  >
+    <div class="line-hero-img" aria-hidden="true" data-reveal="scale">
+      <Image src={imgProduto(linha.imagem)} alt="" width={600} height={600} loading="eager" />
+    </div>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="grid grid-3" data-stagger>
+        {itens.map((p) => <ProductCard p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Comparativo</span>
+        <h2 class="h2" data-split>{`Qual ${linha.singular.toLowerCase()} usar?`}</h2>
+      </div>
+      <div class="table-wrap" data-reveal>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Norma</th>
+              <th>Material</th>
+              <th>Bitolas</th>
+              {temComprimento && <th>Comprimentos</th>}
+              <th>Acabamentos</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              itens.map((p) => (
+                <tr>
+                  <td style="font-family:var(--font-body)"><a href={p.url} class="text-orange">{p.titulo}</a></td>
+                  <td>{p.norma}</td>
+                  <td style="font-family:var(--font-body)">{p.material}</td>
+                  <td>{p.configurableOptions.diameters[0]} a {p.configurableOptions.diameters.at(-1)}</td>
+                  {temComprimento && <td>{p.configurableOptions.lengths ? `${p.configurableOptions.lengths[0]} a ${p.configurableOptions.lengths.at(-1)}` : '—'}</td>}
+                  <td style="font-family:var(--font-body)">{p.configurableOptions.finishes.join(', ')}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .line-hero-img {
+    position: absolute;
+    right: -2%;
+    top: 50%;
+    width: min(420px, 38vw);
+    translate: 0 -50%;
+    z-index: -1;
+    opacity: 0.9;
+  }
+  .line-hero-img::before {
+    content: '';
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 112, 2, 0.28), transparent 65%);
+    filter: blur(20px);
+  }
+  .line-hero-img :global(img) {
+    position: relative;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.7));
+    animation: float 7s ease-in-out infinite;
+  }
+  @media (max-width: 760px) {
+    .line-hero-img {
+      width: 46vw;
+      top: 0;
+      right: -10vw;
+      translate: 0 0;
+      opacity: 0.22;
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-14px) rotate(-3deg);
+    }
+  }
+  @media (max-width: 760px) {
+    .line-hero-img {
+      opacity: 0.25;
+      width: 70vw;
+      right: -20%;
+    }
+  }
+</style>

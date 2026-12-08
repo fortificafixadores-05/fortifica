@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  crumbs?: { href?: string; label: string }[];
+  photo?: ImageMetadata;
+}
+const { eyebrow, title, lead, crumbs, photo } = Astro.props;
+---
+
+<section class="page-hero">
+  {
+    photo && (
+      <div class="hero-photo" aria-hidden="true">
+        <Image src={photo} alt="" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+      </div>
+    )
+  }
+  <div class="container">
+    {
+      crumbs && (
+        <nav class="breadcrumb" aria-label="Você está em">
+          {crumbs.map((c, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    {eyebrow && <span class="eyebrow" data-reveal>{eyebrow}</span>}
+    <h1 class="display" data-split style="max-width:16ch">{title}</h1>
+    {lead && <p class="lead" data-reveal style="--i:2">{lead}</p>}
+    <slot />
+  </div>
+</section>

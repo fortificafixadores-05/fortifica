@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, waLink } from '../data/site';
+const canais = [
+  { icon: 'whatsapp', t: 'WhatsApp', v: SITE.telefone, href: waLink(), ext: true },
+  { icon: 'phone', t: 'Telefone', v: SITE.telefone, href: `tel:+${SITE.whatsapp}` },
+  { icon: 'mail', t: 'E-mail', v: SITE.email, href: `mailto:${SITE.email}` },
+  { icon: 'instagram', t: 'Instagram', v: '@fortificafixadores', href: SITE.instagram, ext: true },
+];
+---
+
+<Base title="Contato" description="Fale com a Fortifica Fixadores pelo WhatsApp, telefone ou e-mail. Atendimento técnico de segunda a sexta, das 8h às 18h.">
+  <PageHero
+    eyebrow="Contato"
+    title="Fale com a Fortifica."
+    lead="Precisa de suporte técnico? A equipe ajuda a encontrar a melhor solução para o seu projeto."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Contato' }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container contact-grid">
+      <div class="grid" style="align-content:start" data-stagger>
+        {
+          canais.map((c) => (
+            <a class="card spot channel" href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener' : undefined} data-reveal>
+              <div class="icon-badge"><Icon name={c.icon} /></div>
+              <div>
+                <span class="muted" style="font-size:13px">{c.t}</span>
+                <strong>{c.v}</strong>
+              </div>
+              <Icon name="arrow" class="channel-arrow" />
+            </a>
+          ))
+        }
+        <div class="card channel" data-reveal>
+          <div class="icon-badge"><Icon name="clock" /></div>
+          <div>
+            <span class="muted" style="font-size:13px">Horário</span>
+            <strong>{SITE.horario}</strong>
+          </div>
+        </div>
+      </div>
+
+      <form class="card c-form" data-contact data-reveal="scale" novalidate>
+        <h2 class="h3">Envie uma mensagem</h2>
+        <p class="muted" style="font-size:14px">A mensagem abre no WhatsApp, já preenchida, para você só confirmar o envio.</p>
+        <div class="form-grid">
+          <div class="field"><label for="c-nome">Nome *</label><input class="input" id="c-nome" name="nome" required autocomplete="name" /></div>
+          <div class="field"><label for="c-tel">Telefone *</label><input class="input" id="c-tel" name="telefone" type="tel" required autocomplete="tel" /></div>
+          <div class="field full"><label for="c-email">E-mail</label><input class="input" id="c-email" name="email" type="email" autocomplete="email" /></div>
+          <div class="field full"><label for="c-msg">Mensagem *</label><textarea class="textarea" id="c-msg" name="msg" required></textarea></div>
+        </div>
+        <p class="form-error" role="alert" data-c-error hidden style="color:#fca5a5;font-size:14px">Preencha nome, telefone e mensagem.</p>
+        <button type="submit" class="btn btn-wa"><Icon name="whatsapp" /> Enviar pelo WhatsApp</button>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .channel {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 20px;
+  }
+  .channel strong {
+    display: block;
+    font-size: 16px;
+    word-break: break-word;
+  }
+  .channel :global(.channel-arrow) {
+    width: 18px;
+    height: 18px;
+    color: var(--dim);
+    transition: transform 0.3s var(--ease), color 0.3s;
+  }
+  .channel:hover :global(.channel-arrow) {
+    transform: translateX(4px);
+    color: var(--orange-2);
+  }
+  .c-form {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { SITE } from '../data/site';
+  const f = document.querySelector<HTMLFormElement>('[data-contact]')!;
+  const err = document.querySelector<HTMLElement>('[data-c-error]')!;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    if (!d.nome?.trim() || !d.telefone?.trim() || !d.msg?.trim()) {
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    let m = `Olá! Meu nome é ${d.nome}.\n\n${d.msg}\n\n*Telefone:* ${d.telefone}`;
+    if (d.email) m += `\n*E-mail:* ${d.email}`;
+    window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(m)}`, '_blank', 'noopener');
+  });
+</script>

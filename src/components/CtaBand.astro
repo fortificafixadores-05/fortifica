@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { waLink } from '../data/site';
+const { title = 'Precisa de um orçamento?', text = 'Monte a lista no site e receba a cotação pelo WhatsApp, ou fale direto com a nossa equipe técnica.' } = Astro.props;
+---
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band" data-reveal="scale">
+      <div style="display:grid;gap:12px">
+        <span class="eyebrow">Cotação rápida</span>
+        <h2 class="h2">{title}</h2>
+        <p class="muted" style="max-width:52ch">{text}</p>
+      </div>
+      <div class="cta-actions">
+        <a href="/produtos/" class="btn btn-primary" data-magnetic>Montar orçamento <Icon name="arrow" /></a>
+        <a href={waLink()} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>

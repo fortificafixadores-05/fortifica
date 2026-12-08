@@ -1,0 +1,330 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { produtoPorId } from '../data/catalogo';
+
+const toc = [
+  { id: 'classes', t: 'Classe 5.8 e 8.8' },
+  { id: 'a325-a307', t: 'A325 x A307' },
+  { id: 'conjuntos', t: 'Conjuntos recomendados' },
+  { id: 'rosca', t: 'Rosca parcial x total' },
+  { id: 'acabamentos', t: 'Acabamentos' },
+  { id: 'bitolas', t: 'Polegada em milímetro' },
+];
+const pol = ['1/4"', '5/16"', '3/8"', '1/2"', '5/8"', '3/4"', '7/8"', '1"', '1-1/8"', '1-1/4"', '1-1/2"'];
+const toMm = (v: string) =>
+  v
+    .replace('"', '')
+    .split('-')
+    .reduce((s, part) => {
+      if (part.includes('/')) {
+        const [n, d] = part.split('/').map(Number);
+        return s + n / d;
+      }
+      return s + Number(part);
+    }, 0) * 25.4;
+const conjuntos = [
+  { t: 'Estrutural ASTM de alta resistência', ids: ['a325-rp', 'a194-2h', 'f436'] },
+  { t: 'Barra roscada de alta resistência', ids: ['barra-b7', 'a194-2h', 'f436'] },
+  { t: 'Uso geral em polegada', ids: ['a307', 'a563', 'a994-lisa'] },
+  { t: 'Métrico DIN classe 8.8', ids: ['parafuso-din933-8-8', 'porca-din934-8-8', 'arruela-din125'] },
+  { t: 'Métrico DIN classe 5.8', ids: ['parafuso-din933-5-8', 'porca-din934-5-8', 'arruela-din125'] },
+  { t: 'Inox 304', ids: ['parafuso-inox', 'porca-inox', 'arruela-inox'] },
+].map((c) => ({ ...c, itens: c.ids.map((id) => produtoPorId(id)).filter((p) => p !== undefined) }));
+---
+
+<Base title="Informações técnicas" description="Guia rápido de fixadores: como ler a classe 8.8, diferença entre ASTM A325 e A307, conjuntos parafuso, porca e arruela, rosca parcial x total, acabamentos e tabela de polegada para milímetro.">
+  <PageHero
+    eyebrow="Informações técnicas"
+    title="Guia rápido de fixadores."
+    lead="O básico para escolher e pedir certo. Valores nominais de referência: confirme sempre com o projeto estrutural."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Informações técnicas' }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container info">
+      <aside class="toc" data-reveal>
+        <span class="eyebrow" style="font-size:11px">Nesta página</span>
+        <nav>
+          {toc.map((t, i) => <a href={`#${t.id}`} data-scroll-to={t.id}><span class="mono">0{i + 1}</span>{t.t}</a>)}
+        </nav>
+      </aside>
+
+      <div class="info-body">
+        <article id="classes" class="card info-card" data-reveal>
+          <span class="mono num">01</span>
+          <h2 class="h3">Como ler a classe 5.8 e 8.8</h2>
+          <p class="muted">Nos parafusos métricos (DIN 933), os dois números da classe dizem a resistência:</p>
+          <ul class="info-list">
+            <li><Icon name="check" /><span>O <strong>primeiro número × 100</strong> é a resistência à tração nominal, em MPa.</span></li>
+            <li><Icon name="check" /><span>O <strong>primeiro × segundo × 10</strong> é o limite de escoamento nominal, em MPa.</span></li>
+          </ul>
+          <div class="table-wrap">
+            <table class="spec-table">
+              <thead><tr><th>Classe</th><th>Tração nominal</th><th>Escoamento nominal</th><th>Uso típico</th></tr></thead>
+              <tbody>
+                <tr><td>5.8</td><td>500 MPa</td><td>400 MPa</td><td style="font-family:var(--font-body)">Uso geral, cargas moderadas</td></tr>
+                <tr><td>8.8</td><td>800 MPa</td><td>640 MPa</td><td style="font-family:var(--font-body)">Máquinas, estruturas e cargas maiores</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="a325-a307" class="card info-card" data-reveal>
+          <span class="mono num">02</span>
+          <h2 class="h3">ASTM A325 x A307</h2>
+          <div class="versus">
+            <div>
+              <span class="chip">A325</span>
+              <p><strong>Estrutural de alta resistência.</strong> Aço médio carbono, temperado e revenido. Tração mínima de 120 ksi (cerca de 830 MPa) até 1" e 105 ksi acima disso. Usado em ligações de estruturas metálicas, com porca 2H e arruela F436.</p>
+            </div>
+            <div>
+              <span class="chip chip-neutral">A307</span>
+              <p><strong>Uso geral.</strong> Aço baixo carbono, Grau A, tração mínima de 60 ksi (cerca de 415 MPa). Indicado para ligações secundárias, fixação de equipamentos e montagens sem exigência estrutural.</p>
+            </div>
+          </div>
+          <p class="muted" style="font-size:14px">Desde 2016, a norma A325 foi incorporada à ASTM F3125, que mantém o grau "A325".</p>
+        </article>
+
+        <article id="conjuntos" class="card info-card" data-reveal>
+          <span class="mono num">03</span>
+          <h2 class="h3">Conjuntos recomendados</h2>
+          <p class="muted">Parafuso, porca e arruela precisam ter resistência compatível. Estes são os conjuntos do nosso catálogo:</p>
+          <div class="sets">
+            {
+              conjuntos.map((c) => (
+                <div class="set">
+                  <strong>{c.t}</strong>
+                  <div class="set-items">
+                    {c.itens.map((p, i) => (
+                      <>
+                        {i > 0 && <span class="plus">+</span>}
+                        <a href={p.url} class="chip chip-neutral">{p.norma}</a>
+                      </>
+                    ))}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </article>
+
+        <article id="rosca" class="card info-card" data-reveal>
+          <span class="mono num">04</span>
+          <h2 class="h3">Rosca parcial x rosca total</h2>
+          <div class="versus">
+            <div>
+              <span class="chip">Rosca parcial</span>
+              <p>O corpo liso trabalha no plano de corte da ligação, com melhor desempenho ao <strong>cisalhamento</strong>. É o padrão em ligações estruturais.</p>
+            </div>
+            <div>
+              <span class="chip chip-neutral">Rosca total</span>
+              <p>Rosca do começo ao fim, para <strong>engajamento completo</strong> da rosca, pacotes de chapas finos e cargas axiais.</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="acabamentos" class="card info-card" data-reveal>
+          <span class="mono num">05</span>
+          <h2 class="h3">Acabamentos</h2>
+          <div class="finishes">
+            <div><strong>Galvanizado a fogo</strong><p class="muted">Camada grossa de zinco por imersão. Para áreas externas e expostas ao tempo.</p></div>
+            <div><strong>Zincado branco</strong><p class="muted">Camada fina de zinco eletrolítico. Para áreas internas ou abrigadas.</p></div>
+            <div><strong>Natural (polido)</strong><p class="muted">Sem revestimento. Para ambientes secos ou peças que serão pintadas.</p></div>
+            <div><strong>Inox 304</strong><p class="muted">O próprio aço resiste à corrosão. Para ambientes úmidos, litoral e indústria alimentícia.</p></div>
+          </div>
+        </article>
+
+        <article id="bitolas" class="card info-card" data-reveal>
+          <span class="mono num">06</span>
+          <h2 class="h3">Bitolas em polegada para milímetro</h2>
+          <div class="mm-grid">
+            {pol.map((p) => <div><span class="mono">{p}</span><strong class="mono">{toMm(p).toFixed(2).replace('.', ',')} mm</strong></div>)}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Ficou em dúvida?" text="Mande o seu projeto ou a sua lista pelo WhatsApp. A equipe técnica ajuda a escolher o conjunto certo." />
+</Base>
+
+<style>
+  .info {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: grid;
+    gap: 14px;
+  }
+  .toc nav {
+    display: grid;
+    gap: 2px;
+    border-left: 1px solid var(--line-2);
+  }
+  .toc a {
+    display: flex;
+    gap: 10px;
+    padding: 8px 14px;
+    font-size: 14.5px;
+    color: var(--muted);
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .toc a span {
+    font-size: 11px;
+    color: var(--dim);
+    padding-top: 3px;
+  }
+  .toc a:hover {
+    color: #fff;
+    border-left-color: var(--orange);
+  }
+  .info-body {
+    display: grid;
+    gap: 20px;
+  }
+  .info-card {
+    padding: clamp(22px, 3vw, 32px);
+    display: grid;
+    gap: 16px;
+    scroll-margin-top: calc(var(--header-h) + 20px);
+  }
+  .info-card .num {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-size: 44px;
+    color: rgba(255, 255, 255, 0.06);
+    font-weight: 600;
+  }
+  .info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .info-list li {
+    display: flex;
+    gap: 10px;
+  }
+  .info-list :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--orange-2);
+    flex: none;
+    margin-top: 3px;
+  }
+  .versus {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .versus > div {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+  }
+  .versus p {
+    font-size: 15px;
+    color: #c9cdd2;
+  }
+  .sets {
+    display: grid;
+    gap: 10px;
+  }
+  .set {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+  }
+  .set strong {
+    font-size: 15px;
+  }
+  .set-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .set-items a:hover {
+    border-color: var(--orange);
+    color: #fff;
+  }
+  .plus {
+    color: var(--orange-2);
+    font-weight: 700;
+  }
+  .finishes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .finishes > div {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    display: grid;
+    gap: 6px;
+  }
+  .finishes p {
+    font-size: 14px;
+  }
+  .mm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .mm-grid > div {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .mm-grid span {
+    color: var(--orange-2);
+    font-size: 14px;
+  }
+  .mm-grid strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .info {
+      grid-template-columns: 1fr;
+    }
+    .toc {
+      position: static;
+    }
+    .toc nav {
+      grid-template-columns: 1fr 1fr;
+      border: 0;
+    }
+    .versus,
+    .finishes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

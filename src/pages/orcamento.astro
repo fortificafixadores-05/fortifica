@@ -1,0 +1,288 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Orçamento" description="Monte sua lista de fixadores, gere o PDF do pedido e envie pelo WhatsApp para a Fortifica Fixadores.">
+  <PageHero
+    eyebrow="Orçamento"
+    title="Sua lista de fixadores."
+    lead="Confira os itens, preencha seus dados e envie. A equipe responde com preço e prazo."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Orçamento' }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container q-grid">
+      <div class="card q-list" data-reveal>
+        <div class="q-list-head">
+          <h2 class="h3">Itens <span class="muted mono" style="font-size:14px" data-q-count></span></h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-q-clear hidden><Icon name="trash" /> Limpar</button>
+        </div>
+        <div class="table-wrap q-table-wrap" data-q-table hidden>
+          <table class="spec-table q-table">
+            <thead>
+              <tr><th>Produto</th><th>Medida</th><th>Acabamento</th><th>Qtd.</th><th><span class="sr-only">Remover</span></th></tr>
+            </thead>
+            <tbody data-q-body></tbody>
+          </table>
+        </div>
+        <div class="empty-state" data-q-empty>
+          <Icon name="quote" />
+          <p>Nenhum item ainda. Escolha os produtos no catálogo e clique em "Adicionar ao orçamento".</p>
+          <a href="/produtos/" class="btn btn-primary btn-sm">Ir para o catálogo <Icon name="arrow" /></a>
+        </div>
+        <a href="/produtos/" class="link-arrow add-more" data-q-more hidden><Icon name="plus" /> Adicionar mais itens</a>
+      </div>
+
+      <form class="card q-form" data-q-form data-reveal style="--i:1" novalidate>
+        <h2 class="h3">Seus dados</h2>
+        <div class="form-grid">
+          <div class="field full"><label for="nome">Nome completo *</label><input class="input" id="nome" name="nome" required autocomplete="name" /></div>
+          <div class="field"><label for="empresa">Empresa</label><input class="input" id="empresa" name="empresa" autocomplete="organization" /></div>
+          <div class="field"><label for="cnpj">CNPJ</label><input class="input" id="cnpj" name="cnpj" inputmode="numeric" /></div>
+          <div class="field"><label for="email">E-mail *</label><input class="input" id="email" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="telefone">Telefone / WhatsApp *</label><input class="input" id="telefone" name="telefone" type="tel" required autocomplete="tel" /></div>
+          <div class="field full"><label for="endereco">Endereço de entrega</label><input class="input" id="endereco" name="endereco" autocomplete="street-address" /></div>
+          <div class="field full"><label for="obs">Observações</label><textarea class="textarea" id="obs" name="obs" placeholder="Prazo, retirada no CD, outras medidas…"></textarea></div>
+        </div>
+        <p class="form-error" data-q-error role="alert" hidden></p>
+        <div class="q-actions">
+          <button type="submit" class="btn btn-wa" data-send><Icon name="whatsapp" /> Enviar pelo WhatsApp</button>
+          <button type="button" class="btn btn-ghost" data-pdf><Icon name="download" /> Baixar PDF</button>
+        </div>
+        <p class="muted" style="font-size:13px">Seus dados ficam só no seu navegador e na mensagem que você enviar.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .q-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .q-list,
+  .q-form {
+    padding: 22px;
+    display: grid;
+    gap: 18px;
+  }
+  .q-form {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+  .q-list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .q-table td {
+    vertical-align: middle;
+  }
+  .q-table :global(.q-prod) {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  .q-table :global(.q-prod img) {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: radial-gradient(circle at 50% 40%, #2b2e34, #17191c 70%);
+    padding: 4px;
+    flex: none;
+  }
+  .q-table :global(.q-prod small) {
+    display: block;
+    color: var(--dim);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .q-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-actions .btn {
+    flex: 1 1 180px;
+  }
+  .form-error {
+    color: #fca5a5;
+    font-size: 14px;
+  }
+  .add-more {
+    font-size: 14px;
+  }
+  @media (max-width: 960px) {
+    .q-grid {
+      grid-template-columns: 1fr;
+    }
+    .q-form {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .q-table-wrap {
+      border: 0;
+      overflow: visible;
+    }
+    .q-table {
+      min-width: 0 !important;
+    }
+    .q-table thead {
+      display: none;
+    }
+    .q-table,
+    .q-table tbody,
+    .q-table :global(tr),
+    .q-table :global(td) {
+      display: block;
+      width: 100%;
+    }
+    .q-table :global(tr) {
+      position: relative;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .q-table :global(td) {
+      border: 0;
+      padding: 4px 0;
+    }
+    .q-table :global(td[data-l])::before {
+      content: attr(data-l) ': ';
+      color: var(--dim);
+      font-family: var(--font-body);
+    }
+    .q-table :global(td:last-child) {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: auto;
+    }
+  }
+</style>
+
+<script>
+  import { getItems, setQty, removeItem, clearItems, medida, type Item } from '../scripts/cart';
+  import { SITE } from '../data/site';
+
+  const body = document.querySelector<HTMLElement>('[data-q-body]')!;
+  const table = document.querySelector<HTMLElement>('[data-q-table]')!;
+  const empty = document.querySelector<HTMLElement>('[data-q-empty]')!;
+  const more = document.querySelector<HTMLElement>('[data-q-more]')!;
+  const clear = document.querySelector<HTMLButtonElement>('[data-q-clear]')!;
+  const count = document.querySelector<HTMLElement>('[data-q-count]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-q-form]')!;
+  const err = document.querySelector<HTMLElement>('[data-q-error]')!;
+  const FORM_KEY = 'fortifica:cliente:v1';
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render() {
+    const items = getItems();
+    const has = items.length > 0;
+    table.hidden = !has;
+    more.hidden = !has;
+    clear.hidden = !has;
+    empty.hidden = has;
+    count.textContent = has ? `(${items.length})` : '';
+    body.innerHTML = items
+      .map(
+        (i) => `<tr data-key="${esc(i.key)}">
+          <td><div class="q-prod"><img src="${esc(i.img)}" alt="" width="48" height="48"><span><a href="${esc(i.url)}">${esc(i.nome)}</a><small>${esc(i.codigo)}</small></span></div></td>
+          <td data-l="Medida">${esc(medida(i))}</td>
+          <td data-l="Acabamento" style="font-family:var(--font-body)">${esc(i.acabamento)}</td>
+          <td><div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" min="1" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div></td>
+          <td><button type="button" class="q-remove" data-a="rm" aria-label="Remover item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
+        </tr>`,
+      )
+      .join('');
+  }
+  body.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
+    if (!b) return;
+    const key = b.closest<HTMLElement>('tr')!.dataset.key!;
+    const it = getItems().find((i) => i.key === key);
+    if (!it) return;
+    if (b.dataset.a === 'inc') setQty(key, it.qtd + 1);
+    if (b.dataset.a === 'dec') setQty(key, it.qtd - 1);
+    if (b.dataset.a === 'rm') removeItem(key);
+  });
+  body.addEventListener('change', (e) => {
+    const inp = e.target as HTMLInputElement;
+    if (inp.type !== 'number') return;
+    setQty(inp.closest<HTMLElement>('tr')!.dataset.key!, Number(inp.value));
+  });
+  clear.addEventListener('click', () => clearItems());
+  window.addEventListener('cart:change', render);
+  render();
+
+  // Lembra os dados do cliente
+  try {
+    const saved = JSON.parse(localStorage.getItem(FORM_KEY) || '{}');
+    Object.entries(saved).forEach(([k, v]) => {
+      const el = form.elements.namedItem(k) as HTMLInputElement | null;
+      if (el && typeof v === 'string') el.value = v;
+    });
+  } catch {}
+  form.addEventListener('input', () => {
+    localStorage.setItem(FORM_KEY, JSON.stringify(Object.fromEntries(new FormData(form))));
+  });
+
+  type Cliente = Record<'nome' | 'empresa' | 'cnpj' | 'email' | 'telefone' | 'endereco' | 'obs', string>;
+  function validar(): Cliente | null {
+    const c = Object.fromEntries(new FormData(form)) as Cliente;
+    const items = getItems();
+    let msg = '';
+    if (!items.length) msg = 'Adicione pelo menos um item ao orçamento.';
+    else if (!c.nome?.trim() || !c.email?.trim() || !c.telefone?.trim()) msg = 'Preencha nome, e-mail e telefone.';
+    else if (!/^\S+@\S+\.\S+$/.test(c.email.trim())) msg = 'Confira o e-mail.';
+    err.hidden = !msg;
+    err.textContent = msg;
+    if (msg) {
+      const first = [...form.querySelectorAll<HTMLInputElement>('[required]')].find((i) => !i.value.trim());
+      first?.focus();
+      return null;
+    }
+    return c;
+  }
+
+  function mensagem(c: Cliente, items: Item[]) {
+    let m = '🔩 *Solicitação de Cotação - Fortifica Fixadores* 🔩\n\n';
+    m += `*Cliente:* ${c.nome}\n`;
+    if (c.empresa) m += `*Empresa:* ${c.empresa}\n`;
+    if (c.cnpj) m += `*CNPJ:* ${c.cnpj}\n`;
+    m += `*Contato:* ${c.telefone} | ${c.email}\n`;
+    if (c.endereco) m += `*Endereço:* ${c.endereco}\n`;
+    m += '\n*Itens Solicitados:*\n';
+    items.forEach((i, n) => {
+      m += `${n + 1}. *${i.nome}*\n   - Medida: ${medida(i)}\n   - Acab.: ${i.acabamento}, Qtd: ${i.qtd}\n   - Código: ${i.codigo}\n`;
+    });
+    if (c.obs) m += `\n*Observações:*\n${c.obs}`;
+    return m;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = validar();
+    if (!c) return;
+    const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(mensagem(c, getItems()))}`;
+    window.open(url, '_blank', 'noopener');
+  });
+
+  document.querySelector('[data-pdf]')!.addEventListener('click', async () => {
+    const c = validar();
+    if (!c) return;
+    const { gerarPdf } = await import('../scripts/pdf');
+    await gerarPdf(c, getItems());
+  });
+</script>

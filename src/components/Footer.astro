@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import logo from '../assets/logo-claro.svg';
+import { LINHAS } from '../data/catalogo';
+import { SITE, waLink } from '../data/site';
+const ano = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div style="display:grid;gap:16px;align-content:start">
+        <Image src={logo} alt="Fortifica Fixadores" height={40} style="height:40px;width:auto" />
+        <p class="muted" style="font-size:14.5px;max-width:34ch">
+          Distribuição técnica de fixadores estruturais para obras, indústrias e estruturas metálicas.
+        </p>
+        <a class="btn btn-wa btn-sm" style="width:fit-content" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="/">Início</a></li>
+          <li><a href="/empresa/">Empresa</a></li>
+          <li><a href="/produtos/">Catálogo</a></li>
+          <li><a href="/informacoes/">Informações técnicas</a></li>
+          <li><a href="/orcamento/">Orçamento</a></li>
+          <li><a href="/contato/">Contato</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Produtos</h4>
+        <ul>
+          {LINHAS.map((l) => <li><a href={`/produtos/${l.slug}/`}>{l.nome}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <ul>
+          <li><a class="contact-line" href={`tel:+${SITE.whatsapp}`}><Icon name="phone" />{SITE.telefone}</a></li>
+          <li><a class="contact-line" href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a></li>
+          <li class="contact-line"><Icon name="clock" />{SITE.horario}</li>
+          <li><a class="contact-line" href={SITE.instagram} target="_blank" rel="noopener"><Icon name="instagram" />@fortificafixadores</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-word" aria-hidden="true">FORTIFICA</div>
+    <div class="footer-bottom">
+      <span>© {ano} Fortifica Fixadores. Todos os direitos reservados.</span>
+      <span class="mono">ASTM · DIN · INOX 304</span>
+    </div>
+  </div>
+</footer>

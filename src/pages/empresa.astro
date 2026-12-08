@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { foto } from '../data/imagens';
+import { NORMAS } from '../data/catalogo';
+
+const pilares = [
+  { icon: 'users', t: 'Consultoria técnica', d: 'Auxílio especializado para escolher o fixador certo para o seu projeto.' },
+  { icon: 'shield', t: 'Qualidade e norma', d: 'Produtos normatizados, para obras que exigem planejamento mecânico e rastreabilidade.' },
+  { icon: 'zap', t: 'Separação ágil', d: 'Logística sob demanda, com retirada direta no nosso CD.' },
+];
+const segmentos = [
+  { icon: 'layers', t: 'Estruturas metálicas', d: 'Ligações parafusadas com A325, porca 2H e arruela F436.' },
+  { icon: 'wrench', t: 'Indústria e manutenção', d: 'Linhas DIN 933 e 934 nas classes 5.8 e 8.8, barras B7.' },
+  { icon: 'box', t: 'Construção civil', d: 'Barras roscadas, chumbadores e fixação de uso geral.' },
+  { icon: 'cube', t: 'Ambientes corrosivos', d: 'Linha completa em inox AISI 304.' },
+];
+---
+
+<Base title="Empresa" description="Conheça a Fortifica Fixadores: fornecedora de fixadores de alta resistência para construção metálica, industrial e civil, com atendimento técnico.">
+  <PageHero
+    eyebrow="Empresa"
+    title="Fixadores de alta resistência, com atendimento técnico."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Empresa' }]}
+    photo={foto('banner-home-1.jpg')}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container about">
+      <div class="about-text" data-reveal>
+        <p class="lead" style="color:var(--text)">
+          A <strong>Fortifica Fixadores</strong> nasceu para suprir com excelência a demanda por fixadores de alta resistência no setor da construção metálica, industrial e civil.
+        </p>
+        <p class="muted">
+          Com um atendimento técnico e objetivo, trabalhamos com normas rigorosas e entregamos produtos pensados para obras que exigem planejamento mecânico, rastreabilidade e segurança.
+        </p>
+        <div class="norm-cloud">
+          {NORMAS.map((n) => <span class="chip chip-neutral">{n}</span>)}
+        </div>
+      </div>
+      <div class="about-photo card" data-reveal="scale">
+        <Image src={foto('banner-home-2.jpg')} alt="Parafusos estruturais em ligação de estrutura metálica" widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Como trabalhamos</span>
+        <h2 class="h2" data-split>Três compromissos em cada pedido.</h2>
+      </div>
+      <div class="grid grid-3" data-stagger>
+        {
+          pilares.map((p) => (
+            <div class="card spot pillar" data-reveal>
+              <div class="icon-badge"><Icon name={p.icon} /></div>
+              <h3 class="h3">{p.t}</h3>
+              <p class="muted">{p.d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Quem atendemos</span>
+        <h2 class="h2" data-split>Do galpão à indústria.</h2>
+      </div>
+      <div class="grid grid-4" data-stagger>
+        {
+          segmentos.map((s) => (
+            <div class="card spot pillar" data-reveal>
+              <Icon name={s.icon} class="seg-icon" />
+              <h3 style="font-size:19px">{s.t}</h3>
+              <p class="muted" style="font-size:14.5px">{s.d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 5vw, 64px);
+    align-items: center;
+  }
+  .about-text {
+    display: grid;
+    gap: 20px;
+  }
+  .about-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .about-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.6) contrast(1.1) brightness(0.85);
+  }
+  .pillar {
+    padding: 26px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .pillar :global(.seg-icon) {
+    width: 30px;
+    height: 30px;
+    color: var(--orange-2);
+  }
+  @media (max-width: 900px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="drawer-backdrop" data-close-cart></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" data-drawer>
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawer-title">Seu orçamento</h2>
+      <p class="muted mono" style="font-size:12.5px" data-cart-summary>Nenhum item</p>
+    </div>
+    <button type="button" class="icon-btn" data-close-cart aria-label="Fechar orçamento"><Icon name="x" /></button>
+  </div>
+  <div class="drawer-body" data-cart-list></div>
+  <div class="drawer-foot">
+    <a href="/orcamento/" class="btn btn-primary btn-block" data-cart-go>Finalizar orçamento <Icon name="arrow" /></a>
+    <a href="/produtos/" class="btn btn-ghost btn-block">Continuar escolhendo</a>
+  </div>
+</aside>
+
+<template id="tpl-empty">
+  <div class="empty-state">
+    <Icon name="quote" />
+    <p>Seu orçamento está vazio.<br />Escolha os fixadores no catálogo e adicione aqui.</p>
+    <a href="/produtos/" class="btn btn-ghost btn-sm">Ver catálogo</a>
+  </div>
+</template>
+
+<template id="tpl-item">
+  <div class="q-item">
+    <img alt="" width="64" height="64" />
+    <div style="display:grid;gap:6px;min-width:0">
+      <h3><a data-f="nome"></a></h3>
+      <span class="q-meta" data-f="meta"></span>
+      <div class="qty">
+        <button type="button" data-act="dec" aria-label="Diminuir quantidade">−</button>
+        <input type="number" min="1" inputmode="numeric" aria-label="Quantidade" data-f="qtd" />
+        <button type="button" data-act="inc" aria-label="Aumentar quantidade">+</button>
+      </div>
+    </div>
+    <button type="button" class="q-remove" data-act="rm" aria-label="Remover item"><Icon name="trash" /></button>
+  </div>
+</template>
+
+<div class="toast" role="status" aria-live="polite" data-toast><Icon name="check" /><span></span></div>
