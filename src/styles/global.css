@@ -1950,6 +1950,7 @@ html.cortina-chegada main {
   font-size: 15px;
 }
 .lista-opcoes {
+  overscroll-behavior: contain;
   position: absolute;
   top: calc(100% + 6px);
   left: 0;

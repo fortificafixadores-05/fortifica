@@ -25,6 +25,7 @@ export function lista(sel: HTMLSelectElement) {
   ul.className = 'lista-opcoes';
   ul.setAttribute('role', 'listbox');
   ul.tabIndex = -1;
+  ul.setAttribute('data-lenis-prevent', ''); // a roda do mouse rola a lista, não a página
   caixa.append(botao, ul);
 
   let ativo = sel.selectedIndex;
