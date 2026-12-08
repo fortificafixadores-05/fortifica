@@ -138,12 +138,13 @@ if (sec) {
     const zFace = zChapa + 0.16; // face externa da chapa
     const zTras = 1.45 - 0.13; // face interna da mesa do pilar
     const furos: [number, number][] = [
-      [-0.95, 1.45],
-      [0.95, 1.45],
+      // fileiras afastadas das mesas da viga e dos enrijecedores: cabeça e arruela não encostam no aço
+      [-0.95, 1.1],
+      [0.95, 1.1],
       [-0.95, 0],
       [0.95, 0],
-      [-0.95, -1.45],
-      [0.95, -1.45],
+      [-0.95, -1.1],
+      [0.95, -1.1],
     ];
     type Conjunto = { parafuso: Group; arruela: Group; porca: Group };
     const conjuntos: Conjunto[] = furos.map(([x, y]) => {
