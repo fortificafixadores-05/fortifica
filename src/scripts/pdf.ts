@@ -68,7 +68,7 @@ export async function gerarPdf(c: Record<string, string>, items: Item[], baixar 
     styles: { fontSize: 8.5, cellPadding: 2.4, lineColor: [210, 210, 210], lineWidth: 0.2, textColor: 30 },
     headStyles: { fillColor: [23, 23, 23], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [247, 247, 247] },
-    columnStyles: { 0: { cellWidth: 'wrap', overflow: 'visible' }, 2: { cellWidth: 'wrap' }, 3: { cellWidth: 'wrap' }, 4: { halign: 'center', fontStyle: 'bold', cellWidth: 14 }, 5: { cellWidth: 20 }, 6: { cellWidth: 20 } },
+    columnStyles: { 0: { cellWidth: 'wrap', overflow: 'visible' }, 2: { cellWidth: 'auto', minCellWidth: 26 }, 3: { cellWidth: 'wrap' }, 4: { halign: 'center', fontStyle: 'bold', cellWidth: 14 }, 5: { cellWidth: 20 }, 6: { cellWidth: 20 } },
   });
 
   let y = (doc as any).lastAutoTable.finalY + 8;

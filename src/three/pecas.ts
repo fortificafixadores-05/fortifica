@@ -193,6 +193,25 @@ function memo<T extends object>(nome: string, o: T, criar: () => BufferGeometry)
   }
   return g;
 }
+/** Coordenadas de textura (sem elas o grão e as manchas não aparecem na peça).
+ *  cilíndrica: em volta do eixo y; plana: projeção de cima (faces planas). */
+function mapearUV(g: BufferGeometry, modo: 'cil' | 'plana', escala = 1) {
+  const p = g.getAttribute('position');
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (modo === 'cil') {
+      uv[i * 2] = ((Math.atan2(-z, x) + Math.PI) / TAU) * escala * 1.6;
+      uv[i * 2 + 1] = (y / Math.PI) * 1.6;
+    } else {
+      uv[i * 2] = x / Math.PI + 0.5;
+      uv[i * 2 + 1] = z / Math.PI + 0.5;
+    }
+  }
+  g.setAttribute('uv', new BufferAttribute(uv, 2));
+  return g;
+}
+
 export function geometriaRosca(o: Parameters<typeof criarRosca>[0]) {
   return memo('r', o, () => criarRosca(o));
 }
@@ -265,6 +284,7 @@ function criarRosca(o: {
   g.setIndex(idx);
   g = mergeVertices(g, 1e-5);
   g.computeVertexNormals();
+  mapearUV(g, 'cil', 2 * o.r);
   return g;
 }
 
@@ -313,6 +333,7 @@ function criarSextavado(o: { s: number; h: number; chanfroTopo?: boolean; chanfr
   g.setIndex(idx);
   g = mergeVertices(g, 1e-5);
   g.computeVertexNormals();
+  mapearUV(g, 'cil', 2 * a);
   return g;
 }
 
@@ -331,6 +352,7 @@ function tampaSextavada(a: number, M = 6 * 28) {
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  mapearUV(g, 'plana');
   return g;
 }
 
@@ -354,7 +376,7 @@ export function parafuso(o: OpParafuso) {
   const g = new Group();
   const voltas = Lr / passo;
   const q = o.leve ? { seg: 40, porPasso: 8 } : { seg: voltas > 50 ? 80 : 120, porPasso: Math.round(clamp(2400 / voltas, 6, 20)) };
-  const cab = geometriaSextavado({ s, h: kc, chanfroTopo: true, seg: o.leve ? 6 * 10 : undefined });
+  const cab = geometriaSextavado({ s, h: kc, chanfroTopo: true, seg: o.leve ? 6 * 20 : undefined });
   const cabeca = new Mesh(cab.geo, o.material);
   g.add(cabeca);
   const topo = new Mesh(new CircleGeometry(cab.rTopo + 0.002, 120).rotateX(-Math.PI / 2), o.material);
@@ -417,12 +439,12 @@ export function barraRoscada(o: { comprimento?: number; passo?: number; material
 }
 
 /** Porca sextavada (furo no eixo y), de y = 0 a y = altura. */
-export function porca(o: { pesada?: boolean; passo?: number; material: Material; leve?: boolean }) {
-  const s = o.pesada ? 1.625 : 1.5;
-  const h = o.pesada ? 0.98 : 0.84;
+export function porca(o: { pesada?: boolean; passo?: number; material: Material; leve?: boolean; chave?: number; altura?: number }) {
+  const s = o.chave ?? (o.pesada ? 1.625 : 1.5);
+  const h = o.altura ?? (o.pesada ? 0.98 : 0.84);
   const passo = o.passo ?? 0.135;
   const g = new Group();
-  const hex = geometriaSextavado({ s, h, chanfroTopo: true, chanfroBase: true, seg: o.leve ? 6 * 10 : undefined });
+  const hex = geometriaSextavado({ s, h, chanfroTopo: true, chanfroBase: true, seg: o.leve ? 6 * 20 : undefined });
   g.add(new Mesh(hex.geo, o.material));
   const rFuro = 0.5 - passo * 0.54 + passo * 0.12;
   const esc = 0.07; // escareado da entrada do furo
@@ -450,9 +472,9 @@ export function porca(o: { pesada?: boolean; passo?: number; material: Material;
 }
 
 /** Arruela lisa (eixo y), de y = 0 a y = espessura. */
-export function arruela(o: { externo?: number; espessura?: number; material: Material }) {
+export function arruela(o: { externo?: number; interno?: number; espessura?: number; material: Material }) {
   const R = (o.externo ?? 2.05) / 2;
-  const ri = 0.55;
+  const ri = (o.interno ?? 1.1) / 2;
   const e = o.espessura ?? 0.17;
   const q = 0.018; // arredondamento das quinas
   const pts: Vector2[] = [];
@@ -473,6 +495,7 @@ export function arruela(o: { externo?: number; espessura?: number; material: Mat
   geo.deleteAttribute('uv');
   geo = mergeVertices(geo, 1e-5);
   geo.computeVertexNormals();
+  mapearUV(geo, 'plana');
   const m = new Mesh(geo, o.material);
   (o.material as MeshPhysicalMaterial).side = DoubleSide;
   const g = new Group();

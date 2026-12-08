@@ -1,5 +1,6 @@
 // Modelo 3D de cada imagem do catálogo (mesmo nome do arquivo em src/assets/produtos).
 import { Group, type Object3D } from 'three';
+import type { Dim } from './dimensoes';
 import { arruela, barraRoscada, materialAco, parafuso, porca, type Acabamento } from './pecas';
 
 export type Spec = { tipo: 'parafuso' | 'barra' | 'porca' | 'arruela'; acab?: Acabamento; rosca?: number; pesado?: boolean; comprimento?: number };
@@ -15,7 +16,7 @@ export const SPECS: Record<string, Spec> = {
   'barra-b7': { tipo: 'barra', acab: 'zincado' },
   'barra-inox-304': { tipo: 'barra', acab: 'inox' },
   'porca-a194-2h': { tipo: 'porca', pesado: true, acab: 'zincado' },
-  'porca-a563': { tipo: 'porca', pesado: true, acab: 'zincado' },
+  'porca-a563': { tipo: 'porca', acab: 'zincado' },
   'porca-din934-58': { tipo: 'porca', acab: 'zincado' },
   'porca-din934-88': { tipo: 'porca', acab: 'zincado' },
   'porca-inox-304': { tipo: 'porca', acab: 'inox' },
@@ -79,7 +80,7 @@ export function medida(diametro: string, comprimento?: string, s?: Spec): Medida
 }
 
 /** Peça centrada na origem, eixo principal em y. Com medida: em mm, nas proporções reais. */
-export function montarPeca(s: Spec, leve = false, m?: Medida | null): Object3D {
+export function montarPeca(s: Spec, leve = false, m?: Medida | null, dim?: Dim): Object3D {
   const mat = materialAco(s.acab ?? 'zincado');
   let obj: Object3D;
   if (m) {
@@ -92,13 +93,17 @@ export function montarPeca(s: Spec, leve = false, m?: Medida | null): Object3D {
       // barra: mostra um trecho de 10 diâmetros (o comprimento total vai na cota)
       obj = barraRoscada({ comprimento: 10, material: mat, passo, leve });
     } else if (s.tipo === 'porca') {
-      obj = porca({ pesada: s.pesado, material: mat, leve, passo });
-      obj.position.y = -0.45;
+      const dp = dim?.tipo === 'porca' ? dim : undefined;
+      const h = dp ? dp.altura / m.d : s.pesado ? 0.98 : 0.84;
+      obj = porca({ pesada: s.pesado, material: mat, leve, passo, chave: dp && dp.chave / m.d, altura: h });
+      obj.position.y = -h / 2;
     } else {
       mat.roughness = 0.4;
       mat.color.set('#8f959c');
-      obj = arruela({ material: mat });
-      obj.position.y = -0.085;
+      const da = dim?.tipo === 'arruela' ? dim : undefined;
+      const e = da ? da.esp / m.d : 0.17;
+      obj = arruela({ material: mat, externo: da && da.ext / m.d, interno: da && da.int / m.d, espessura: e });
+      obj.position.y = -e / 2;
     }
     const g = new Group();
     g.add(obj);

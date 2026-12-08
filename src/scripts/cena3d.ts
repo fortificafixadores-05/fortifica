@@ -20,6 +20,7 @@ import {
 import { estudio } from '../three/pecas';
 import { SPECS, medida, montarPeca, specDe, type Medida, type Spec } from '../three/catalogo3d';
 import { adaptar } from '../three/desempenho';
+import { dimensoes, type Dim } from '../three/dimensoes';
 import { simular, type Corpo } from '../three/fisica';
 
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -227,10 +228,10 @@ function peca(canvas: HTMLCanvasElement) {
   let tamanhoAlvo = 1;
   let maior = 0;
 
-  const montar = (m: Medida | null) => {
+  const montar = (m: Medida | null, dim?: Dim) => {
     giro.clear();
     const g = new Group();
-    g.add(montarPeca(spec, false, m));
+    g.add(montarPeca(spec, false, m, dim));
     const sz = centralizar(g);
     giro.add(g);
     g.updateMatrixWorld(true);
@@ -262,6 +263,21 @@ function peca(canvas: HTMLCanvasElement) {
       cotas.push({ a: new Vector3(off, box.min.y, 0), b: new Vector3(off, box.max.y, 0), texto: `Barra de ${L} (trecho)`, lado: 1 });
       const yD = box.min.y - Math.max(3, m.d * 0.55);
       cotas.push({ a: new Vector3(-r, yD, 0), b: new Vector3(r, yD, 0), texto: `Ø ${nomeD}`, lado: -1 });
+    } else if (dim?.tipo === 'porca') {
+      const h2 = dim.altura / 2;
+      const rc = dim.cantos / 2;
+      const gap = Math.max(2, m.d * 0.25);
+      const pol = dim.pol;
+      cotas.push({ a: new Vector3(rc + gap, -h2, 0), b: new Vector3(rc + gap, h2, 0), texto: `Altura ${pol ? `${pol.altura} (${mmTxt(dim.altura)})` : mmTxt(dim.altura)}`, lado: 1, fora: 1 });
+      cotas.push({ a: new Vector3(-dim.chave / 2, h2 + gap, 0), b: new Vector3(dim.chave / 2, h2 + gap, 0), texto: `Largura (chave) ${pol ? `${pol.chave} (${mmTxt(dim.chave)})` : mmTxt(dim.chave)}`, lado: -1 });
+      cotas.push({ a: new Vector3(-rc, -h2 - gap, 0), b: new Vector3(rc, -h2 - gap, 0), texto: `Largura total ${mmTxt(dim.cantos)} (entre cantos)`, lado: 1 });
+    } else if (dim?.tipo === 'arruela') {
+      const e2 = dim.esp / 2;
+      const gap = Math.max(2, m.d * 0.25);
+      const esp = dim.espMin !== undefined ? `${mmTxt(dim.espMin).replace(' mm', '')} a ${mmTxt(dim.espMax!)}` : mmTxt(dim.esp);
+      cotas.push({ a: new Vector3(-dim.ext / 2, e2 + gap, 0), b: new Vector3(dim.ext / 2, e2 + gap, 0), texto: `Ø externo ${mmTxt(dim.ext)}`, lado: -1 });
+      cotas.push({ a: new Vector3(-dim.int / 2, -e2 - gap, 0), b: new Vector3(dim.int / 2, -e2 - gap, 0), texto: `Ø interno ${mmTxt(dim.int)}`, lado: 1, fora: 1 });
+      cotas.push({ a: new Vector3(dim.ext / 2 + gap, -e2, 0), b: new Vector3(dim.ext / 2 + gap, e2, 0), texto: `Espessura ${esp}`, lado: 1, fora: 1 });
     } else {
       const y = box.max.y + Math.max(2, m.d * 0.2);
       cotas.push({ a: new Vector3(-r, y, 0), b: new Vector3(r, y, 0), texto: `Para parafuso Ø ${nomeD}`, lado: -1 });
@@ -275,12 +291,13 @@ function peca(canvas: HTMLCanvasElement) {
     const fd = new FormData(form);
     return medida(String(fd.get('diametro') || ''), String(fd.get('comprimento') || ''), spec);
   };
-  montar(ler());
+  const dimAtual = () => (form ? dimensoes(canvas.dataset.peca ?? '', String(new FormData(form).get('diametro') || '')) : undefined);
+  montar(ler(), dimAtual());
   tamanho = tamanhoAlvo;
   let pendente: number | undefined;
   form?.addEventListener('change', () => {
     clearTimeout(pendente);
-    pendente = window.setTimeout(() => montar(ler()), 40);
+    pendente = window.setTimeout(() => montar(ler(), dimAtual()), 40);
   });
 
   // giro sozinho em torno do próprio eixo; arrastar gira e inclina
