@@ -7,22 +7,37 @@ import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } 
 import { imgProduto, foto } from '../data/imagens';
 import { waLink } from '../data/site';
 
-// Monte seu conjunto: parafuso A325 + arruela F436 + porca A194 2H
-const kitProds = ['a325-rp', 'f436', 'a194-2h'].map((id) => produtoPorId(id)!);
-const kit = await Promise.all(
-  kitProds.map(async (p) => ({
-    id: p.id,
-    nome: p.titulo,
-    tipo: p.productType,
-    url: p.url,
-    img: (await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' })).src,
-    base: p.baseCode,
-    diameters: p.configurableOptions.diameters,
-    lengths: p.configurableOptions.lengths,
-  })),
+// Monte seu conjunto: cada conjunto junta parafuso, arruela e porca da mesma família
+const KITS = [
+  { id: 'a325-rp', rotulo: 'A325 rosca parcial', ids: ['a325-rp', 'f436', 'a194-2h'], padrao: '3/4"', nota: 'Parafuso ASME B18.2.6, arruela ASTM F436, porca ASME B18.2.2 (pesada).' },
+  { id: 'a325-rt', rotulo: 'A325 rosca total', ids: ['a325-rt', 'f436', 'a194-2h'], padrao: '3/4"', nota: 'Parafuso ASME B18.2.6, arruela ASTM F436, porca ASME B18.2.2 (pesada).' },
+  { id: 'a307', rotulo: 'A307', ids: ['a307', 'a994-lisa', 'a563'], padrao: '1/2"', nota: 'Arruela ASME B18.21.1 tipo A, série larga (W); porca ASME B18.2.2.' },
+  { id: 'din933-88', rotulo: 'DIN 933 8.8', ids: ['parafuso-din933-8-8', 'arruela-din125', 'porca-din934-8-8'], padrao: 'M16', nota: 'Parafuso DIN 933, arruela DIN 125 A, porca DIN 934.' },
+  { id: 'din933-58', rotulo: 'DIN 933 5.8', ids: ['parafuso-din933-5-8', 'arruela-din125', 'porca-din934-5-8'], padrao: 'M16', nota: 'Parafuso DIN 933, arruela DIN 125 A, porca DIN 934.' },
+  { id: 'inox', rotulo: 'Inox 304', ids: ['parafuso-inox', 'arruela-inox', 'porca-inox'], padrao: '1/2"', nota: 'Porca ASME B18.2.2. Medidas da arruela inox sob consulta.' },
+];
+const kits = await Promise.all(
+  KITS.map(async (k) => {
+    const prods = k.ids.map((id) => produtoPorId(id)!);
+    const partes = await Promise.all(
+      prods.map(async (p) => ({
+        id: p.id,
+        nome: p.titulo,
+        rotulo: p.titulo.replace(/^(Parafuso|Porca|Arruela)( Sextavad[ao]| Lisa)?( Rosca (Inteira|Total|Parcial))?/i, '$1').replace(/ – Rosca (Parcial|Total)/i, ''),
+        tipo: p.productType,
+        url: p.url,
+        peca: p.image,
+        img: (await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' })).src,
+        base: p.baseCode,
+        diameters: p.configurableOptions.diameters,
+        lengths: p.configurableOptions.lengths,
+      })),
+    );
+    const bitolas = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), prods[0].configurableOptions.diameters);
+    const acabamentos = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.finishes.includes(d)), prods[0].configurableOptions.finishes);
+    return { id: k.id, rotulo: k.rotulo, nota: k.nota, padrao: bitolas.includes(k.padrao) ? k.padrao : bitolas[0], bitolas, acabamentos, partes };
+  }),
 );
-const kitBitolas = kitProds.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), kitProds[0].configurableOptions.diameters);
-const kitAcab = kitProds[0].configurableOptions.finishes;
 
 const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
 ---
@@ -168,7 +183,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
         </div>
         <a href="/produtos/" class="link-arrow" data-reveal>Catálogo completo <Icon name="arrow" /></a>
       </div>
-      <div class="bancada" data-conjunto data-kit={JSON.stringify(kit)} data-reveal>
+      <div class="bancada" data-conjunto data-kits={JSON.stringify(kits)} data-reveal>
         <div class="b-palco">
           <canvas aria-label="Parafuso, arruela e porca do conjunto em 3D, na escala real da bitola escolhida."></canvas>
           <p class="b-dica mono" aria-hidden="true"><span>⟷</span> Arraste para girar</p>
@@ -178,30 +193,38 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
         </div>
         <form class="b-painel" data-c-form>
           <div class="b-grupo">
+            <span class="b-rot mono" id="c-kit">Conjunto</span>
+            <div class="b-chips b-kits" role="radiogroup" aria-labelledby="c-kit">
+              {kits.map((k, i) => (
+                <label class="b-chip"><input type="radio" name="kit" value={k.id} checked={i === 0} /><span>{k.rotulo}</span></label>
+              ))}
+            </div>
+          </div>
+          <div class="b-grupo">
             <span class="b-rot mono" id="c-bit">Bitola</span>
-            <div class="b-chips" role="radiogroup" aria-labelledby="c-bit">
-              {kitBitolas.map((n) => (
-                <label class="b-chip"><input type="radio" name="diametro" value={n} checked={n === '3/4"'} /><span>{n}</span></label>
+            <div class="b-chips" role="radiogroup" aria-labelledby="c-bit" data-c-bitolas>
+              {kits[0].bitolas.map((n) => (
+                <label class="b-chip"><input type="radio" name="diametro" value={n} checked={n === kits[0].padrao} /><span>{n}</span></label>
               ))}
             </div>
           </div>
           <div class="b-linha">
             <label class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento"></select></label>
             <label class="b-campo"><span class="b-rot mono">Acabamento</span>
-              <select name="acabamento">{kitAcab.map((a) => <option>{a}</option>)}</select>
+              <select name="acabamento">{kits[0].acabamentos.map((a) => <option>{a}</option>)}</select>
             </label>
           </div>
           <dl class="b-dados b-kit">
-            <div><dt>Parafuso ASTM A325</dt><dd class="mono" data-c-par>—</dd></div>
-            <div><dt>Arruela ASTM F436</dt><dd class="mono" data-c-arr>—</dd></div>
-            <div><dt>Porca ASTM A194 2H</dt><dd class="mono" data-c-por>—</dd></div>
+            <div><dt data-c-par-t>{kits[0].partes[0].rotulo}</dt><dd class="mono" data-c-par>—</dd></div>
+            <div><dt data-c-arr-t>{kits[0].partes[1].rotulo}</dt><dd class="mono" data-c-arr>—</dd></div>
+            <div><dt data-c-por-t>{kits[0].partes[2].rotulo}</dt><dd class="mono" data-c-por>—</dd></div>
             <div><dt>Pega máxima (chapas)</dt><dd class="mono" data-c-sobra>—</dd></div>
           </dl>
           <div class="b-fim">
             <label class="b-campo b-qtd"><span class="b-rot mono">Conjuntos</span><input type="number" name="qtd" min="1" value="1" inputmode="numeric" /></label>
             <button type="submit" class="btn btn-primary b-add">Adicionar ao orçamento</button>
           </div>
-          <p class="b-nota">Medidas conforme ASME B18.2.6, ASTM F436 e ASME B18.2.2. As três peças entram no orçamento com a mesma bitola e acabamento.</p>
+          <p class="b-nota"><span data-c-nota>{kits[0].nota}</span> As três peças entram no orçamento com a mesma bitola e acabamento.</p>
         </form>
       </div>
     </div>
@@ -634,7 +657,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
   }
-  .b-chip {
+  .b-chips :global(.b-chip) {
     font: 600 13px/1 var(--font-mono);
     padding: 10px 0;
     border-radius: 10px;
@@ -643,7 +666,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     color: var(--text);
     cursor: pointer;
   }
-  .b-chip[aria-pressed='true'] {
+  .b-chips :global(.b-chip[aria-pressed='true']) {
     background: var(--text);
     border-color: var(--text);
     color: #fff;
@@ -673,25 +696,33 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
   .b-chips {
     grid-template-columns: repeat(4, 1fr);
   }
-  .b-chip {
+  .b-kits {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .b-chips.b-kits :global(.b-chip) {
+    font: 600 12px/1.15 var(--font-body);
+    padding: 9px 4px;
+    text-align: center;
+  }
+  .b-chips :global(.b-chip) {
     position: relative;
     display: grid;
     place-items: center;
     transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
-  .b-chip input {
+  .b-chips :global(.b-chip input) {
     position: absolute;
     opacity: 0;
     inset: 0;
     margin: 0;
     cursor: pointer;
   }
-  .b-chip:has(input:checked) {
+  .b-chips :global(.b-chip:has(input:checked)) {
     background: var(--text);
     border-color: var(--text);
     color: #fff;
   }
-  .b-chip:has(input:focus-visible) {
+  .b-chips :global(.b-chip:has(input:focus-visible)) {
     outline: 2px solid var(--orange);
     outline-offset: 2px;
   }

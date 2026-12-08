@@ -1,30 +1,33 @@
-// "Monte seu conjunto" (home): o visitante escolhe bitola, comprimento e acabamento e vê
-// parafuso A325 + arruela F436 + porca A194 2H em medida real (mm, conforme a norma),
+// "Monte seu conjunto" (home): o visitante escolhe o conjunto (A325, A307, DIN 933, inox...),
+// bitola, comprimento e acabamento e vê parafuso + arruela + porca em medida real (mm, conforme a norma),
 // alinhados no mesmo eixo. Um botão manda as três peças para o orçamento.
 // Leve: um canvas só, monta quando chega perto da tela e só desenha enquanto algo se move.
 import { ACESFilmicToneMapping, DirectionalLight, Group, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { adaptar } from '../three/desempenho';
 import { arruela, estudio, materialAco, parafuso, porca, type Acabamento } from '../three/pecas';
-import { medida } from '../three/catalogo3d';
+import { medida, specDe, type Spec } from '../three/catalogo3d';
 import { dimensoes, mm, type DimArruela, type DimPorca } from '../three/dimensoes';
 import { addItem, flyToCart, productCode, toast } from './cart';
 
-type Prod = { id: string; nome: string; tipo: string; url: string; img: string; base: string; diameters: string[]; lengths: string[] | null };
+type Prod = { id: string; nome: string; rotulo: string; tipo: string; url: string; peca: string; img: string; base: string; diameters: string[]; lengths: string[] | null };
+type Kit = { id: string; rotulo: string; nota: string; padrao: string; bitolas: string[]; acabamentos: string[]; partes: Prod[] };
 
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const celular = matchMedia('(max-width: 760px)').matches;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const ACAB: Record<string, Acabamento> = { 'Galvanizado a Fogo': 'galvanizado', 'Zincado Branco': 'zincado', 'Natural (Polido)': 'preto' };
+const ACAB: Record<string, Acabamento> = { 'Galvanizado a Fogo': 'galvanizado', 'Zincado Branco': 'zincado', 'Natural (Polido)': 'preto', 'Inox Polido': 'inox' };
 
-function pol(t: string) {
-  const m = t.replace(/["”]/g, '').trim().match(/^(\d+)?(?:[- ]?(\d+)\/(\d+))?$/);
-  if (!m) return NaN;
-  return (m[1] ? Number(m[1]) : 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
-}
+
+const form_ = (r: HTMLElement) => r.querySelector<HTMLFormElement>('form')!;
 
 function iniciar(raiz: HTMLElement) {
-  const [pPar, pArr, pPor] = JSON.parse(raiz.dataset.kit!) as Prod[];
+  const KITS = JSON.parse(raiz.dataset.kits!) as Kit[];
+  let kit = KITS[0];
+  let [pPar, pArr, pPor] = kit.partes;
+  let sPar: Spec = specDe(pPar.peca) ?? { tipo: 'parafuso' };
+  const caixaBit = raiz.querySelector<HTMLElement>('[data-c-bitolas]')!;
+  const selA = form_(raiz).querySelector<HTMLSelectElement>('[name="acabamento"]')!;
   const canvas = raiz.querySelector<HTMLCanvasElement>('canvas')!;
   const form = raiz.querySelector<HTMLFormElement>('form')!;
   const selL = form.querySelector<HTMLSelectElement>('[name="comprimento"]')!;
@@ -65,20 +68,22 @@ function iniciar(raiz: HTMLElement) {
     const bit = String(fd.get('diametro'));
     const comp = String(fd.get('comprimento'));
     const acab = ACAB[String(fd.get('acabamento'))] ?? 'galvanizado';
-    const m = medida(bit, comp, { tipo: 'parafuso', rosca: 1 });
-    const da = dimensoes(pArr.id, bit) as DimArruela | undefined;
+    const m = medida(bit, comp, sPar);
+    const daN = dimensoes(pArr.id, bit) as DimArruela | undefined;
     const dn = dimensoes(pPor.id, bit) as DimPorca | undefined;
-    if (!m || !m.L || !da || !dn) return;
+    if (!m || !m.L || !dn) return;
     const d = m.d;
+    // arruela sem tabela no cadastro (inox em polegada): proporção típica só para o desenho
+    const da: DimArruela = daN ?? { tipo: 'arruela', norma: '', ext: d * 2.05, int: d * 1.1, esp: d * 0.17 };
     eixo.clear();
     const matP = materialAco(acab);
     const matA = materialAco(acab);
     matA.roughness = 0.42;
-    const p = parafuso({ comprimento: m.L / d, rosca: (m.rosca ?? m.L) / d, pesado: true, material: matP, leve: true, passo: m.passo / d });
+    const p = parafuso({ comprimento: m.L / d, rosca: (m.rosca ?? m.L) / d, pesado: sPar.pesado, material: matP, leve: true, passo: m.passo / d });
     p.scale.setScalar(d);
     const a = arruela({ material: matA, externo: da.ext / d, interno: da.int / d, espessura: da.esp / d });
     a.scale.setScalar(d);
-    const n = porca({ pesada: true, material: matP, leve: true, passo: m.passo / d, chave: dn.chave / d, altura: dn.altura / d });
+    const n = porca({ pesada: specDe(pPor.peca)?.pesado, material: matP, leve: true, passo: m.passo / d, chave: dn.chave / d, altura: dn.altura / d });
     n.scale.setScalar(d);
     eixo.add(p, a, n);
     pecas = { p, a, n, L: m.L, d, passo: m.passo, h: dn.altura, e: da.esp };
@@ -91,8 +96,14 @@ function iniciar(raiz: HTMLElement) {
     enquadrar();
 
     // leitura das medidas
-    out('par').textContent = `${bit} × ${comp} · rosca ${mm(m.rosca ?? m.L)} mm · corpo liso ${mm(m.L - (m.rosca ?? m.L))} mm`;
-    out('arr').textContent = `Ø ext. ${mm(da.ext)} · Ø int. ${mm(da.int)} · esp. ${mm(da.espMin ?? da.esp)}–${mm(da.espMax ?? da.esp)} mm`;
+    const un = m.metrico ? ' mm' : '';
+    out('par').textContent =
+      m.rosca !== undefined && m.rosca < m.L - 0.5
+        ? `${bit} × ${comp}${un} · rosca ${mm(m.rosca)} mm · corpo liso ${mm(m.L - m.rosca)} mm`
+        : `${bit} × ${comp}${un} · rosca total`;
+    out('arr').textContent = daN
+      ? `Ø ext. ${mm(da.ext)} · Ø int. ${mm(da.int)} · esp. ${da.espMin !== undefined ? `${mm(da.espMin)}–${mm(da.espMax!)}` : mm(da.esp)} mm`
+      : `para parafuso ${bit} · medidas sob consulta`;
     out('por').textContent = `altura ${mm(dn.altura)} · chave ${mm(dn.chave)} · entre cantos ${mm(dn.cantos)} mm`;
     out('sobra').textContent = `${mm(m.L - (dn.altura + da.esp + 3 * m.passo))} mm`;
   };
@@ -179,17 +190,40 @@ function iniciar(raiz: HTMLElement) {
   // ----- formulário
   const preencherComprimentos = () => {
     const bit = String(new FormData(form).get('diametro'));
-    const D = pol(bit);
-    const mRosca = medida(bit, '8"', { tipo: 'parafuso', rosca: 1 });
-    const minimo = (mRosca?.rosca ?? 2 * D * 25.4) / 25.4 + D; // rosca + um diâmetro de pega
-    const atual = selL.value;
     const ls = pPar.lengths ?? [];
-    selL.innerHTML = ls.map((l) => `<option>${l}</option>`).join('');
-    const padrao = ls.find((l) => pol(l) >= minimo - 1e-6) ?? ls.at(-1)!;
-    selL.value = atual && ls.includes(atual) && pol(atual) >= minimo - 1e-6 ? atual : padrao;
+    const Lmm = (l: string) => medida(bit, l, sPar)?.L ?? 0;
+    const m0 = medida(bit, ls.at(-1) ?? '', sPar);
+    const dn = dimensoes(pPor.id, bit) as DimPorca | undefined;
+    const da = dimensoes(pArr.id, bit) as DimArruela | undefined;
+    const d = m0?.d ?? 0;
+    // menor comprimento que ainda deixa pega de um diâmetro: rosca parcial → rosca + d; total → porca + arruela + 3 fios + d
+    const fixo = (dn?.altura ?? d) + (da?.esp ?? d * 0.17) + 3 * (m0?.passo ?? 0) + d;
+    const minimo = Math.max(fixo, m0?.rosca !== undefined && sPar.rosca !== undefined ? (medida(bit, '8"', sPar)?.rosca ?? 0) + d : 0);
+    const atual = selL.value;
+    selL.innerHTML = ls.map((l) => `<option value="${l.replace(/"/g, '&quot;')}">${/^\d+$/.test(l) ? l + ' mm' : l}</option>`).join('');
+    const padrao = ls.find((l) => Lmm(l) >= minimo - 1e-6) ?? ls.at(-1)!;
+    selL.value = atual && ls.includes(atual) && Lmm(atual) >= minimo - 1e-6 ? atual : padrao;
+  };
+  const trocarKit = (id: string) => {
+    kit = KITS.find((k) => k.id === id) ?? KITS[0];
+    [pPar, pArr, pPor] = kit.partes;
+    sPar = specDe(pPar.peca) ?? { tipo: 'parafuso' };
+    caixaBit.innerHTML = kit.bitolas
+      .map((n) => `<label class="b-chip"><input type="radio" name="diametro" value='${n}'${n === kit.padrao ? ' checked' : ''} /><span>${n}</span></label>`)
+      .join('');
+    const acAtual = selA.value;
+    selA.innerHTML = kit.acabamentos.map((a) => `<option>${a}</option>`).join('');
+    if (kit.acabamentos.includes(acAtual)) selA.value = acAtual;
+    out('par-t').textContent = pPar.rotulo;
+    out('arr-t').textContent = pArr.rotulo;
+    out('por-t').textContent = pPor.rotulo;
+    out('nota').textContent = kit.nota;
+    selL.value = '';
+    preencherComprimentos();
   };
   form.addEventListener('change', (e) => {
     const alvoEl = e.target as HTMLElement;
+    if (alvoEl.getAttribute('name') === 'kit') trocarKit((alvoEl as HTMLInputElement).value);
     if (alvoEl.getAttribute('name') === 'diametro') preencherComprimentos();
     if (alvoEl.getAttribute('name') === 'qtd') return;
     montar();

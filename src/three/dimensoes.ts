@@ -1,7 +1,8 @@
 // Medidas de porcas e arruelas conforme a norma de cada produto (em mm).
-// Fontes: ASME B18.2.2 (porca sextavada e sextavada pesada), DIN 934, ASTM F436, DIN 125 A.
+// Fontes: ASME B18.2.2 (porca sextavada e sextavada pesada), DIN 934, ASTM F436, DIN 125 A,
+// ASME B18.21.1 arruela lisa tipo A série larga (W), usada como dimensional da A994.
 
-export type Norma = 'hex-pesada' | 'hex' | 'din934' | 'f436' | 'din125';
+export type Norma = 'hex-pesada' | 'hex' | 'din934' | 'f436' | 'din125' | 'b18-w';
 export type DimPorca = { tipo: 'porca'; norma: string; chave: number; cantos: number; altura: number; pol?: { chave: string; altura: string } };
 export type DimArruela = { tipo: 'arruela'; norma: string; ext: number; int: number; esp: number; espMin?: number; espMax?: number; pol?: { ext: string; int: string } };
 export type Dim = DimPorca | DimArruela;
@@ -17,7 +18,8 @@ export function normaDe(ref: string): Norma | undefined {
   if (/din-?934/.test(r)) return 'din934';
   if (/f436/.test(r)) return 'f436';
   if (/din-?125/.test(r)) return 'din125';
-  return undefined; // A994 e arruela inox em polegada: sem tabela dimensional publicada
+  if (/a994/.test(r)) return 'b18-w';
+  return undefined; // arruela inox em polegada: o cadastro não define a norma dimensional
 }
 
 /** 0.484375 → 31/64" (até 64 avos). */
@@ -72,6 +74,20 @@ const F436: Record<string, [number, number, number, number]> = {
   '1.375': [1.5, 2.75, 0.136, 0.177],
   '1.5': [1.625, 3, 0.136, 0.177],
 };
+// ASME B18.21.1, arruela lisa tipo A série larga (W): bitola → [furo, externo, esp., esp. máx, esp. mín] em polegadas
+const B18W: Record<string, [number, number, number, number, number]> = {
+  '0.25': [0.312, 0.734, 0.065, 0.08, 0.051],
+  '0.3125': [0.375, 0.875, 0.083, 0.104, 0.064],
+  '0.375': [0.438, 1, 0.083, 0.104, 0.064],
+  '0.5': [0.562, 1.375, 0.109, 0.132, 0.086],
+  '0.625': [0.688, 1.75, 0.134, 0.16, 0.108],
+  '0.75': [0.812, 2, 0.148, 0.177, 0.122],
+  '0.875': [0.938, 2.25, 0.165, 0.192, 0.136],
+  '1': [1.062, 2.5, 0.165, 0.192, 0.136],
+  '1.125': [1.25, 2.75, 0.165, 0.192, 0.136],
+  '1.25': [1.375, 3, 0.165, 0.192, 0.136],
+  '1.5': [1.625, 3.5, 0.18, 0.213, 0.153],
+};
 // DIN 125 A: M → [d1, d2, h] em mm
 const DIN125: Record<number, [number, number, number]> = {
   6: [6.4, 12, 1.6], 8: [8.4, 16, 1.6], 10: [10.5, 20, 2], 12: [13, 24, 2.5], 14: [15, 28, 2.5], 16: [17, 30, 3],
@@ -115,6 +131,10 @@ export function dimensoes(ref: string, diametro: string): Dim | undefined {
       altura: h * IN,
       pol: { chave: fracaoPol(f), altura: fracaoPol(h) },
     };
+  }
+  if (n === 'b18-w') {
+    const w = B18W[String(p)];
+    return w && { tipo: 'arruela', norma: 'ASME B18.21.1 tipo A (W)', int: w[0] * IN, ext: w[1] * IN, esp: w[2] * IN, espMin: w[4] * IN, espMax: w[3] * IN };
   }
   const t = F436[String(p)];
   if (!t) return undefined;
