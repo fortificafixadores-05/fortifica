@@ -13,42 +13,141 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
 ---
 
 <Base title="Fortifica Fixadores">
-  <!-- 1. Montagem 3D na rolagem -->
-  <section class="assembly" data-assembly aria-label="Apresentação">
-    <div class="assembly-stage">
-      <canvas aria-hidden="true"></canvas>
-      <div class="assembly-fallback" aria-hidden="true">
-        <Image src={foto('banner-home-2.jpg')} alt="" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
-      </div>
-      <div class="assembly-veil" data-veil aria-hidden="true"></div>
-      <div class="assembly-shade" aria-hidden="true"></div>
-
-      <div class="container phrases">
-        <div class="phrase" style="--k: var(--phrase-0, 1)" data-p="0">
-          <span class="eyebrow">Fixadores estruturais</span>
-          <h1 class="display">Fixação que <span class="grad-text">segura a obra.</span></h1>
-          <p class="lead">Parafusos, barras roscadas, porcas e arruelas nas normas ASTM, DIN e inox, com atendimento técnico para estruturas metálicas e indústria.</p>
-          <div class="cta-actions">
-            <a href="/produtos/" class="btn btn-primary" data-magnetic>Ver catálogo <Icon name="arrow" /></a>
-            <a href="/orcamento/" class="btn btn-ghost">Montar orçamento</a>
+  <!-- 1. Desenho técnico que se monta na rolagem -->
+  <section class="hero" data-hero aria-label="Apresentação">
+    <div class="hero-stage">
+      <div class="container hero-grid">
+        <div class="phrases">
+          <div class="phrase" style="--k: var(--phrase-0, 1)" data-p="0">
+            <span class="eyebrow">Fixadores estruturais</span>
+            <h1 class="display">Fixação que <span class="grad-text">segura a obra.</span></h1>
+            <p class="lead">Parafusos, barras roscadas, porcas e arruelas nas normas ASTM, DIN e inox, com atendimento técnico para estruturas metálicas e indústria.</p>
+            <div class="cta-actions">
+              <a href="/produtos/" class="btn btn-primary" data-magnetic>Ver catálogo <Icon name="arrow" /></a>
+              <a href="/orcamento/" class="btn btn-ghost">Montar orçamento</a>
+            </div>
+          </div>
+          <div class="phrase" style="--k: var(--phrase-1, 0)" data-p="1" aria-hidden="true">
+            <span class="eyebrow">Do projeto à montagem</span>
+            <p class="display hero-sub">Cada peça no lugar <span class="grad-text">que o projeto pede.</span></p>
+            <p class="lead">Parafuso, arruela e porca casados na mesma classe de resistência: A325 com F436 e 2H, DIN 933 com DIN 934.</p>
+          </div>
+          <div class="phrase" style="--k: var(--phrase-2, 0)" data-p="2" aria-hidden="true">
+            <span class="eyebrow">Fortifica Fixadores</span>
+            <p class="display hero-sub">Ligação fechada. <span class="grad-text">Pronta para a obra.</span></p>
+            <div class="cta-actions">
+              <a href="/orcamento/" class="btn btn-primary">Pedir orçamento <Icon name="arrow" /></a>
+            </div>
           </div>
         </div>
-        <div class="phrase" style="--k: var(--phrase-1, 0)" data-p="1" aria-hidden="true">
-          <span class="eyebrow">Conjunto completo</span>
-          <p class="display" style="font-size:clamp(2rem,5vw,4.2rem)">Parafuso, arruela e porca.<br /><span class="grad-text">Na norma certa.</span></p>
-          <p class="lead">Cada peça casada com a classe de resistência da outra, do A325 com porca 2H e arruela F436 ao DIN 933 com DIN 934.</p>
-        </div>
-        <div class="phrase phrase-end" style="--k: var(--phrase-2, 0)" data-p="2" aria-hidden="true">
-          <span class="eyebrow">Fortifica Fixadores</span>
-          <p class="display" style="font-size:clamp(2rem,5vw,4.2rem)">Pronto para montar.</p>
+
+        <div class="drawing" data-drawing aria-hidden="true">
+          <svg viewBox="0 0 800 560" class="draw">
+            <defs>
+              <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="9" />
+              </pattern>
+              <linearGradient id="steel" x1="0" x2="1">
+                <stop offset="0" stop-color="#eef0f2" />
+                <stop offset=".45" stop-color="#c9ced4" />
+                <stop offset="1" stop-color="#8f98a2" />
+              </linearGradient>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9" />
+              </marker>
+            </defs>
+
+            <!-- moldura e carimbo -->
+            <rect class="ln frame" x="16" y="16" width="768" height="528" pathLength="1" style="--d:0s" />
+            <g class="stamp">
+              <rect class="ln" x="524" y="470" width="260" height="74" pathLength="1" style="--d:.3s" />
+              <line class="ln" x1="524" y1="496" x2="784" y2="496" pathLength="1" style="--d:.5s" />
+              <line class="ln" x1="664" y1="496" x2="664" y2="544" pathLength="1" style="--d:.6s" />
+              <text x="536" y="488" class="t-strong">FORTIFICA FIXADORES</text>
+              <text x="536" y="514">LIGAÇÃO PARAFUSADA</text>
+              <text x="536" y="532">DET. 01 · SEM ESCALA</text>
+              <text x="676" y="514">NORMA</text>
+              <text x="676" y="532" class="t-strong">ASTM A325</text>
+            </g>
+            <text x="36" y="46" class="t-strong">EMENDA DE MESA · CORTE A-A</text>
+            <text x="36" y="66" class="t-status" data-status>PARAFUSOS 0/4</text>
+
+            <!-- eixos -->
+            {[220, 330, 470, 580].map((x, i) => (
+              <line class="ln cl" x1={x} y1="140" x2={x} y2="440" pathLength="1" style={`--d:${0.5 + i * 0.08}s`} />
+            ))}
+
+            <!-- chapas em corte -->
+            <g class="plates">
+              <rect class="hatch" x="160" y="240" width="480" height="36" />
+              <rect class="hatch" x="60" y="276" width="336" height="36" />
+              <rect class="hatch" x="404" y="276" width="336" height="36" />
+              {[220, 330, 470, 580].map((x) => <rect class="hole" x={x - 12} y="239" width="24" height="74" />)}
+              <rect class="ln" x="160" y="240" width="480" height="36" pathLength="1" style="--d:.2s" />
+              <rect class="ln" x="60" y="276" width="336" height="36" pathLength="1" style="--d:.3s" />
+              <rect class="ln" x="404" y="276" width="336" height="36" pathLength="1" style="--d:.4s" />
+            </g>
+
+            <!-- cotas -->
+            <g class="dims">
+              <line class="ln" x1="220" y1="420" x2="330" y2="420" marker-start="url(#arr)" marker-end="url(#arr)" pathLength="1" style="--d:.9s" />
+              <line class="ln" x1="330" y1="420" x2="470" y2="420" marker-start="url(#arr)" marker-end="url(#arr)" pathLength="1" style="--d:1s" />
+              <line class="ln" x1="470" y1="420" x2="580" y2="420" marker-start="url(#arr)" marker-end="url(#arr)" pathLength="1" style="--d:1.1s" />
+              <text x="275" y="412" text-anchor="middle">75</text>
+              <text x="400" y="412" text-anchor="middle">140</text>
+              <text x="525" y="412" text-anchor="middle">75</text>
+              <line class="ln" x1="712" y1="240" x2="712" y2="312" marker-start="url(#arr)" marker-end="url(#arr)" pathLength="1" style="--d:1.2s" />
+              <line class="ln thin" x1="644" y1="240" x2="724" y2="240" pathLength="1" style="--d:1.2s" />
+              <line class="ln thin" x1="744" y1="312" x2="724" y2="312" pathLength="1" style="--d:1.2s" />
+              <text x="724" y="230">2 × 16</text>
+            </g>
+
+            <!-- conjuntos: parafuso, arruela e porca -->
+            {[220, 330, 470, 580].map((x) => (
+              <g class="set" data-set>
+                <g class="b-bolt" data-bolt>
+                  <path class="part" d={`M${x - 30} 240 V224 L${x - 24} 216 H${x + 24} L${x + 30} 224 V240 Z`} />
+                  <line class="edge" x1={x - 10} y1="217" x2={x - 10} y2="240" />
+                  <line class="edge" x1={x + 10} y1="217" x2={x + 10} y2="240" />
+                  <rect class="part" x={x - 9.5} y="240" width="19" height="118" />
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+                    <line class="thread" x1={x - 9.5} y1={322 + k * 4.5} x2={x + 9.5} y2={325 + k * 4.5} />
+                  ))}
+                </g>
+                <g class="b-washer" data-washer>
+                  <rect class="part" x={x - 25} y="312" width="50" height="6" />
+                </g>
+                <g class="b-nut" data-nut data-x={x}>
+                  <path class="part" d={`M${x - 27} 318 H${x + 27} V336 L${x + 22} 342 H${x - 22} L${x - 27} 336 Z`} />
+                  {[0, 1, 2, 3, 4, 5].map(() => <line class="edge nut-edge" x1={x} y1="319" x2={x} y2="341" />)}
+                </g>
+                <g class="tick" data-tick>
+                  <circle cx={x + 36} cy="352" r="9" />
+                  <path d={`M${x + 31.5} 352 l3 3.2 l6 -6.4`} />
+                </g>
+              </g>
+            ))}
+
+            <!-- chamadas -->
+            <g class="callouts" data-callouts>
+              <polyline points="190,228 120,150 40,150" />
+              <text x="40" y="142" class="t-strong">PARAFUSO A325 · 3/4"</text>
+              <polyline points="196,316 120,372 40,372" />
+              <text x="40" y="364" class="t-strong">ARRUELA F436</text>
+              <polyline points="200,336 140,456 40,456" />
+              <text x="40" y="448" class="t-strong">PORCA A194 2H</text>
+            </g>
+
+            <line class="scan" x1="0" y1="0" x2="0" y2="560" data-scan />
+          </svg>
         </div>
       </div>
 
-      <div class="assembly-hint" data-hint aria-hidden="true">
+      <div class="hero-hint" data-hint aria-hidden="true">
         <span class="mono">Role para montar</span>
         <span class="mouse"><span></span></span>
       </div>
-      <div class="assembly-progress" aria-hidden="true"><span data-progress></span></div>
+      <div class="hero-progress" aria-hidden="true"><span data-progress></span></div>
     </div>
   </section>
 
@@ -186,90 +285,237 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
 </Base>
 
 <style>
-  .assembly {
+  .hero {
     position: relative;
-    height: 300vh;
-    background: #0a0a0b;
+    height: 330vh;
   }
-  .assembly-stage {
+  .hero-stage {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100svh;
     overflow: hidden;
   }
-  .assembly canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+  .hero-grid {
     height: 100%;
-    will-change: filter, transform;
-  }
-  .assembly-fallback {
-    display: none;
-    position: absolute;
-    inset: 0;
-  }
-  .assembly-fallback img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) brightness(0.45) contrast(1.1);
-  }
-  :global(.no-webgl) .assembly-fallback {
-    display: block;
-  }
-  :global(.no-webgl) {
-    height: 100vh !important;
-  }
-  .assembly-veil {
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    opacity: 0;
-  }
-  .assembly-shade {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(90deg, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0.35) 45%, transparent 70%),
-      linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 56px);
+    padding-top: var(--header-h);
   }
   .phrases {
-    position: absolute;
-    inset: 0;
-    left: 50%;
-    translate: -50% 0;
-    pointer-events: none;
+    position: relative;
+    height: min(520px, 70vh);
   }
   .phrase {
     position: absolute;
     left: 0;
     top: 50%;
-    width: min(620px, 100%);
+    width: 100%;
     display: grid;
     gap: 22px;
     opacity: var(--k);
-    transform: translateY(calc(-50% + (1 - var(--k)) * 24px));
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+    transform: translateY(calc(-50% + (1 - var(--k)) * 28px));
+    pointer-events: none;
   }
-  .phrase .cta-actions {
-    margin-top: 6px;
+  .phrase .display {
+    font-size: clamp(2.3rem, 4.6vw, 4.4rem);
+  }
+  .hero-sub {
+    font-size: clamp(2rem, 3.8vw, 3.6rem) !important;
   }
   [data-phase='0'] .phrase[data-p='0'],
-  :global(.no-webgl) .phrase[data-p='0'] {
+  [data-phase='2'] .phrase[data-p='2'] {
     pointer-events: auto;
   }
-  .phrase-end {
-    top: auto;
-    bottom: 14vh;
-    transform: translateY(calc((1 - var(--k)) * 24px));
+  .drawing {
+    position: relative;
+    transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s var(--ease);
   }
-  .assembly-hint {
+  .drawing::before {
+    content: '';
+    position: absolute;
+    inset: 4% 6%;
+    background: radial-gradient(closest-side, rgba(242, 112, 2, 0.16), transparent);
+    filter: blur(30px);
+    z-index: -1;
+  }
+  .draw {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+    --ink: #1f2329;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .draw text {
+    fill: #59606a;
+  }
+  .draw .t-strong {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  .draw .t-status {
+    fill: var(--orange-2);
+    font-weight: 600;
+  }
+  .draw .ln {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.4s var(--ease) var(--d, 0s) forwards;
+  }
+  .draw .ln.frame {
+    stroke-width: 1;
+    stroke: rgba(31, 35, 41, 0.35);
+  }
+  .draw .ln.thin {
+    stroke-width: 0.8;
+  }
+  .draw .ln.cl {
+    stroke: var(--orange);
+    stroke-width: 1;
+    stroke-dasharray: 0.04 0.012 0.006 0.012;
+    stroke-dashoffset: 0;
+    opacity: 0;
+    animation: fade 1s ease var(--d, 0s) forwards;
+  }
+  .draw .stamp .ln {
+    stroke-width: 1;
+  }
+  .draw marker path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .draw .dims text,
+  .draw .stamp text,
+  .draw > text {
+    opacity: 0;
+    animation: fade 0.8s ease 1.2s forwards;
+  }
+  #hatch line {
+    stroke: rgba(31, 35, 41, 0.38);
+    stroke-width: 1;
+  }
+  .draw .hatch {
+    fill: url(#hatch);
+    opacity: 0;
+    animation: fade 1s ease 0.7s forwards;
+  }
+  .draw .hole {
+    fill: var(--bg);
+  }
+  .draw .part {
+    fill: url(#steel);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    transition: stroke 0.3s;
+  }
+  .draw .edge {
+    stroke: rgba(31, 35, 41, 0.55);
+    stroke-width: 1;
+  }
+  .draw .thread {
+    stroke: rgba(31, 35, 41, 0.6);
+    stroke-width: 0.9;
+  }
+  .draw .set.active .part {
+    stroke: var(--orange);
+  }
+  .draw [data-bolt],
+  .draw [data-washer],
+  .draw [data-nut] {
+    opacity: 0;
+  }
+  .draw .tick {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.4);
+    transition:
+      opacity 0.3s,
+      transform 0.45s var(--ease);
+  }
+  .draw .tick.on {
+    opacity: 1;
+    transform: none;
+  }
+  .draw .tick circle {
+    fill: var(--orange);
+  }
+  .draw .tick path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .draw .callouts {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .draw .callouts.on {
+    opacity: 1;
+  }
+  .draw .callouts polyline {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 1.2;
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    transition: stroke-dashoffset 0.9s var(--ease);
+  }
+  .draw .callouts.on polyline {
+    stroke-dashoffset: 0;
+  }
+  .draw .scan {
+    stroke: var(--orange);
+    stroke-width: 1.5;
+    opacity: 0.5;
+    filter: drop-shadow(0 0 6px var(--orange));
+    animation: scan 5s linear 1.6s infinite;
+    transform: translateX(-20px);
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scan {
+    0% {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.5;
+    }
+    60% {
+      transform: translateX(820px);
+      opacity: 0.5;
+    }
+    61%,
+    100% {
+      transform: translateX(820px);
+      opacity: 0;
+    }
+  }
+  .hero-hint {
     position: absolute;
     left: 50%;
-    bottom: 28px;
+    bottom: 24px;
     translate: -50% 0;
     display: grid;
     justify-items: center;
@@ -284,7 +530,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     width: 24px;
     height: 38px;
     border-radius: 14px;
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border: 1.5px solid rgba(20, 22, 26, 0.35);
     display: grid;
     justify-items: center;
     padding-top: 7px;
@@ -306,22 +552,39 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
       opacity: 0;
     }
   }
-  .assembly-progress {
+  .hero-progress {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     height: 2px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(20, 22, 26, 0.06);
   }
-  .assembly-progress span {
+  .hero-progress span {
     display: block;
     height: 100%;
     background: linear-gradient(90deg, var(--orange), var(--orange-2));
     transform-origin: left;
     transform: scaleX(0);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+    .hero-stage {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+    }
+    .draw .scan {
+      display: none;
+    }
+  }
   .why-photo {
+    --text: #f1f2f4;
+    --muted: #c8cdd3;
+    --orange-2: #ff8a2b;
+    color: var(--text);
     position: relative;
     min-height: 380px;
   }
@@ -367,28 +630,49 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     right: 22px;
     font-size: 40px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.07);
+    color: rgba(20, 22, 26, 0.07);
   }
   @media (max-width: 960px) {
     .steps {
       grid-template-columns: 1fr;
     }
-    .assembly-shade {
-      background:
-        linear-gradient(0deg, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.45) 45%, transparent 75%),
-        linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+    .hero {
+      height: 280vh;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      gap: 8px;
+      padding-top: calc(var(--header-h) + 8px);
+    }
+    .drawing {
+      order: -1;
+      margin-inline: -12px;
+    }
+    .phrases {
+      height: 100%;
     }
     .phrase {
-      top: auto;
-      bottom: 12vh;
-      transform: translateY(calc((1 - var(--k)) * 24px));
+      top: 4px;
+      gap: 14px;
+      transform: translateY(calc((1 - var(--k)) * 20px));
     }
-    .phrase-end {
-      bottom: 12vh;
+    .phrase .display {
+      font-size: clamp(2rem, 9vw, 2.6rem);
+    }
+    .hero-sub {
+      font-size: clamp(1.7rem, 7.5vw, 2.2rem) !important;
+    }
+    .phrase .lead {
+      font-size: 15px;
+    }
+    .hero-hint {
+      display: none;
     }
   }
 </style>
 
 <script>
-  import '../scripts/assembly';
+  import '../scripts/hero';
 </script>

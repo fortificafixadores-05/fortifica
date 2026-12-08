@@ -5,19 +5,19 @@
 
 /* ===== Tokens ===== */
 :root {
-  --bg: #0b0c0e;
-  --bg-2: #111215;
-  --surface: #16181c;
-  --surface-2: #1c1f24;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --text: #eceef1;
-  --muted: #9aa1aa;
-  --dim: #6b727c;
+  --bg: #f2f1ee;
+  --bg-2: #e9e7e3;
+  --surface: #ffffff;
+  --surface-2: #f7f6f3;
+  --line: rgba(20, 22, 26, 0.08);
+  --line-2: rgba(20, 22, 26, 0.14);
+  --text: #16181c;
+  --muted: #555c66;
+  --dim: #858b94;
   --orange: #f27002;
-  --orange-2: #ff8a2b;
-  --orange-soft: rgba(242, 112, 2, 0.14);
-  --steel: #b9c0c8;
+  --orange-2: #d96200;
+  --orange-soft: rgba(242, 112, 2, 0.1);
+  --steel: #6b7380;
   --ok: #22c55e;
   --radius: 18px;
   --radius-sm: 12px;
@@ -26,7 +26,7 @@
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --header-h: 76px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 *,
@@ -129,7 +129,7 @@ p {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2d33;
+  background: #cbc8c2;
   border-radius: 10px;
   border: 2px solid var(--bg);
 }
@@ -167,10 +167,10 @@ main {
   position: absolute;
   inset: -2px;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    linear-gradient(to right, rgba(20, 22, 26, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 26, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 22, 26, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 26, 0.02) 1px, transparent 1px);
   background-size:
     96px 96px,
     96px 96px,
@@ -197,8 +197,8 @@ main {
 .bg-layers .bg-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes aurora {
@@ -257,7 +257,7 @@ main {
   color: var(--orange-2);
 }
 .grad-text {
-  background: linear-gradient(100deg, #fff 10%, #ffd2ab 45%, var(--orange) 90%);
+  background: linear-gradient(100deg, var(--text) 10%, #8a3d00 50%, var(--orange) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -327,7 +327,7 @@ main {
   transform: translateX(120%);
 }
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   border-color: var(--line-2);
   color: var(--text);
   backdrop-filter: blur(8px);
@@ -386,7 +386,7 @@ a:hover .link-arrow svg {
 }
 .site-header.is-scrolled,
 .site-header.is-solid {
-  background: rgba(11, 12, 14, 0.72);
+  background: rgba(242, 241, 238, 0.82);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom-color: var(--line);
@@ -417,7 +417,7 @@ a:hover .link-arrow svg {
   border-radius: 999px;
   font-size: 15px;
   font-weight: 550;
-  color: #cfd3d8;
+  color: #3d434b;
   background: none;
   border: 0;
   cursor: pointer;
@@ -428,12 +428,12 @@ a:hover .link-arrow svg {
 .nav > a:hover,
 .nav > .has-mega > button:hover,
 .nav > .has-mega.open > button {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  background: rgba(20, 22, 26, 0.06);
 }
 .nav a[aria-current='page'],
 .nav .has-mega.current > button {
-  color: #fff;
+  color: var(--text);
 }
 .nav a[aria-current='page']::after,
 .nav .has-mega.current > button::after {
@@ -452,6 +452,9 @@ a:hover .link-arrow svg {
   transition: transform 0.3s var(--ease);
 }
 .has-mega {
+  position: static;
+}
+.header-inner {
   position: relative;
 }
 .has-mega.open .chev {
@@ -459,19 +462,18 @@ a:hover .link-arrow svg {
 }
 .mega {
   position: absolute;
-  top: calc(100% + 14px);
-  left: 50%;
-  width: min(760px, 90vw);
-  translate: -50% 0;
+  top: calc(100% - 4px);
+  right: 0;
+  width: min(760px, calc(100vw - 40px));
   padding: 14px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  background: rgba(20, 22, 26, 0.92);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px);
   border: 1px solid var(--line-2);
   border-radius: 20px;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 30px 80px -20px rgba(20, 22, 26, 0.25);
   opacity: 0;
   visibility: hidden;
   transform: translateY(-8px) scale(0.98);
@@ -496,14 +498,14 @@ a:hover .link-arrow svg {
   transition: background 0.2s;
 }
 .mega a:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(20, 22, 26, 0.05);
 }
 .mega a img {
   width: 64px;
   height: 64px;
   object-fit: contain;
   border-radius: 12px;
-  background: radial-gradient(circle at 50% 40%, #2b2e34, #17191c 70%);
+  background: radial-gradient(circle at 50% 40%, #ffffff, #e6e4e0 75%);
   padding: 6px;
 }
 .mega strong {
@@ -541,8 +543,8 @@ a:hover .link-arrow svg {
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #fff;
-  color: #111;
+  background: var(--text);
+  color: #fff;
   font-size: 12px;
   font-weight: 800;
   display: grid;
@@ -567,7 +569,7 @@ a:hover .link-arrow svg {
   height: 46px;
   border-radius: 14px;
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   cursor: pointer;
   place-items: center;
 }
@@ -577,7 +579,7 @@ a:hover .link-arrow svg {
   display: block;
   width: 18px;
   height: 2px;
-  background: #fff;
+  background: var(--text);
   border-radius: 2px;
   position: relative;
   transition: transform 0.3s var(--ease);
@@ -608,7 +610,7 @@ a:hover .link-arrow svg {
   position: fixed;
   inset: var(--header-h) 0 0;
   z-index: 49;
-  background: rgba(11, 12, 14, 0.97);
+  background: rgba(242, 241, 238, 0.98);
   backdrop-filter: blur(16px);
   padding: 20px 20px 40px;
   overflow-y: auto;
@@ -651,7 +653,7 @@ a:hover .link-arrow svg {
 .mobile-menu .sub a {
   padding: 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   border: 1px solid var(--line);
   font-weight: 600;
 }
@@ -663,7 +665,7 @@ a:hover .link-arrow svg {
 .card {
   position: relative;
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, rgba(20, 22, 26, 0.05), rgba(20, 22, 26, 0.015));
   border: 1px solid var(--line);
   overflow: hidden;
   isolation: isolate;
@@ -731,16 +733,16 @@ a:hover .link-arrow svg {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(60% 60% at 50% 45%, rgba(255, 255, 255, 0.09), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 24px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 24px);
+    radial-gradient(60% 60% at 50% 45%, rgba(20, 22, 26, 0.09), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(20, 22, 26, 0.03) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, rgba(20, 22, 26, 0.03) 0 1px, transparent 1px 24px);
   border-bottom: 1px solid var(--line);
 }
 .p-card .p-media img {
   width: 68%;
   height: 80%;
   object-fit: contain;
-  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 18px 20px rgba(20, 22, 26, 0.22));
   transition: transform 0.7s var(--ease);
 }
 .p-card:hover .p-media img {
@@ -786,7 +788,7 @@ a:hover .link-arrow svg {
 }
 .chip-neutral {
   color: var(--steel);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(20, 22, 26, 0.05);
   border-color: var(--line-2);
 }
 
@@ -816,7 +818,7 @@ a:hover .link-arrow svg {
   height: 170px;
   margin: 10px auto;
   object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 22px 24px rgba(20, 22, 26, 0.25));
   transition: transform 0.8s var(--ease);
 }
 .l-card:hover img {
@@ -866,14 +868,14 @@ a:hover .link-arrow svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.15) brightness(0.45);
+  filter: grayscale(1) contrast(1.05) brightness(1.05);
 }
 .hero-photo::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--bg) 10%, rgba(11, 12, 14, 0.55) 60%, rgba(11, 12, 14, 0.2)),
+    linear-gradient(90deg, var(--bg) 12%, rgba(242, 241, 238, 0.82) 55%, rgba(242, 241, 238, 0.45)),
     linear-gradient(0deg, var(--bg), transparent 40%),
     radial-gradient(60% 80% at 85% 20%, rgba(242, 112, 2, 0.18), transparent 70%);
 }
@@ -882,7 +884,7 @@ a:hover .link-arrow svg {
 .thread-divider {
   height: 22px;
   width: 100%;
-  color: rgba(255, 255, 255, 0.12);
+  color: rgba(20, 22, 26, 0.12);
   background: repeating-linear-gradient(118deg, currentColor 0 2px, transparent 2px 11px);
   mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
   opacity: 0.6;
@@ -965,7 +967,7 @@ a:hover .link-arrow svg {
   font-size: clamp(1.4rem, 3vw, 2.2rem);
   font-weight: 700;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
+  -webkit-text-stroke: 1px rgba(20, 22, 26, 0.25);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -1025,7 +1027,7 @@ a:hover .link-arrow svg {
   z-index: 1;
   margin-top: 40px;
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(17, 18, 21, 0.6), #08090a);
+  background: linear-gradient(180deg, #17191d, #0b0c0e);
   padding: 64px 0 28px;
 }
 .footer-grid {
@@ -1121,7 +1123,7 @@ a:hover .link-arrow svg {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(5, 6, 7, 0.6);
+  background: rgba(20, 22, 26, 0.35);
   backdrop-filter: blur(6px);
   opacity: 0;
   visibility: hidden;
@@ -1138,9 +1140,9 @@ a:hover .link-arrow svg {
   width: min(440px, 100%);
   display: flex;
   flex-direction: column;
-  background: #121316;
+  background: var(--surface);
   border-left: 1px solid var(--line-2);
-  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.5);
+  box-shadow: -30px 0 80px rgba(20, 22, 26, 0.18);
   transform: translateX(105%);
   transition: transform 0.5s var(--ease);
 }
@@ -1168,14 +1170,14 @@ a:hover .link-arrow svg {
   display: grid;
   place-items: center;
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   cursor: pointer;
   transition:
     background 0.2s,
     transform 0.3s var(--ease);
 }
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(20, 22, 26, 0.09);
 }
 .icon-btn svg {
   width: 18px;
@@ -1202,7 +1204,7 @@ a:hover .link-arrow svg {
   align-items: center;
   padding: 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(20, 22, 26, 0.035);
   border: 1px solid var(--line);
   animation: itemIn 0.45s var(--ease);
 }
@@ -1217,7 +1219,7 @@ a:hover .link-arrow svg {
   height: 64px;
   object-fit: contain;
   border-radius: 10px;
-  background: radial-gradient(circle at 50% 40%, #2b2e34, #17191c 70%);
+  background: radial-gradient(circle at 50% 40%, #ffffff, #e6e4e0 75%);
   padding: 6px;
 }
 .q-item h3 {
@@ -1245,7 +1247,7 @@ a:hover .link-arrow svg {
   font-size: 16px;
 }
 .qty button:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(20, 22, 26, 0.08);
 }
 .qty input {
   width: 52px;
@@ -1311,7 +1313,7 @@ a:hover .link-arrow svg {
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   transition:
     border-color 0.2s,
     background 0.2s,
@@ -1322,7 +1324,7 @@ a:hover .link-arrow svg {
 .textarea:focus {
   outline: none;
   border-color: var(--orange);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(20, 22, 26, 0.06);
   box-shadow: 0 0 0 4px rgba(242, 112, 2, 0.15);
 }
 .textarea {
@@ -1337,7 +1339,7 @@ a:hover .link-arrow svg {
   padding-right: 40px;
 }
 .select option {
-  background: #16181c;
+  background: #ffffff;
 }
 .form-grid {
   display: grid;
@@ -1379,7 +1381,7 @@ a:hover .link-arrow svg {
   min-width: 560px;
 }
 .table-wrap thead th {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(20, 22, 26, 0.04);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -1410,7 +1412,7 @@ a:hover .link-arrow svg {
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(20, 22, 26, 0.03);
   font-family: var(--font-mono);
   font-size: 13px;
   transition:
@@ -1445,9 +1447,9 @@ a:hover .link-arrow svg {
   gap: 10px;
   padding: 12px 18px;
   border-radius: 14px;
-  background: #1d2025;
+  background: #ffffff;
   border: 1px solid var(--line-2);
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 50px -10px rgba(20, 22, 26, 0.25);
   font-size: 14px;
   font-weight: 550;
   opacity: 0;
@@ -1475,7 +1477,7 @@ a:hover .link-arrow svg {
   height: 64px;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 10px 20px rgba(20, 22, 26, 0.3));
 }
 
 /* ===== Reveal ===== */
@@ -1664,4 +1666,40 @@ a:hover .link-arrow svg {
 
 .bg-layers canvas {
   mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, #000 30%, transparent 85%);
+}
+
+
+/* ===== Tema claro: blocos escuros de contraste ===== */
+.cta-band,
+.site-footer {
+  --text: #eceef1;
+  --muted: #a3a9b1;
+  --dim: #737a84;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --orange-2: #ff8a2b;
+  color: var(--text);
+}
+.cta-band .btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+}
+.cta-band .btn-ghost:hover {
+  background: rgba(242, 112, 2, 0.14);
+}
+.card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -28px rgba(20, 22, 26, 0.35);
+}
+
+/* Contador do orçamento dentro do botão (não é cortado pela borda) */
+.cart-btn .cart-count {
+  position: static;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  transform: none;
+  display: none;
+  font-size: 11.5px;
+}
+.cart-btn .cart-count.has {
+  display: grid;
 }
