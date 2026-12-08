@@ -83,6 +83,11 @@ export const medida = (i: Pick<Item, 'diametro' | 'comprimento'>) => {
   return `${i.diametro} × ${i.comprimento}${metric ? ' mm' : ''}`;
 };
 
+/** Acabamento abreviado para tabelas (sobra espaço para a medida). */
+export const abrevAcab = (a: string) =>
+  ({ 'Galvanizado a Fogo': 'Galv. fogo', 'Zincado Branco': 'Zinc. branco', 'Natural (Polido)': 'Natural', 'Inox Polido': 'Inox polido' })[a] ??
+  a.replace(/Galvanizado/i, 'Galv.').replace(/Zincado/i, 'Zinc.');
+
 /* ---------- Gaveta ---------- */
 const drawer = document.querySelector<HTMLElement>('[data-drawer]');
 const list = document.querySelector<HTMLElement>('[data-cart-list]');

@@ -44,7 +44,15 @@ function ruido(tam: number, semente: number, desenhar: (g: CanvasRenderingContex
 }
 
 /** Rugosidade com riscos finos de usinagem (escovado) e manchas leves. */
+const cacheTex = new Map<number, CanvasTexture>();
 export function texturaEscovada(semente = 3) {
+  const c = cacheTex.get(semente);
+  if (c) return c;
+  const t = criarEscovada(semente);
+  cacheTex.set(semente, t);
+  return t;
+}
+function criarEscovada(semente: number) {
   return ruido(512, semente, (g, r) => {
     g.fillStyle = '#7a7a7a';
     g.fillRect(0, 0, 512, 512);
@@ -95,12 +103,12 @@ export function texturaZinco(semente = 11) {
 export type Acabamento = 'zincado' | 'galvanizado' | 'inox' | 'preto';
 
 export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
+  void repetir;
   const rug = texturaEscovada();
-  rug.repeat.set(repetir, repetir);
   const base: Record<Acabamento, { cor: string; rug: number; clear: number }> = {
-    zincado: { cor: '#cfd3d8', rug: 0.3, clear: 0.25 },
-    galvanizado: { cor: '#b4b9bf', rug: 0.46, clear: 0 },
-    inox: { cor: '#dde0e3', rug: 0.2, clear: 0.4 },
+    zincado: { cor: '#b9bec5', rug: 0.34, clear: 0.15 },
+    galvanizado: { cor: '#a7acb3', rug: 0.48, clear: 0 },
+    inox: { cor: '#c9cdd2', rug: 0.24, clear: 0.25 },
     preto: { cor: '#3d4046', rug: 0.42, clear: 0.3 },
   };
   const b = base[acab];
@@ -111,7 +119,7 @@ export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
     roughnessMap: rug,
     clearcoat: b.clear,
     clearcoatRoughness: 0.35,
-    envMapIntensity: 1.15,
+    envMapIntensity: 0.9,
     side: DoubleSide,
   });
   return m;
@@ -122,7 +130,20 @@ export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
  * Superfície roscada ao longo de +y, de y0 a y1. Perfil trapezoidal (ISO/UNC) com crista e raiz planas.
  * entradaInicio/entradaFim: chanfro de 45° nas pontas. saidaInicio: a rosca "nasce" do corpo liso.
  */
-export function geometriaRosca(o: {
+const cacheGeo = new Map<string, BufferGeometry>();
+function memo<T extends object>(nome: string, o: T, criar: () => BufferGeometry) {
+  const k = nome + JSON.stringify(o);
+  let g = cacheGeo.get(k);
+  if (!g) {
+    g = criar();
+    cacheGeo.set(k, g);
+  }
+  return g;
+}
+export function geometriaRosca(o: Parameters<typeof criarRosca>[0]) {
+  return memo('r', o, () => criarRosca(o));
+}
+function criarRosca(o: {
   r: number;
   passo: number;
   y0: number;
@@ -197,6 +218,12 @@ export function geometriaRosca(o: {
 // ---------------------------------------------------------------- sextavado com chanfro
 /** Prisma sextavado (eixo y, de 0 a h) com chanfro cônico de 30° em cima e/ou embaixo. */
 export function geometriaSextavado(o: { s: number; h: number; chanfroTopo?: boolean; chanfroBase?: boolean; seg?: number }) {
+  const a0 = o.s / 2;
+  const rc0 = a0 * 0.97;
+  const geo = memo('h', o, () => criarSextavado(o));
+  return { geo, rTopo: o.chanfroTopo ? rc0 : a0, rBase: o.chanfroBase ? rc0 : a0 };
+}
+function criarSextavado(o: { s: number; h: number; chanfroTopo?: boolean; chanfroBase?: boolean; seg?: number }) {
   const a = o.s / 2; // apótema
   const M = o.seg ?? 6 * 28;
   const rc = a * 0.97; // diâmetro onde o chanfro começa
@@ -233,7 +260,7 @@ export function geometriaSextavado(o: { s: number; h: number; chanfroTopo?: bool
   g.setIndex(idx);
   g = mergeVertices(g, 1e-5);
   g.computeVertexNormals();
-  return { geo: g, rTopo: o.chanfroTopo ? rc : a, rBase: o.chanfroBase ? rc : a };
+  return g;
 }
 
 /** Face plana sextavada (no plano y = 0), mesmos vértices do prisma; normal para baixo. */
@@ -272,7 +299,8 @@ export function parafuso(o: OpParafuso) {
   const s = o.pesado ? 1.625 : 1.5;
   const kc = o.pesado ? 0.63 : 0.65;
   const g = new Group();
-  const q = o.leve ? { seg: 40, porPasso: 8 } : {};
+  const voltas = Lr / passo;
+  const q = o.leve ? { seg: 40, porPasso: 8 } : { seg: voltas > 50 ? 80 : 120, porPasso: Math.round(clamp(2400 / voltas, 6, 20)) };
   const cab = geometriaSextavado({ s, h: kc, chanfroTopo: true, seg: o.leve ? 6 * 10 : undefined });
   const cabeca = new Mesh(cab.geo, o.material);
   g.add(cabeca);
@@ -307,11 +335,26 @@ export function parafuso(o: OpParafuso) {
 }
 
 /** Barra roscada ao longo de y, centrada na origem. */
-export function barraRoscada(o: { comprimento?: number; passo?: number; material: Material }) {
+export function barraRoscada(o: { comprimento?: number; passo?: number; material: Material; leve?: boolean }) {
   const L = o.comprimento ?? 9;
   const passo = o.passo ?? 0.135;
   const g = new Group();
-  g.add(new Mesh(geometriaRosca({ r: 0.5, passo, y0: -L / 2, y1: L / 2, chanfroInicio: true, chanfroFim: true, porPasso: 16 }), o.material));
+  const voltas = L / passo;
+  g.add(
+    new Mesh(
+      geometriaRosca({
+        r: 0.5,
+        passo,
+        y0: -L / 2,
+        y1: L / 2,
+        chanfroInicio: true,
+        chanfroFim: true,
+        seg: o.leve ? 40 : voltas > 50 ? 80 : 120,
+        porPasso: o.leve ? 8 : Math.round(clamp(2400 / voltas, 6, 16)),
+      }),
+      o.material,
+    ),
+  );
   for (const y of [-L / 2, L / 2]) {
     const t = new Mesh(new CircleGeometry(0.5 - passo * 0.6, 120).rotateX(y < 0 ? Math.PI / 2 : -Math.PI / 2), o.material);
     t.position.y = y;
@@ -390,7 +433,7 @@ export function arruela(o: { externo?: number; espessura?: number; material: Mat
  */
 export function estudio(quente = false) {
   const sc = new Scene();
-  const sala = new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: '#7d8187', side: BackSide }));
+  const sala = new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: '#62666c', side: BackSide }));
   sc.add(sala);
   const luz = (w: number, h: number, x: number, y: number, z: number, cor: string, f = 1) => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(f), side: DoubleSide }));
@@ -398,10 +441,10 @@ export function estudio(quente = false) {
     m.lookAt(0, 0, 0);
     sc.add(m);
   };
-  luz(18, 8, 0, 13, 2, '#ffffff', 2.6); // teto
-  luz(6, 16, -13, 2, 4, '#ffffff', 2.2); // lateral esquerda
-  luz(5, 16, 13, 1, -2, '#ffffff', 1.6); // lateral direita
-  luz(16, 5, 0, -2, 13, '#f2f5f9', 1.5); // frente
+  luz(18, 8, 0, 13, 2, '#ffffff', 2.0); // teto
+  luz(6, 16, -13, 2, 4, '#ffffff', 1.7); // lateral esquerda
+  luz(5, 16, 13, 1, -2, '#ffffff', 1.2); // lateral direita
+  luz(16, 5, 0, -2, 13, '#f2f5f9', 1.0); // frente
   luz(16, 1.2, 0, 3.5, 13, '#101114', 1); // faixas escuras: dão o contraste do metal
   luz(1.4, 16, 9, 0, 9, '#101114', 1);
   luz(18, 6, 0, -13, 0, '#26282c', 1); // chão

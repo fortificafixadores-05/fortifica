@@ -738,8 +738,8 @@ a:hover .link-arrow svg {
   border-bottom: 1px solid var(--line);
 }
 .p-card .p-media img {
-  width: 68%;
-  height: 80%;
+  width: 88%;
+  height: 92%;
   object-fit: contain;
   filter: drop-shadow(0 18px 20px rgba(20, 22, 26, 0.22));
   transition: transform 0.7s var(--ease);
@@ -813,8 +813,8 @@ a:hover .link-arrow svg {
   justify-content: space-between;
 }
 .l-card img {
-  width: 76%;
-  height: 170px;
+  width: 92%;
+  height: 215px;
   margin: 10px auto;
   object-fit: contain;
   filter: drop-shadow(0 22px 24px rgba(20, 22, 26, 0.25));
@@ -1585,7 +1585,7 @@ html.cortina-saida .cortina {
 }
 html.cortina-saida .cortina-painel {
   transform: none;
-  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.34s cubic-bezier(0.76, 0, 0.24, 1);
 }
 html.cortina-saida .cortina-painel img,
 html.cortina-chegada .cortina-painel img {
@@ -1597,23 +1597,20 @@ html.cortina-chegada .cortina-barra {
   opacity: 1;
 }
 html.cortina-saida main {
-  transform: translateY(-40px) scale(0.985);
   opacity: 0.6;
-  transition:
-    transform 0.55s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.55s;
+  transition: opacity 0.3s;
 }
 /* chegando: a página nova começa coberta e a cortina continua subindo */
 html.cortina-chegada .cortina-painel {
   transform: none;
-  animation: cortina-sai 0.75s cubic-bezier(0.76, 0, 0.24, 1) 0.12s forwards;
+  animation: cortina-sai 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.04s forwards;
 }
 html.cortina-chegada .cortina-painel::before {
   top: auto;
   bottom: 0;
 }
 html.cortina-chegada main {
-  animation: pagina-entra 0.9s var(--ease) 0.25s both;
+  animation: pagina-entra 0.6s var(--ease) 0.12s both;
 }
 @keyframes cortina-sai {
   to {
@@ -1622,8 +1619,8 @@ html.cortina-chegada main {
 }
 @keyframes pagina-entra {
   from {
-    transform: translateY(60px);
-    opacity: 0.4;
+    transform: translateY(28px);
+    opacity: 0.5;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1934,4 +1931,68 @@ html.cortina-chegada main {
   .cena-pronta .hero-cena {
     opacity: 0.4;
   }
+}
+
+/* Lista suspensa própria (abre sempre para baixo) */
+.lista {
+  position: relative;
+}
+.lista-nativa {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.lista-botao {
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+.lista-opcoes {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 212px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: #fbfaf8;
+  box-shadow: 0 18px 40px -18px rgba(20, 22, 26, 0.35);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition:
+    opacity 0.18s,
+    transform 0.22s var(--ease),
+    visibility 0s 0.22s;
+}
+.lista.aberta .lista-opcoes {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.18s,
+    transform 0.22s var(--ease);
+}
+.lista-opcoes li {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  cursor: pointer;
+}
+.lista-opcoes li.ativo,
+.lista-opcoes li:hover {
+  background: rgba(242, 112, 2, 0.1);
+}
+.lista-opcoes li[aria-selected='true'] {
+  color: var(--orange-2);
+  font-weight: 600;
 }

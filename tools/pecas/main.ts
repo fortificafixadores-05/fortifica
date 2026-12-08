@@ -8,11 +8,11 @@ const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, prese
 renderer.setPixelRatio(1);
 renderer.outputColorSpace = SRGBColorSpace;
 renderer.toneMapping = ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.06;
 const scene = new Scene();
 const pmrem = new PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(estudio(), 0.01).texture;
-const key = new DirectionalLight('#ffffff', 1.2);
+const key = new DirectionalLight("#ffffff", 1.15);
 key.position.set(-4, 6, 5);
 const fill = new DirectionalLight('#dfe8ff', 0.6);
 fill.position.set(5, -2, 3);
@@ -32,7 +32,7 @@ function montar(nome: string) {
 }
 let atual: Object3D | null = null;
 
-function enquadrar(o: Object3D, margem = 1.1) {
+function enquadrar(o: Object3D, margem = 1.03) {
   o.updateMatrixWorld(true);
   const box = new Box3().setFromObject(o);
   const c = box.getCenter(new Vector3());

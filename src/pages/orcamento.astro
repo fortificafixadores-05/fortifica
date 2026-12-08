@@ -47,6 +47,7 @@ import Icon from '../components/Icon.astro';
           <div class="field full"><label for="obs">Observações</label><textarea class="textarea" id="obs" name="obs" placeholder="Prazo, retirada no CD, outras medidas…"></textarea></div>
         </div>
         <p class="form-error" data-q-error role="alert" hidden></p>
+        <p class="q-aviso" data-q-aviso role="status" hidden></p>
         <div class="q-actions">
           <button type="submit" class="btn btn-wa" data-send><Icon name="whatsapp" /> Enviar pelo WhatsApp</button>
           <button type="button" class="btn btn-ghost" data-pdf><Icon name="download" /> Baixar PDF</button>
@@ -98,11 +99,23 @@ import Icon from '../components/Icon.astro';
     padding: 4px;
     flex: none;
   }
+  .q-table :global(.q-medida) {
+    white-space: nowrap;
+  }
   .q-table :global(.q-prod small) {
     display: block;
+    white-space: nowrap;
     color: var(--dim);
     font-family: var(--font-mono);
     font-size: 11.5px;
+  }
+  .q-aviso {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(37, 211, 102, 0.1);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+    font-size: 13.5px;
   }
   .q-actions {
     display: flex;
@@ -172,7 +185,7 @@ import Icon from '../components/Icon.astro';
 </style>
 
 <script>
-  import { getItems, setQty, removeItem, clearItems, medida, type Item } from '../scripts/cart';
+  import { abrevAcab, getItems, setQty, removeItem, clearItems, medida, type Item } from '../scripts/cart';
   import { SITE } from '../data/site';
 
   const body = document.querySelector<HTMLElement>('[data-q-body]')!;
@@ -199,8 +212,8 @@ import Icon from '../components/Icon.astro';
       .map(
         (i) => `<tr data-key="${esc(i.key)}">
           <td><div class="q-prod"><img src="${esc(i.img)}" alt="" width="48" height="48"><span><a href="${esc(i.url)}">${esc(i.nome)}</a><small>${esc(i.codigo)}</small></span></div></td>
-          <td data-l="Medida">${esc(medida(i))}</td>
-          <td data-l="Acabamento" style="font-family:var(--font-body)">${esc(i.acabamento)}</td>
+          <td data-l="Medida" class="q-medida">${esc(medida(i))}</td>
+          <td data-l="Acabamento" style="font-family:var(--font-body)" title="${esc(i.acabamento)}">${esc(abrevAcab(i.acabamento))}</td>
           <td><div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" min="1" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div></td>
           <td><button type="button" class="q-remove" data-a="rm" aria-label="Remover item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
         </tr>`,
@@ -271,18 +284,53 @@ import Icon from '../components/Icon.astro';
     return m;
   }
 
-  form.addEventListener('submit', (e) => {
+  // o PDF é preparado antes, para o envio sair na hora do clique
+  const pdfMod = import('../scripts/pdf');
+  const podeCompartilhar = (() => {
+    try {
+      return !!navigator.canShare?.({ files: [new File(['x'], 'teste.pdf', { type: 'application/pdf' })] });
+    } catch {
+      return false;
+    }
+  })();
+  const aviso = document.querySelector<HTMLElement>('[data-q-aviso]');
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const c = validar();
     if (!c) return;
-    const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(mensagem(c, getItems()))}`;
-    window.open(url, '_blank', 'noopener');
+    const items = getItems();
+    const texto = mensagem(c, items);
+    const { gerarPdf } = await pdfMod;
+    const { blob, nome } = await gerarPdf(c, items, false);
+    const arquivo = new File([blob], nome, { type: 'application/pdf' });
+    // celular (e Chrome no Windows/Mac): abre o compartilhar com o PDF anexado → escolher WhatsApp
+    if (podeCompartilhar) {
+      try {
+        await navigator.share({ files: [arquivo], title: 'Orçamento Fortifica', text: texto });
+        return;
+      } catch (erro) {
+        if ((erro as DOMException)?.name === 'AbortError') return;
+      }
+    }
+    // computador: baixa o PDF e abre a conversa com a mensagem pronta para anexar o arquivo
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const msg = `${texto}\n\n📎 Segue o PDF do orçamento em anexo (${nome}).`;
+    window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    if (aviso) {
+      aviso.hidden = false;
+      aviso.textContent = `O PDF "${nome}" foi baixado. Na conversa do WhatsApp que abriu, clique no clipe e anexe o arquivo.`;
+    }
   });
 
   document.querySelector('[data-pdf]')!.addEventListener('click', async () => {
     const c = validar();
     if (!c) return;
-    const { gerarPdf } = await import('../scripts/pdf');
-    await gerarPdf(c, getItems());
+    const { gerarPdf } = await pdfMod;
+    await gerarPdf(c, getItems(), true);
   });
 </script>

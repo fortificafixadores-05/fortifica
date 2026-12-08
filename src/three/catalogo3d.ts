@@ -27,23 +27,92 @@ export const SPECS: Record<string, Spec> = {
 
 export const specDe = (arquivo: string): Spec | undefined => SPECS[arquivo.replace(/\.[a-z]+$/i, '')];
 
-/** Peça centrada na origem, eixo principal em y. */
-export function montarPeca(s: Spec, leve = false): Object3D {
+// ---------------------------------------------------------------- medidas
+/** "1-1/4\"" → 1.25 (polegadas). */
+export function polegadas(t: string) {
+  const m = t.replace(/["”]/g, '').trim().match(/^(\d+)?(?:[- ]?(\d+)\/(\d+))?$/);
+  if (!m) return NaN;
+  return (m[1] ? Number(m[1]) : 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
+}
+const UNC: Record<string, number> = { '0.25': 20, '0.3125': 18, '0.375': 16, '0.4375': 14, '0.5': 13, '0.625': 11, '0.75': 10, '0.875': 9, '1': 8, '1.125': 7, '1.25': 7, '1.375': 6, '1.5': 6 };
+const METRICO: Record<number, number> = { 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2, 16: 2, 20: 2.5, 22: 2.5, 24: 3, 27: 3, 30: 3.5, 33: 3.5, 36: 4 };
+/** Comprimento de rosca do A325 (ASTM) por diâmetro, em polegadas. */
+const ROSCA_A325: Record<string, number> = { '0.5': 1, '0.625': 1.25, '0.75': 1.375, '0.875': 1.5, '1': 1.75, '1.125': 2, '1.25': 2, '1.375': 2.25, '1.5': 2.25 };
+
+export type Medida = { d: number; L?: number; passo: number; rosca?: number; metrico: boolean };
+
+/** Converte bitola e comprimento do formulário em mm. comprimento vazio ou "Outros" → sem L. */
+export function medida(diametro: string, comprimento?: string, s?: Spec): Medida | null {
+  const metrico = /^M\d/i.test(diametro);
+  let d: number;
+  let passo: number;
+  if (metrico) {
+    d = Number(diametro.slice(1));
+    passo = METRICO[d] ?? d * 0.15;
+  } else {
+    const pol = polegadas(diametro);
+    if (!isFinite(pol) || pol <= 0) return null;
+    d = pol * 25.4;
+    passo = 25.4 / (UNC[String(pol)] ?? 1 / (0.12 * pol));
+  }
+  let L: number | undefined;
+  if (comprimento) {
+    const metros = comprimento.match(/^(\d+(?:[.,]\d+)?)\s*metro/i);
+    if (metros) L = Number(metros[1].replace(',', '.')) * 1000;
+    else if (metrico || /^\d+$/.test(comprimento.trim())) L = Number(comprimento);
+    else {
+      const pol = polegadas(comprimento);
+      if (isFinite(pol) && pol > 0) L = pol * 25.4;
+    }
+    if (L !== undefined && !(L > 0)) L = undefined;
+  }
+  let rosca: number | undefined;
+  if (s?.tipo === 'parafuso' && s.rosca !== undefined && L) {
+    // rosca parcial: tabela do A325; métrico: 2d + 6 (DIN 931)
+    const r = metrico ? 2 * d + 6 : (ROSCA_A325[String(polegadas(diametro))] ?? 2 * polegadas(diametro)) * 25.4;
+    rosca = Math.min(L, r);
+  }
+  return { d, L, passo, rosca, metrico };
+}
+
+/** Peça centrada na origem, eixo principal em y. Com medida: em mm, nas proporções reais. */
+export function montarPeca(s: Spec, leve = false, m?: Medida | null): Object3D {
   const mat = materialAco(s.acab ?? 'zincado');
   let obj: Object3D;
+  if (m) {
+    const passo = m.passo / m.d;
+    if (s.tipo === 'parafuso') {
+      const L = (m.L ?? m.d * 4) / m.d;
+      obj = parafuso({ comprimento: L, rosca: m.rosca !== undefined ? m.rosca / m.d : undefined, pesado: s.pesado, material: mat, leve, passo });
+      obj.position.y = L / 2 - 0.3;
+    } else if (s.tipo === 'barra') {
+      // barra: mostra um trecho de 10 diâmetros (o comprimento total vai na cota)
+      obj = barraRoscada({ comprimento: 10, material: mat, passo, leve });
+    } else if (s.tipo === 'porca') {
+      obj = porca({ pesada: s.pesado, material: mat, leve, passo });
+      obj.position.y = -0.45;
+    } else {
+      mat.roughness = 0.4;
+      mat.color.set('#8f959c');
+      obj = arruela({ material: mat });
+      obj.position.y = -0.085;
+    }
+    const g = new Group();
+    g.add(obj);
+    g.scale.setScalar(m.d);
+    return g;
+  }
   if (s.tipo === 'parafuso') {
     obj = parafuso({ comprimento: s.comprimento, rosca: s.rosca, pesado: s.pesado, material: mat, leve });
     obj.position.y = (s.comprimento ?? 4.6) / 2 - 0.3;
   } else if (s.tipo === 'barra') {
-    obj = barraRoscada({ comprimento: 8, material: mat });
+    obj = barraRoscada({ comprimento: 8, material: mat, leve });
   } else if (s.tipo === 'porca') {
     obj = porca({ pesada: s.pesado, material: mat, leve });
     obj.position.y = -0.45;
   } else {
     mat.roughness = 0.4;
-    mat.color.set('#9ea4ab');
-    mat.clearcoat = 0.6;
-    mat.clearcoatRoughness = 0.15;
+    mat.color.set('#8f959c');
     obj = arruela({ material: mat });
     obj.position.y = -0.085;
   }

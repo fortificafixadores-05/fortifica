@@ -2,6 +2,7 @@
 // topo, arruelas e porcas sobem girando por trás, e a câmera dá a volta na peça.
 import {
   ACESFilmicToneMapping,
+  Box3,
   Color,
   DirectionalLight,
   Fog,
@@ -21,6 +22,7 @@ import {
   type Material,
   type Object3D,
 } from 'three';
+import { simular, type Corpo } from '../three/fisica';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { arruela, estudio, materialAco, parafuso, porca, texturaEscovada } from '../three/pecas';
 
@@ -47,7 +49,7 @@ if (sec) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.5 : 1.8));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 0.88;
 
     const scene = new Scene();
     const fundo = new Color('#141518');
@@ -118,7 +120,7 @@ if (sec) {
       });
       return o;
     };
-    const moldeParafuso = parafuso({ comprimento: 4.6, rosca: 2.2, pesado: true, material: aco, leve: true });
+    const moldeParafuso = parafuso({ comprimento: 3.4, rosca: 1.5, pesado: true, material: aco, leve: true });
     moldeParafuso.scale.setScalar(D);
     moldeParafuso.rotation.x = Math.PI / 2; // cabeça para +z
     const moldePorca = porca({ pesada: true, material: aco, leve: true });
@@ -155,28 +157,37 @@ if (sec) {
       return { parafuso: p, arruela: a, porca: n };
     });
 
-    // ---------- peças soltas ao fundo (profundidade)
+    // ---------- peças soltas ao fundo: com volume e colisão, uma não atravessa a outra
     const soltas = new Group();
     scene.add(soltas);
-    const nSoltas = celular ? 8 : 18;
+    const corpos: Corpo[] = [];
+    const nSoltas = celular ? 6 : 14;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const tam = new Vector3();
     for (let i = 0; i < nSoltas; i++) {
       const tipo = i % 3;
       const g = novo(tipo === 0 ? moldeParafuso : tipo === 1 ? moldePorca : moldeArruela);
       g.traverse((m) => (m.castShadow = false));
-      g.scale.setScalar(rnd(1.6, 3.4));
-      const lado = i % 2 ? 1 : -1;
-      g.position.set(lado * rnd(7, 20), rnd(-9, 9), rnd(-30, -6));
+      const esc = rnd(1.6, 3);
+      g.scale.setScalar(esc);
       g.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6));
-      g.userData.v = new Vector3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.2, 0.2));
-      g.userData.y0 = g.position.y;
-      g.userData.f = rnd(0, 6);
+      new Box3().setFromObject(g).getSize(tam);
+      const r = Math.max(tam.x, tam.y, tam.z) * 0.45;
+      const lado = i % 2 ? 1 : -1;
+      for (let k = 0; k < 40; k++) {
+        g.position.set(lado * rnd(7, 18), rnd(-8, 8), rnd(-28, -8));
+        if (corpos.every((c) => c.obj.position.distanceTo(g.position) > c.r + r)) break;
+      }
       soltas.add(g);
+      corpos.push({ obj: g, r, v: new Vector3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.15, 0.15)), w: new Vector3(rnd(-0.35, 0.35), rnd(-0.35, 0.35), rnd(-0.25, 0.25)) });
     }
+    const limites = { x: [-20, 20] as [number, number], y: [-10, 10] as [number, number], z: [-30, -6] as [number, number] };
+    // a ligação do centro também é um obstáculo
+    corpos.push({ obj: estrutura, r: 6, v: new Vector3(), w: new Vector3(), fixo: true });
 
     // ---------- luzes: chave fria com sombra + contraluz laranja
     scene.add(new HemisphereLight('#c9d2dc', '#1c1a18', 0.25));
-    const chave = new DirectionalLight('#ffffff', 2.6);
+    const chave = new DirectionalLight('#ffffff', 2.0);
     chave.position.set(7, 10, 12);
     chave.castShadow = true;
     chave.shadow.mapSize.set(celular ? 1024 : 2048, celular ? 1024 : 2048);
@@ -190,20 +201,12 @@ if (sec) {
     chave.shadow.normalBias = 0.02;
     chave.shadow.radius = 4;
     scene.add(chave);
-    const recorte = new DirectionalLight('#ff7a1a', 3.4);
+    const recorte = new DirectionalLight('#ff7a1a', 2.6);
     recorte.position.set(-10, 4, -12);
     scene.add(recorte);
-    const brilho = new PointLight('#ff6a00', 30, 26, 1.6);
+    const brilho = new PointLight('#ff6a00', 22, 26, 1.6);
     brilho.position.set(-4, -3, 6);
     scene.add(brilho);
-
-    // ---------- textos que acompanham as peças
-    const rotulos = [...sec.querySelectorAll<HTMLElement>('[data-tag]')];
-    const alvoRotulo: Record<string, Vector3> = {
-      parafuso: new Vector3(0.95, 1.45, zFace + 0.25),
-      arruela: new Vector3(-0.95, -1.45, zTras - 0.03),
-      porca: new Vector3(0.95, 0, zTras - 0.5),
-    };
 
     // ---------- tamanho
     const ajustar = () => {
@@ -244,6 +247,7 @@ if (sec) {
     const alvo = new Vector3();
     const v = new Vector3();
 
+    let tAnt = 0;
     const quadro = (t: number) => {
       const pAlvo = reduz ? 1 : progresso();
       p += (pAlvo - p) * 0.12;
@@ -282,25 +286,12 @@ if (sec) {
       camera.translateX(desloc);
 
       // peças soltas flutuando
-      soltas.children.forEach((g) => {
-        g.rotation.x += g.userData.v.x * 0.01;
-        g.rotation.y += g.userData.v.y * 0.01;
-        g.position.y = g.userData.y0 + Math.sin(t * 0.0004 + g.userData.f) * 0.6 - p * 6;
-      });
+      if (!reduz) simular(corpos, Math.min(0.05, (t - (tAnt || t)) / 1000), limites);
+      tAnt = t;
+      soltas.position.y = -p * 6;
       brilho.intensity = 30 + Math.sin(t * 0.0012) * 8;
 
       renderer.render(scene, camera);
-
-      // rótulos projetados na tela
-      const mostrar = p > 0.68;
-      rotulos.forEach((el) => {
-        const pos = alvoRotulo[el.dataset.tag!];
-        v.copy(pos).project(camera);
-        const x = (v.x * 0.5 + 0.5) * canvas.clientWidth;
-        const y = (-v.y * 0.5 + 0.5) * canvas.clientHeight;
-        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        el.classList.toggle('on', mostrar && v.z < 1);
-      });
 
       // frases e barra
       const k0 = reduz ? 1 : 1 - suave(faixa(0.06, 0.13, p));

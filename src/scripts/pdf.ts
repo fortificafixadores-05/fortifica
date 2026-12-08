@@ -2,7 +2,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 import { SITE } from '../data/site';
-import { medida, type Item } from './cart';
+import { abrevAcab, medida, type Item } from './cart';
 
 const abrev = (n: string) =>
   n
@@ -23,7 +23,7 @@ const loadImg = (src: string) =>
     i.src = src;
   });
 
-export async function gerarPdf(c: Record<string, string>, items: Item[]) {
+export async function gerarPdf(c: Record<string, string>, items: Item[], baixar = true) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const M = 14;
@@ -64,11 +64,11 @@ export async function gerarPdf(c: Record<string, string>, items: Item[]) {
     startY: 68,
     margin: { left: M, right: M },
     head: [['Código', 'Produto', 'Medida', 'Acabamento', 'Qtd.', 'Preço un.', 'Total']],
-    body: items.map((i) => [i.codigo, abrev(i.nome), medida(i), i.acabamento, String(i.qtd), '', '']),
+    body: items.map((i) => [i.codigo, abrev(i.nome), medida(i), abrevAcab(i.acabamento), String(i.qtd), '', '']),
     styles: { fontSize: 8.5, cellPadding: 2.4, lineColor: [210, 210, 210], lineWidth: 0.2, textColor: 30 },
     headStyles: { fillColor: [23, 23, 23], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [247, 247, 247] },
-    columnStyles: { 0: { cellWidth: 26 }, 4: { halign: 'center', fontStyle: 'bold', cellWidth: 14 }, 5: { cellWidth: 20 }, 6: { cellWidth: 20 } },
+    columnStyles: { 0: { cellWidth: 'wrap', overflow: 'visible' }, 2: { cellWidth: 'wrap' }, 3: { cellWidth: 'wrap' }, 4: { halign: 'center', fontStyle: 'bold', cellWidth: 14 }, 5: { cellWidth: 20 }, 6: { cellWidth: 20 } },
   });
 
   let y = (doc as any).lastAutoTable.finalY + 8;
@@ -84,5 +84,7 @@ export async function gerarPdf(c: Record<string, string>, items: Item[]) {
   doc.setDrawColor(220).setLineWidth(0.3).line(M, H - 18, W - M, H - 18);
   doc.setFontSize(8.5).setTextColor(110).text(`${SITE.nome} · ${SITE.telefone} · ${SITE.email} · fortificafixadores.com.br`, W / 2, H - 12, { align: 'center' });
 
-  doc.save(`orcamento-fortifica-${hoje.replace(/\//g, '-')}.pdf`);
+  const nome = `orcamento-fortifica-${hoje.replace(/\//g, '-')}.pdf`;
+  if (baixar) doc.save(nome);
+  return { blob: doc.output('blob') as Blob, nome };
 }

@@ -2,13 +2,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import ProductCard from '../components/ProductCard.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } from '../data/catalogo';
+import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha } from '../data/catalogo';
 import { imgProduto, foto } from '../data/imagens';
 import { waLink } from '../data/site';
 
-const destaques = ['a325-rp', 'barra-b7', 'a194-2h', 'f436'].map((id) => produtoPorId(id)).filter((p) => p !== undefined);
 const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
 ---
 
@@ -22,11 +20,6 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
 
-      <div class="tags" aria-hidden="true">
-        <span class="tag" data-tag="parafuso"><i></i>Parafuso</span>
-        <span class="tag" data-tag="arruela"><i></i>Arruela</span>
-        <span class="tag" data-tag="porca"><i></i>Porca</span>
-      </div>
 
       <div class="container hero-grid">
         <div class="phrases">
@@ -148,18 +141,60 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     </div>
   </section>
 
-  <!-- 5. Conjunto estrutural -->
-  <section class="section">
+  <!-- 5. Bancada de montagem interativa -->
+  <section class="section bancada-sec">
     <div class="container">
       <div class="section-head" style="grid-template-columns:1fr auto;align-items:end">
         <div style="display:grid;gap:14px">
-          <span class="eyebrow" data-reveal>Conjunto estrutural ASTM</span>
-          <h2 class="h2" data-split>O kit da estrutura metálica.</h2>
+          <span class="eyebrow" data-reveal>Bancada de montagem</span>
+          <h2 class="h2" data-split>Aperte você mesmo a ligação.</h2>
         </div>
         <a href="/produtos/" class="link-arrow" data-reveal>Catálogo completo <Icon name="arrow" /></a>
       </div>
-      <div class="grid grid-4 keep-2" data-stagger>
-        {destaques.map((p) => <ProductCard p={p} />)}
+      <div class="bancada" data-bancada data-reveal>
+        <div class="b-palco">
+          <canvas tabindex="0" aria-label="Ligação aparafusada em 3D. Use as setas para girar a porca."></canvas>
+          <p class="b-dica mono" aria-hidden="true"><span>⟷</span> Arraste para os lados para girar a porca</p>
+          <div class="b-acoes">
+            <button type="button" class="b-bt b-bt-pri" data-b-apertar>Apertar</button>
+            <button type="button" class="b-bt" data-b-soltar>Soltar</button>
+            <button type="button" class="b-bt" data-b-explodir aria-pressed="false">Explodir</button>
+            <button type="button" class="b-bt" data-b-corte aria-pressed="false">Corte</button>
+          </div>
+        </div>
+        <aside class="b-painel">
+          <div class="b-grupo">
+            <span class="b-rot mono">Bitola</span>
+            <div class="b-chips" role="group" aria-label="Bitola">
+              {['1/2"', '5/8"', '3/4"', '7/8"', '1"'].map((n) => (
+                <button type="button" class="b-chip" data-b-bitola={n} aria-pressed={n === '3/4"' ? 'true' : 'false'}>{n}</button>
+              ))}
+            </div>
+          </div>
+          <div class="b-grupo">
+            <span class="b-rot mono">Situação</span>
+            <strong class="b-fase" data-b-fase role="status">Encaixando a rosca</strong>
+            <div class="b-medidor" data-b-medidor aria-hidden="true">
+              <i class="b-zona"></i><b></b>
+            </div>
+            <div class="b-escala mono" aria-hidden="true"><span>0°</span><span>ideal 120°</span><span>180°</span></div>
+            <label class="b-range">
+              <span class="sr-only">Quanto a porca já girou</span>
+              <input type="range" min="0" max="1000" value="0" data-b-range />
+            </label>
+          </div>
+          <dl class="b-dados">
+            <div><dt>Passo da rosca</dt><dd class="mono" data-b-passo>2,54 mm</dd></div>
+            <div><dt>Voltas até encostar</dt><dd class="mono" data-b-voltas>0</dd></div>
+            <div><dt>Avanço da porca</dt><dd class="mono" data-b-avanco>0 mm</dd></div>
+            <div><dt>Giro após encostar</dt><dd class="mono" data-b-giro>0°</dd></div>
+            <div><dt>Pré-carga</dt><dd class="mono" data-b-carga>0%</dd></div>
+          </dl>
+          <div class="b-info">
+            <strong data-b-info-t>Toque numa peça</strong>
+            <p data-b-info-p>Gire a porca arrastando para os lados ou use os botões.</p>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -293,48 +328,6 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
   [data-phase='0'] .phrase[data-p='0'],
   [data-phase='2'] .phrase[data-p='2'] {
     pointer-events: auto;
-  }
-  .tags {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .tag {
-    position: absolute;
-    left: 0;
-    top: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 14px 7px 10px;
-    margin: -16px 0 0 -10px;
-    border-radius: 999px;
-    background: rgba(18, 19, 22, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #f1f2f4;
-    opacity: 0;
-    scale: 0.85;
-    transition:
-      opacity 0.4s,
-      scale 0.5s var(--ease);
-    will-change: transform;
-  }
-  .tag i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--orange);
-    box-shadow: 0 0 0 4px rgba(242, 112, 2, 0.25);
-  }
-  .tag.on {
-    opacity: 1;
-    scale: 1;
   }
   .hero-meta {
     position: absolute;
@@ -516,8 +509,257 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
       display: none;
     }
   }
+
+  /* ---------- bancada de montagem */
+  .bancada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+  }
+  .b-palco {
+    position: relative;
+    min-height: 520px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 60% 40%, #3a3e45 0%, #24272c 55%, #17191d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.45);
+  }
+  .b-palco::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(60% 40% at 50% 100%, rgba(242, 112, 2, 0.12), transparent 70%);
+  }
+  .b-palco canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    outline: none;
+  }
+  .b-palco canvas:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--orange);
+  }
+  .b-dica {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .b-dica span {
+    color: var(--orange);
+    margin-right: 6px;
+  }
+  .bancada.girando .b-dica {
+    opacity: 0;
+  }
+  .b-acoes {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    z-index: 1;
+  }
+  .b-bt {
+    font: 600 13px/1 var(--font-body);
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #eef0f2;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .b-bt:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .b-bt[aria-pressed='true'] {
+    border-color: var(--orange);
+    color: #fff;
+    background: rgba(242, 112, 2, 0.18);
+  }
+  .b-bt-pri {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+  }
+  .b-bt-pri:hover {
+    background: var(--orange-2);
+  }
+  .b-painel {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 22px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .b-grupo {
+    display: grid;
+    gap: 10px;
+  }
+  .b-rot {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .b-chips {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .b-chip {
+    font: 600 13px/1 var(--font-mono);
+    padding: 10px 0;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .b-chip[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
+  .b-fase {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.25;
+    min-height: 2.5em;
+  }
+  [data-estado='ok'] .b-fase {
+    color: #15803d;
+  }
+  [data-estado='alto'] .b-fase {
+    color: #c2410c;
+  }
+  .b-medidor {
+    --carga: 0;
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .b-medidor b {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--carga) * 100%);
+    background: linear-gradient(90deg, #f6a04d, var(--orange));
+    border-radius: inherit;
+  }
+  [data-estado='ok'] .b-medidor b {
+    background: linear-gradient(90deg, #4ade80, #16a34a);
+  }
+  [data-estado='alto'] .b-medidor b {
+    background: linear-gradient(90deg, #fb923c, #dc2626);
+  }
+  .b-zona {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 64%;
+    width: 9%;
+    background: rgba(34, 197, 94, 0.25);
+  }
+  .b-escala {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--dim);
+  }
+  .b-range input {
+    width: 100%;
+    accent-color: var(--orange);
+  }
+  .b-dados {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .b-dados div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .b-dados dt {
+    color: var(--muted);
+  }
+  .b-dados dd {
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .b-info {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--orange-soft);
+    border: 1px solid rgba(242, 112, 2, 0.18);
+    min-height: 108px;
+  }
+  .b-info strong {
+    display: block;
+    font-size: 14.5px;
+    margin-bottom: 4px;
+  }
+  .b-info p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .bancada.sem-3d .b-palco {
+    display: none;
+  }
+  @media (max-width: 960px) {
+    .bancada {
+      grid-template-columns: 1fr;
+    }
+    .b-palco {
+      min-height: 400px;
+    }
+  }
+  @media (max-width: 560px) {
+    .b-palco {
+      min-height: 380px;
+    }
+    .b-bt {
+      padding: 10px 13px;
+      font-size: 12.5px;
+    }
+    .b-dica {
+      font-size: 10px;
+      left: 16px;
+      top: 14px;
+    }
+  }
 </style>
 
 <script>
   import '../scripts/hero3d';
+  import '../scripts/bancada';
 </script>

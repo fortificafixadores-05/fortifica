@@ -26,7 +26,7 @@ if (!reduce) {
   const html = document.documentElement;
   // remove a classe de chegada quando a animação termina
   if (html.classList.contains('cortina-chegada')) {
-    setTimeout(() => html.classList.remove('cortina-chegada'), 1300);
+    setTimeout(() => html.classList.remove('cortina-chegada'), 800);
   }
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -41,7 +41,7 @@ if (!reduce) {
       sessionStorage.setItem('fx-cortina', '1');
     } catch {}
     html.classList.add('cortina-saida');
-    setTimeout(() => (location.href = url.href), 560);
+    setTimeout(() => (location.href = url.href), 330);
   });
   // voltar/avançar do navegador (cache de página): tira a cortina
   addEventListener('pageshow', (e) => {
@@ -69,8 +69,8 @@ onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 // depois da cortina de chegada a página volta ao lugar: recalcula a cor do header
-setTimeout(onScroll, 400);
-setTimeout(onScroll, 1250);
+setTimeout(onScroll, 300);
+setTimeout(onScroll, 850);
 
 /* Mega menu */
 const mega = document.querySelector<HTMLElement>('[data-mega]');
