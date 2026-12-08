@@ -86,6 +86,7 @@ export function lista(sel: HTMLSelectElement) {
     if (!caixa.contains(e.target as Node)) fechar();
   });
   sel.addEventListener('change', desenhar);
+  sel.addEventListener('lista:atualizar', desenhar); // opções trocadas por código
   desenhar();
 }
 

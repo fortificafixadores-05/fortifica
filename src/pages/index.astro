@@ -209,9 +209,9 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
             </div>
           </div>
           <div class="b-linha">
-            <label class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento"></select></label>
+            <label class="b-campo"><span class="b-rot mono">Comprimento</span><select name="comprimento" class="select" data-lista></select></label>
             <label class="b-campo"><span class="b-rot mono">Acabamento</span>
-              <select name="acabamento">{kits[0].acabamentos.map((a) => <option>{a}</option>)}</select>
+              <select name="acabamento" class="select" data-lista>{kits[0].acabamentos.map((a) => <option>{a}</option>)}</select>
             </label>
           </div>
           <dl class="b-dados b-kit">
@@ -747,6 +747,18 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     width: 100%;
     min-width: 0;
   }
+  .b-campo :global(.lista-botao) {
+    width: 100%;
+    font: 600 13.5px/1.2 var(--font-body);
+    padding: 11px 30px 11px 12px;
+    background-position: right 9px center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .b-campo :global(.lista-opcoes) {
+    font-size: 13.5px;
+  }
   .b-kit div {
     display: grid;
     gap: 3px;
@@ -807,5 +819,6 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
 
 <script>
   import '../scripts/hero3d';
+  import '../scripts/selecao';
   import '../scripts/conjunto';
 </script>

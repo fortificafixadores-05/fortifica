@@ -203,6 +203,7 @@ function iniciar(raiz: HTMLElement) {
     selL.innerHTML = ls.map((l) => `<option value="${l.replace(/"/g, '&quot;')}">${/^\d+$/.test(l) ? l + ' mm' : l}</option>`).join('');
     const padrao = ls.find((l) => Lmm(l) >= minimo - 1e-6) ?? ls.at(-1)!;
     selL.value = atual && ls.includes(atual) && Lmm(atual) >= minimo - 1e-6 ? atual : padrao;
+    selL.dispatchEvent(new Event('lista:atualizar'));
   };
   const trocarKit = (id: string) => {
     kit = KITS.find((k) => k.id === id) ?? KITS[0];
@@ -214,6 +215,7 @@ function iniciar(raiz: HTMLElement) {
     const acAtual = selA.value;
     selA.innerHTML = kit.acabamentos.map((a) => `<option>${a}</option>`).join('');
     if (kit.acabamentos.includes(acAtual)) selA.value = acAtual;
+    selA.dispatchEvent(new Event('lista:atualizar'));
     out('par-t').textContent = pPar.rotulo;
     out('arr-t').textContent = pArr.rotulo;
     out('por-t').textContent = pPor.rotulo;
