@@ -66,6 +66,9 @@ export default defineConfig({
       __PLANILHA_CONFIG__: JSON.stringify(catalogo.configuracoes),
       __PLANILHA_URL__: JSON.stringify(PLANILHA_URL),
       __CATALOGO_KITS__: JSON.stringify(catalogo.kits),
+      // Endereço e chave pública do banco: o orçamento do site entra no painel (função receber_pedido_site).
+      __BANCO_URL__: JSON.stringify(SUPABASE_URL),
+      __BANCO_CHAVE__: JSON.stringify(SUPABASE_ANON),
     },
   },
 });

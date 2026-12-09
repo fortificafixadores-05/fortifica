@@ -406,11 +406,30 @@ import { ACABAMENTOS } from '../data/catalogo';
   })();
   const aviso = document.querySelector<HTMLElement>('[data-q-aviso]');
 
+  // Copia do pedido para o painel da Fortifica. Não segura o envio: se o banco falhar, o WhatsApp sai igual.
+  let ultimoEnvio = '';
+  function registrarNoPainel(c: Cliente, items: Item[]) {
+    if (!__BANCO_URL__ || !__BANCO_CHAVE__) return;
+    const assinatura = JSON.stringify([c, items.map((i) => [i.codigo, i.qtd, i.obs])]);
+    if (assinatura === ultimoEnvio) return; // mesmo pedido clicado de novo
+    ultimoEnvio = assinatura;
+    fetch(`${__BANCO_URL__}/rest/v1/rpc/receber_pedido_site`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { apikey: __BANCO_CHAVE__, Authorization: `Bearer ${__BANCO_CHAVE__}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        p_cliente: c,
+        p_itens: items.map((i) => ({ nome: i.nome, codigo: i.codigo, diametro: i.diametro, comprimento: i.comprimento, acabamento: i.acabamento, qtd: i.qtd, obs: i.obs || '' })),
+      }),
+    }).catch(() => { ultimoEnvio = ''; });
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const c = validar();
     if (!c) return;
     const items = getItems();
+    registrarNoPainel(c, items);
     const texto = mensagem(c, items);
     const { gerarPdf } = await pdfMod;
     const { blob, nome } = await gerarPdf(c, items, false);
