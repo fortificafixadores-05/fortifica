@@ -82,6 +82,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             data-img={thumb.src}
             data-diameters={JSON.stringify(opt.diameters)}
             data-lengths={JSON.stringify(opt.lengths)}
+            data-variants={JSON.stringify(p.variants)}
           >
             <fieldset>
               <legend>Bitola</legend>
@@ -476,7 +477,11 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       baseCode: d.base!,
       diameters: JSON.parse(d.diameters!),
       lengths: JSON.parse(d.lengths!),
+      variants: JSON.parse(d.variants || '[]') as [string, string, string, string][],
     };
+    // Vitor (09/12): todos os comprimentos em todas as bitolas e todos os acabamentos da linha em todas as medidas.
+    // O código vem da lista do sistema quando a combinação existe nela; senão, da regra do código.
+    const ajustar = () => {};
     const codeEl = form.querySelector<HTMLElement>('[data-code]')!;
     const qtd = form.querySelector<HTMLInputElement>('input[name="qtd"]')!;
     const val = () => {
@@ -491,7 +496,12 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       const v = val();
       codeEl.textContent = productCode(def, v.diametro, v.comprimento, v.acabamento);
     };
-    form.addEventListener('change', refresh);
+    form.addEventListener('change', (e) => {
+      const nome = (e.target as HTMLElement).getAttribute('name');
+      if (nome === 'diametro' || nome === 'comprimento') ajustar();
+      refresh();
+    });
+    ajustar();
     refresh();
     form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
       b.addEventListener('click', () => {

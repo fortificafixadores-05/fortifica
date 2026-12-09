@@ -80,8 +80,8 @@ export function medida(diametro: string, comprimento?: string, s?: Spec): Medida
 }
 
 /** Peça centrada na origem, eixo principal em y. Com medida: em mm, nas proporções reais. */
-export function montarPeca(s: Spec, leve = false, m?: Medida | null, dim?: Dim): Object3D {
-  const mat = materialAco(s.acab ?? 'zincado');
+export function montarPeca(s: Spec, leve = false, m?: Medida | null, dim?: Dim, acab?: Acabamento): Object3D {
+  const mat = materialAco(acab ?? s.acab ?? 'zincado');
   let obj: Object3D;
   if (m) {
     const passo = m.passo / m.d;
@@ -98,8 +98,10 @@ export function montarPeca(s: Spec, leve = false, m?: Medida | null, dim?: Dim):
       obj = porca({ pesada: s.pesado, material: mat, leve, passo, chave: dp && dp.chave / m.d, altura: h });
       obj.position.y = -h / 2;
     } else {
-      mat.roughness = 0.4;
-      mat.color.set('#8f959c');
+      if (!acab) {
+        mat.roughness = 0.4;
+        mat.color.set('#8f959c');
+      }
       const da = dim?.tipo === 'arruela' ? dim : undefined;
       const e = da ? da.esp / m.d : 0.17;
       obj = arruela({ material: mat, externo: da && da.ext / m.d, interno: da && da.int / m.d, espessura: e });

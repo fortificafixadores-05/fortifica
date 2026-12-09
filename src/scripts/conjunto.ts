@@ -4,19 +4,19 @@
 // Leve: um canvas só, monta quando chega perto da tela e só desenha enquanto algo se move.
 import { ACESFilmicToneMapping, DirectionalLight, Group, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { adaptar } from '../three/desempenho';
-import { arruela, estudio, materialAco, parafuso, porca, type Acabamento } from '../three/pecas';
+import { ACAB_3D, arruela, estudio, materialAco, parafuso, porca } from '../three/pecas';
 import { medida, specDe, type Spec } from '../three/catalogo3d';
 import { dimensoes, mm, type DimArruela, type DimPorca } from '../three/dimensoes';
 import { addItem, flyToCart, productCode, toast } from './cart';
 
-type Prod = { id: string; nome: string; rotulo: string; tipo: string; url: string; peca: string; img: string; base: string; diameters: string[]; lengths: string[] | null };
+type Prod = { id: string; nome: string; rotulo: string; tipo: string; url: string; peca: string; img: string; base: string; diameters: string[]; lengths: string[] | null; variants: [string, string, string, string][] };
 type Kit = { id: string; rotulo: string; nota: string; padrao: string; bitolas: string[]; acabamentos: string[]; partes: Prod[] };
 
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const celular = matchMedia('(max-width: 760px)').matches;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const ACAB: Record<string, Acabamento> = { 'Galvanizado a Fogo': 'galvanizado', 'Zincado Branco': 'zincado', 'Natural (Polido)': 'preto', 'Inox Polido': 'inox' };
+const ACAB = ACAB_3D;
 
 
 const form_ = (r: HTMLElement) => r.querySelector<HTMLFormElement>('form')!;
@@ -78,7 +78,6 @@ function iniciar(raiz: HTMLElement) {
     eixo.clear();
     const matP = materialAco(acab);
     const matA = materialAco(acab);
-    matA.roughness = 0.42;
     const p = parafuso({ comprimento: m.L / d, rosca: (m.rosca ?? m.L) / d, pesado: sPar.pesado, material: matP, leve: true, passo: m.passo / d });
     p.scale.setScalar(d);
     const a = arruela({ material: matA, externo: da.ext / d, interno: da.int / d, espessura: da.esp / d });
@@ -188,9 +187,20 @@ function iniciar(raiz: HTMLElement) {
   canvas.addEventListener('pointercancel', solta);
 
   // ----- formulário
+    // Vitor (09/12): todos os comprimentos e acabamentos da linha em todas as bitolas; só confere se a peça tem o acabamento.
+  const existe = (p: Prod, _d: string, _c: string | null, a: string) => !p.variants?.length || p.variants.some((v) => v[2] === a);
+  const ajustarAcabamentos = () => {
+    const bit = String(new FormData(form).get('diametro'));
+    const ok = kit.acabamentos.filter((a) => [pPar, pArr, pPor].every((p) => existe(p, bit, p === pPar ? null : '', a)));
+    const atual = selA.value;
+    selA.innerHTML = ok.map((a) => `<option>${a}</option>`).join('');
+    selA.value = ok.includes(atual) ? atual : ok[0] ?? '';
+    selA.dispatchEvent(new Event('lista:atualizar'));
+  };
   const preencherComprimentos = () => {
     const bit = String(new FormData(form).get('diametro'));
-    const ls = pPar.lengths ?? [];
+    const acabSel = selA.value;
+    const ls = (pPar.lengths ?? []).filter((l) => existe(pPar, bit, l, acabSel));
     const Lmm = (l: string) => medida(bit, l, sPar)?.L ?? 0;
     const m0 = medida(bit, ls.at(-1) ?? '', sPar);
     const dn = dimensoes(pPor.id, bit) as DimPorca | undefined;
@@ -221,12 +231,17 @@ function iniciar(raiz: HTMLElement) {
     out('por-t').textContent = pPor.rotulo;
     out('nota').textContent = kit.nota;
     selL.value = '';
+    ajustarAcabamentos();
     preencherComprimentos();
   };
   form.addEventListener('change', (e) => {
     const alvoEl = e.target as HTMLElement;
     if (alvoEl.getAttribute('name') === 'kit') trocarKit((alvoEl as HTMLInputElement).value);
-    if (alvoEl.getAttribute('name') === 'diametro') preencherComprimentos();
+    if (alvoEl.getAttribute('name') === 'diametro') {
+      ajustarAcabamentos();
+      preencherComprimentos();
+    }
+    if (alvoEl.getAttribute('name') === 'acabamento') preencherComprimentos();
     if (alvoEl.getAttribute('name') === 'qtd') return;
     montar();
     monta = 0.35; // reencaixa a porca para mostrar a troca
@@ -258,13 +273,14 @@ function iniciar(raiz: HTMLElement) {
         comprimento: c,
         acabamento: acab,
         qtd: n,
-        codigo: productCode({ productType: p.tipo, baseCode: p.base, diameters: p.diameters, lengths: p.lengths }, bit, c, acab),
+        codigo: productCode({ productType: p.tipo, baseCode: p.base, diameters: p.diameters, lengths: p.lengths, variants: p.variants }, bit, c, acab),
       });
     }
     flyToCart(canvas, pPar.img);
     toast(`${n} ${n > 1 ? 'conjuntos adicionados' : 'conjunto adicionado'} ao orçamento`);
   });
 
+  ajustarAcabamentos();
   preencherComprimentos();
   montar();
   monta = 0;

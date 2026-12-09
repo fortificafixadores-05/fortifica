@@ -1,4 +1,5 @@
 import produtosRaw from './produtos.json';
+import variantesRaw from './variantes.json';
 
 export type Produto = {
   id: string;
@@ -13,7 +14,11 @@ export type Produto = {
   applicationsList: string[];
   relatedProducts: string[];
   active?: boolean;
+  /** Combinações que existem no sistema: [bitola, comprimento, acabamento, código]. */
+  variants?: Variante[];
 };
+
+export type Variante = [bitola: string, comprimento: string, acabamento: string, codigo: string];
 
 export type Linha = {
   tipo: Produto['productType'];
@@ -86,9 +91,33 @@ const prefixo: Record<Produto['productType'], RegExp> = {
 // Produtos da planilha (área admin) quando houver; senão o catálogo embutido.
 const daPlanilha = (typeof __PLANILHA_PRODUTOS__ !== 'undefined' ? __PLANILHA_PRODUTOS__ : []) as Produto[];
 const TIPOS = ['parafuso', 'barra', 'porca', 'arruela'];
-const base: Produto[] = (daPlanilha.length ? daPlanilha : (produtosRaw as Produto[])).filter(
-  (p) => p && p.id && p.name && TIPOS.includes(p.productType) && p.active !== false,
-);
+const ORDEM_ACAB = ['Galvanizado a Fogo', 'Zincado Branco', 'Enegrecido', 'Polido', 'Natural (Polido)', 'Inox Polido'];
+// Comprimentos de antes (catálogo embutido): o Vitor quer todos eles em todas as bitolas, além dos da lista (09/12).
+const COMP_ANTIGOS = new Map((produtosRaw as Produto[]).map((p) => [p.id, p.configurableOptions?.lengths ?? []]));
+const VARIANTES = variantesRaw as unknown as Record<string, Variante[]>;
+const brutos: Produto[] = (daPlanilha.length ? daPlanilha : (produtosRaw as Produto[])).map((p) => ({
+  ...p,
+  // banco já com a coluna de variantes: vale o banco; banco antigo ou catálogo embutido: src/data/variantes.json
+  variants: daPlanilha.length && Array.isArray(p?.variants) ? p.variants : (VARIANTES[p?.id] ?? []),
+}));
+// O site mostra só o que existe no sistema: com variantes cadastradas, as opções saem delas e
+// produto sem nenhuma variante fica fora. Sem variante nenhuma no catálogo, vale o cadastro antigo.
+const temVariantes = brutos.some((p) => p.variants?.length);
+const base: Produto[] = brutos
+  .filter((p) => p && p.id && p.name && TIPOS.includes(p.productType) && p.active !== false)
+  .filter((p) => !temVariantes || p.variants!.length)
+  .map((p) => (p.variants!.length ? { ...p, configurableOptions: opcoesDe(p.variants!, p.id) } : p));
+
+
+function opcoesDe(vs: Variante[], id: string): Produto['configurableOptions'] {
+  const mm = (s: string) =>
+    /^M\d/.test(s) ? Number(s.slice(1)) : /metro/i.test(s) ? parseFloat(s) * 1000
+    : /"$/.test(s) ? s.replace('"', '').split('-').reduce((t, p) => t + (p.includes('/') ? Number(p.split('/')[0]) / Number(p.split('/')[1]) : Number(p)), 0) * 25.4
+    : Number(s);
+  const uniq = (i: number, extra: string[] = []) => [...new Set([...vs.map((v) => v[i]), ...extra].filter(Boolean))].sort((a, b) => (mm(a) || 1e9) - (mm(b) || 1e9));
+  const lengths = uniq(1, vs.some((v) => v[1]) ? (COMP_ANTIGOS.get(id) ?? []) : []);
+  return { diameters: uniq(0), lengths: lengths.length ? lengths : null, finishes: ORDEM_ACAB.filter((a) => vs.some((v) => v[2] === a)) };
+}
 
 const vistos = new Set<string>();
 export const PRODUTOS = base.map((p) => {
@@ -104,6 +133,7 @@ export const PRODUTOS = base.map((p) => {
       lengths: p.configurableOptions?.lengths?.length ? p.configurableOptions.lengths : null,
       finishes: p.configurableOptions?.finishes ?? [],
     },
+    variants: p.variants ?? [],
     technicalInfo: p.technicalInfo ?? [],
     applicationsList: p.applicationsList ?? [],
     relatedProducts: p.relatedProducts ?? [],
