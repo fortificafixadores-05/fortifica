@@ -3,3 +3,6 @@ dist/
 .astro/
 .vercel/
 .DS_Store
+
+# SQL do CRM1 inteiro: gerado localmente, não vai pro repo público
+supabase/copia/01_banco.sql

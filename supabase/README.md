@@ -6,7 +6,7 @@ A cópia tem só a Fortifica: sem planos de assinatura, só níveis de acesso (o
 ## Montar o banco (uma vez)
 
 1. No Supabase, crie um **projeto novo** (ex.: `fortifica-gestao`). Nunca use o projeto do CRM1.
-2. SQL Editor → cole e rode `copia/01_banco.sql`.
+2. SQL Editor → gere `copia/01_banco.sql` com `tools/montar-sql-copia.sh` (não fica no repo) e rode.
    Ele cria todas as tabelas do CRM1 (clientes, orçamentos, pedidos, estoque, cadastros, níveis de acesso)
    e as do catálogo do site. Se encontrar tabelas do CRM, ele para sem mexer em nada.
 3. Authentication → Users → Add user: crie o usuário de cada sócio.
