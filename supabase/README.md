@@ -21,7 +21,7 @@ A cópia tem só a Fortifica: sem planos de assinatura, só níveis de acesso (o
 ## Estado (09/12/2026)
 
 - Projeto `fortifica-gestao` (São Paulo) montado: 01 rodado; empresa criada com 1 dono (o sócio entra depois rodando o 02 de novo com o e-mail dele); catálogo carregado (18 produtos, 6 conjuntos, 5 contatos).
-- Variáveis na Vercel só no Preview da branch `catalogo-banco`. Produção continua lendo o JSON até ser aprovada.
+- Variáveis na Vercel em Production e Preview (aprovado pelo Vitor em 09/12). O site oficial lê o catálogo do banco; o painel (fortifica-gestao.vercel.app, aba Site) edita e publica.
 
 ## Regerar os arquivos
 
