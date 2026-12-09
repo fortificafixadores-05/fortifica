@@ -79,6 +79,7 @@ const PRODUTOS = [
 
 const variantes = {}; // id → [bitola, comprimento, acabamento, código][]
 const avisos = [];
+const novos = []; // itens que não estão na lista e entram no sistema (enegrecido A325)
 for (const [id, , re, tipo, filtro] of PRODUTOS) {
   const lista = [];
   for (const { codigo, desc } of itens) {
@@ -94,12 +95,29 @@ for (const [id, , re, tipo, filtro] of PRODUTOS) {
   }
   const mmB = (b) => (b.startsWith('M') ? Number(b.slice(1)) : polMm(b));
   const mmC = (c) => (!c ? 0 : /Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
+  // Vitor (09/12): na linha A325 o enegrecido vale para todas as medidas. A medida que não tem o EN na lista
+  // ganha o código pela regra do sistema e vira item novo no painel (descrição igual à do irmão, com ENEG).
+  if (id === 'a325-rp' || id === 'a325-rt') {
+    const base = id === 'a325-rp' ? 'A325' : 'A325RI';
+    const medidas = new Map();
+    for (const v of lista) if (!medidas.has(`${v[0]}|${v[1]}`)) medidas.set(`${v[0]}|${v[1]}`, v);
+    for (const [chave, v] of medidas) {
+      if (lista.some((x) => `${x[0]}|${x[1]}` === chave && x[2] === 'Enegrecido')) continue;
+      const m = v[3].match(re);
+      const codigo = `${base}${m[1]}${m[2]}EN`;
+      const irmao = itens.find((i) => i.codigo === v[3]);
+      const desc = irmao.desc.replace(/\s+(GF|ZB|FOGO|GF OVER)\s*$/i, '') + ' ENEG';
+      if (!itens.some((i) => i.codigo === codigo)) novos.push({ codigo, desc });
+      lista.push([v[0], v[1], 'Enegrecido', codigo]);
+    }
+  }
   lista.sort((a, b) => mmB(a[0]) - mmB(b[0]) || mmC(a[1]) - mmC(b[1]) || ORDEM_ACAB.indexOf(a[2]) - ORDEM_ACAB.indexOf(b[2]));
   variantes[id] = lista;
 }
 
 writeFileSync(new URL('../src/data/variantes.json', import.meta.url), JSON.stringify(variantes) + '\n');
 for (const [id, l] of Object.entries(variantes)) console.log(`${id.padEnd(22)} ${l.length} variantes`);
+console.log(`${novos.length} itens novos (enegrecido A325 fora da lista)`);
 avisos.forEach((a) => console.warn('aviso:', a));
 
 if (saidaSql) {
@@ -119,7 +137,7 @@ limit 1;`);
   out.push(`insert into public.catalogo_itens (codigo, descricao, unidade, preco_venda, ativo, wallet_id, organization_id, owner_id)
 select v.codigo, v.descricao, 'PC', 0, true, c.wallet_id, c.organization_id, c.owner_id
 from _ctx c, (values`);
-  out.push(itens.map((i) => `  (${q(i.codigo)}, ${q(i.desc)})`).join(',\n'));
+  out.push([...itens, ...novos].map((i) => `  (${q(i.codigo)}, ${q(i.desc)})`).join(',\n'));
   out.push(`) as v(codigo, descricao)
 on conflict (wallet_id, codigo) do update set descricao = excluded.descricao, ativo = true, updated_at = now();`);
 
@@ -156,5 +174,5 @@ on conflict (codigo) do update set produto_id = excluded.produto_id, bitola = ex
   out.push('commit;');
   out.push('-- conferência: select count(*) from public.catalogo_itens; select produto_id, count(*) from public.catalogo_variantes group by 1 order by 1;');
   writeFileSync(saidaSql, out.join('\n') + '\n');
-  console.log(`SQL: ${saidaSql} (${itens.length} itens, ${vs.length} variantes)`);
+  console.log(`SQL: ${saidaSql} (${itens.length} itens da lista + ${novos.length} novos, ${vs.length} variantes)`);
 }
