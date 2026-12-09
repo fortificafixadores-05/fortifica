@@ -1,10 +1,40 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Catálogo editável: se FORTIFICA_PLANILHA_URL estiver definida (URL /exec do Apps Script),
-// o build lê produtos e configurações da planilha. Sem ela, ou se a planilha falhar,
-// o site usa src/data/produtos.json e os contatos de src/data/site.ts.
+// De onde vem o catálogo, em ordem:
+//   1. Banco do Fortifica Gestão (Supabase), se FORTIFICA_SUPABASE_URL e FORTIFICA_SUPABASE_ANON_KEY existirem.
+//   2. Planilha do Apps Script, se FORTIFICA_PLANILHA_URL existir (modelo antigo, sai na fase 2).
+//   3. src/data/produtos.json, src/data/kits.ts e os contatos de src/data/site.ts.
+// Se uma fonte falhar ou vier vazia, o build passa para a próxima: o site nunca sai com catálogo vazio.
 const PLANILHA_URL = process.env.FORTIFICA_PLANILHA_URL || '';
+const SUPABASE_URL = (process.env.FORTIFICA_SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_ANON = process.env.FORTIFICA_SUPABASE_ANON_KEY || '';
+
+async function lerSupabase() {
+  const vazio = { produtos: [], configuracoes: {}, kits: [] };
+  if (!SUPABASE_URL || !SUPABASE_ANON) return vazio;
+  const get = async (caminho) => {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${caminho}`, {
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(`${caminho}: HTTP ${res.status}`);
+    return res.json();
+  };
+  try {
+    const [produtos, kits, config] = await Promise.all([
+      get('catalogo_site?select=*&order=ordem.asc,id.asc'),
+      get('catalogo_kits_site?select=*&order=ordem.asc,id.asc'),
+      get('site_config?select=chave,valor'),
+    ]);
+    const configuracoes = Object.fromEntries(config.map((c) => [c.chave, c.valor]));
+    console.log(`[banco] ${produtos.length} produtos e ${kits.length} conjuntos carregados do Fortifica Gestão.`);
+    return { produtos, configuracoes, kits };
+  } catch (err) {
+    console.warn(`[banco] Não consegui ler o banco (${err.message}). Tentando a próxima fonte.`);
+    return vazio;
+  }
+}
 
 async function lerPlanilha() {
   if (!PLANILHA_URL) return { produtos: [], configuracoes: {} };
@@ -21,7 +51,8 @@ async function lerPlanilha() {
   }
 }
 
-const planilha = await lerPlanilha();
+const banco = await lerSupabase();
+const catalogo = banco.produtos.length ? banco : { ...(await lerPlanilha()), kits: [] };
 
 export default defineConfig({
   site: 'https://fortificafixadores.com.br',
@@ -31,9 +62,10 @@ export default defineConfig({
   image: { domains: ['lh3.googleusercontent.com'] },
   vite: {
     define: {
-      __PLANILHA_PRODUTOS__: JSON.stringify(planilha.produtos),
-      __PLANILHA_CONFIG__: JSON.stringify(planilha.configuracoes),
+      __PLANILHA_PRODUTOS__: JSON.stringify(catalogo.produtos),
+      __PLANILHA_CONFIG__: JSON.stringify(catalogo.configuracoes),
       __PLANILHA_URL__: JSON.stringify(PLANILHA_URL),
+      __CATALOGO_KITS__: JSON.stringify(catalogo.kits),
     },
   },
 });

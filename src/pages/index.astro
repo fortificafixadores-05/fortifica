@@ -6,19 +6,19 @@ import CtaBand from '../components/CtaBand.astro';
 import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } from '../data/catalogo';
 import { imgProduto, foto } from '../data/imagens';
 import { waLink } from '../data/site';
+import { KITS, type Kit } from '../data/kits';
 
 // Monte seu conjunto: cada conjunto junta parafuso, arruela e porca da mesma família
-const KITS = [
-  { id: 'a325-rp', rotulo: 'A325 rosca parcial', ids: ['a325-rp', 'f436', 'a194-2h'], padrao: '3/4"', nota: 'Parafuso ASME B18.2.6, arruela ASTM F436, porca ASME B18.2.2 (pesada).' },
-  { id: 'a325-rt', rotulo: 'A325 rosca total', ids: ['a325-rt', 'f436', 'a194-2h'], padrao: '3/4"', nota: 'Parafuso ASME B18.2.6, arruela ASTM F436, porca ASME B18.2.2 (pesada).' },
-  { id: 'a307', rotulo: 'A307', ids: ['a307', 'a994-lisa', 'a563'], padrao: '1/2"', nota: 'Arruela ASME B18.21.1 tipo A, série larga (W); porca ASME B18.2.2.' },
-  { id: 'din933-88', rotulo: 'DIN 933 8.8', ids: ['parafuso-din933-8-8', 'arruela-din125', 'porca-din934-8-8'], padrao: 'M16', nota: 'Parafuso DIN 933, arruela DIN 125 A, porca DIN 934.' },
-  { id: 'din933-58', rotulo: 'DIN 933 5.8', ids: ['parafuso-din933-5-8', 'arruela-din125', 'porca-din934-5-8'], padrao: 'M16', nota: 'Parafuso DIN 933, arruela DIN 125 A, porca DIN 934.' },
-  { id: 'inox', rotulo: 'Inox 304', ids: ['parafuso-inox', 'arruela-inox', 'porca-inox'], padrao: '1/2"', nota: 'Porca ASME B18.2.2. Medidas da arruela inox sob consulta.' },
-];
-const kits = await Promise.all(
+
+const kits = (await Promise.all(
   KITS.map(async (k) => {
-    const prods = k.ids.map((id) => produtoPorId(id)!);
+    const prods = k.ids.map((id) => produtoPorId(id));
+    if (prods.some((p) => !p)) return null; // conjunto com peça inativa ou removida fica de fora
+    return montarKit(k, prods as NonNullable<(typeof prods)[number]>[]);
+  }),
+)).filter((k) => k !== null);
+
+async function montarKit(k: Kit, prods: NonNullable<ReturnType<typeof produtoPorId>>[]) {
     const partes = await Promise.all(
       prods.map(async (p) => ({
         id: p.id,
@@ -36,8 +36,7 @@ const kits = await Promise.all(
     const bitolas = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), prods[0].configurableOptions.diameters);
     const acabamentos = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.finishes.includes(d)), prods[0].configurableOptions.finishes);
     return { id: k.id, rotulo: k.rotulo, nota: k.nota, padrao: bitolas.includes(k.padrao) ? k.padrao : bitolas[0], bitolas, acabamentos, partes };
-  }),
-);
+}
 
 const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
 ---
