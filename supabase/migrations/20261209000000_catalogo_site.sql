@@ -129,6 +129,11 @@ alter table public.catalogo_kits        enable row level security;
 alter table public.site_config          enable row level security;
 alter table public.catalogo_publicacoes enable row level security;
 
+-- Permissões de tabela (a RLS abaixo decide as linhas).
+grant select on public.catalogo_produtos, public.catalogo_opcoes, public.catalogo_kits, public.site_config to anon;
+grant select, insert, update, delete on public.catalogo_produtos, public.catalogo_opcoes, public.catalogo_variantes,
+  public.catalogo_kits, public.site_config, public.catalogo_publicacoes to authenticated;
+
 -- Leitura pública só do que está ativo (o site lê no build com a chave anon).
 drop policy if exists "site le produtos ativos" on public.catalogo_produtos;
 create policy "site le produtos ativos" on public.catalogo_produtos

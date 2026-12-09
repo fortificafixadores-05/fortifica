@@ -1,31 +1,43 @@
-# Fortifica Gestão · banco do catálogo (fase 1)
+# Fortifica Gestão · banco da cópia separada do CRM1
 
-O catálogo do site passa a morar no Supabase da **cópia separada do CRM1** (só da Fortifica,
-sem planos de assinatura, só níveis de acesso: owner, admin, seller, viewer).
+O Fortifica Gestão é uma **cópia separada** do CRM1. O CRM1 do dia a dia não é tocado.
+A cópia tem só a Fortifica: sem planos de assinatura, só níveis de acesso (owner, admin, seller, viewer).
 
-## Como ligar
+## Montar o banco (uma vez)
 
-1. Criar o projeto no Supabase (ex.: `fortifica-gestao`) e rodar as migrações do CRM1.
-2. Criar a empresa Fortifica em `organizations` e os dois sócios como `owner` em `organization_members`.
-3. Rodar `migrations/20261209000000_catalogo_site.sql` (SQL Editor do Supabase).
-4. Rodar `seed/catalogo_carga.sql`. Ele copia os 18 produtos, os 6 conjuntos e os contatos
-   que o site tem hoje. Para gerar de novo: `node tools/gerar-carga-catalogo.mjs`.
-5. Na Vercel (projeto `fortifica`), criar as variáveis:
-   - `FORTIFICA_SUPABASE_URL` = URL do projeto (Settings > API)
+1. No Supabase, crie um **projeto novo** (ex.: `fortifica-gestao`). Nunca use o projeto do CRM1.
+2. SQL Editor → cole e rode `copia/01_banco.sql`.
+   Ele cria todas as tabelas do CRM1 (clientes, orçamentos, pedidos, estoque, cadastros, níveis de acesso)
+   e as do catálogo do site. Se encontrar tabelas do CRM, ele para sem mexer em nada.
+3. Authentication → Users → Add user: crie o usuário de cada sócio.
+4. Em `copia/02_empresa_e_socios.sql`, troque os dois e-mails e rode. Ele cria a empresa
+   (dados do CCMEI) e liga os sócios como donos, cada um com a sua carteira.
+5. Rode `copia/03_catalogo_carga.sql`: os 18 produtos, os 6 conjuntos e os contatos de hoje.
+6. Na Vercel (projeto `fortifica`), crie as variáveis e faça um novo deploy:
+   - `FORTIFICA_SUPABASE_URL` = URL do projeto (Settings → API)
    - `FORTIFICA_SUPABASE_ANON_KEY` = chave **anon** (nunca a service_role)
-6. Novo deploy. O log do build mostra `[banco] 18 produtos e 6 conjuntos carregados`.
+   O log do build mostra `[banco] 18 produtos e 6 conjuntos carregados`.
 
-## Ordem das fontes no build
+## Regerar os arquivos
+
+- `tools/montar-sql-copia.sh /caminho/do/CRM1` → `copia/01_banco.sql` (CRM1 na ordem certa + catálogo).
+- `node tools/gerar-carga-catalogo.mjs` → `copia/03_catalogo_carga.sql`.
+- A migração do catálogo, separada, fica em `migrations/20261209000000_catalogo_site.sql`.
+
+## Ordem das fontes no build do site
 
 banco (Supabase) → planilha (Apps Script, se configurada) → `src/data/produtos.json` e `src/data/kits.ts`.
-Se o banco falhar ou vier vazio, o build usa a próxima fonte; o site nunca sai sem catálogo.
+Se o banco falhar ou vier vazio, o build usa a próxima fonte: o site nunca sai sem catálogo.
 
 ## Segurança
 
-- O site lê com a chave anon, e a RLS só deixa ver produtos, opções, conjuntos ativos e os contatos.
+- O site lê com a chave anon, e a RLS só mostra produtos, opções e conjuntos ativos e os contatos.
 - Variantes (preço, estoque) e publicações não são públicas.
 - Só owner e admin editam o catálogo; seller e viewer leem.
 
-Testado localmente (Postgres 16): migração e carga rodam duas vezes sem erro, a chave anon vê
-só o que está ativo, seller não consegue editar, owner consegue, e o build lê do banco,
-esconde produto inativo (e o conjunto que depende dele) e cai no JSON se a chave estiver errada.
+## Testado
+
+Num Postgres 16 limpo, imitando o Supabase: 01 roda inteiro e recusa uma segunda vez; 03 recusa
+antes do 02; 02 roda duas vezes sem duplicar; a chave anon vê 18 produtos e 6 conjuntos;
+sócio (owner) edita; vendedor não edita. O build lê do banco, esconde produto inativo (e o
+conjunto que depende dele) e volta para o JSON se a chave estiver errada.

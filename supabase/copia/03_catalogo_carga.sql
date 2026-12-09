@@ -4,7 +4,7 @@ begin;
 
 do $$ begin
   if (select count(*) from public.organizations) <> 1 then
-    raise exception 'Esperava exatamente 1 empresa em organizations; ajuste o organization_id da carga.';
+    raise exception 'Esperava exatamente 1 empresa; rode antes o 02_empresa_e_socios.sql.';
   end if;
 end $$;
 

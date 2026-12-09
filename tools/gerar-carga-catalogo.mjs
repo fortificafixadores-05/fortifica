@@ -1,7 +1,7 @@
-// Gera supabase/seed/catalogo_carga.sql a partir do catálogo atual do site
+// Gera supabase/copia/03_catalogo_carga.sql a partir do catálogo atual do site
 // (src/data/produtos.json + src/data/kits.ts + contatos de src/data/site.ts).
 // Uso: node tools/gerar-carga-catalogo.mjs
-// Rodar o SQL gerado no Supabase do Fortifica Gestão depois da migração do catálogo.
+// Rodar no Supabase do Fortifica Gestão depois de 01_banco.sql e 02_empresa_e_socios.sql.
 // Pode rodar mais de uma vez: atualiza o que já existe.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
@@ -29,7 +29,7 @@ L.push('begin;');
 L.push('');
 L.push('do $$ begin');
 L.push("  if (select count(*) from public.organizations) <> 1 then");
-L.push("    raise exception 'Esperava exatamente 1 empresa em organizations; ajuste o organization_id da carga.';");
+L.push("    raise exception 'Esperava exatamente 1 empresa; rode antes o 02_empresa_e_socios.sql.';");
 L.push('  end if;');
 L.push('end $$;');
 L.push('');
@@ -64,6 +64,6 @@ contatos.forEach(([chave, valor]) => {
 L.push('');
 L.push('commit;');
 
-mkdirSync(new URL('supabase/seed/', raiz), { recursive: true });
-writeFileSync(new URL('supabase/seed/catalogo_carga.sql', raiz), L.join('\n') + '\n');
+mkdirSync(new URL('supabase/copia/', raiz), { recursive: true });
+writeFileSync(new URL('supabase/copia/03_catalogo_carga.sql', raiz), L.join('\n') + '\n');
 console.log(`Carga gerada: ${produtos.length} produtos, ${kits.length} conjuntos, ${contatos.length} contatos.`);
