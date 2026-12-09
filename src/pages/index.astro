@@ -31,10 +31,18 @@ async function montarKit(k: Kit, prods: NonNullable<ReturnType<typeof produtoPor
         base: p.baseCode,
         diameters: p.configurableOptions.diameters,
         lengths: p.configurableOptions.lengths,
+        variants: p.variants,
       })),
     );
-    const bitolas = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), prods[0].configurableOptions.diameters);
-    const acabamentos = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.finishes.includes(d)), prods[0].configurableOptions.finishes);
+    let bitolas = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.diameters.includes(d)), prods[0].configurableOptions.diameters);
+    let acabamentos = prods.reduce((acc, p) => acc.filter((d) => p.configurableOptions.finishes.includes(d)), prods[0].configurableOptions.finishes);
+    // Com a lista do sistema: o conjunto só oferece bitola e acabamento em que as três peças existem.
+    const tem = (p: (typeof prods)[number], d: string, a: string) => !p.variants.length || p.variants.some((v) => v[0] === d && v[2] === a);
+    if (prods.some((p) => p.variants.length)) {
+      bitolas = bitolas.filter((d) => acabamentos.some((a) => prods.every((p) => tem(p, d, a))));
+      acabamentos = acabamentos.filter((a) => bitolas.some((d) => prods.every((p) => tem(p, d, a))));
+    }
+    if (!bitolas.length || !acabamentos.length) return null;
     return { id: k.id, rotulo: k.rotulo, nota: k.nota, padrao: bitolas.includes(k.padrao) ? k.padrao : bitolas[0], bitolas, acabamentos, partes };
 }
 

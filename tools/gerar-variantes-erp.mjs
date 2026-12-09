@@ -1,0 +1,160 @@
+// Gera as variantes do site (bitola × comprimento × acabamento → código) a partir da lista de itens do
+// sistema (ERP), para o site mostrar só o que existe lá e com o código idêntico.
+//
+// Uso: node tools/gerar-variantes-erp.mjs <lista-itens-erp.tsv> [saida-sql]
+//   - grava src/data/variantes.json (catálogo embutido do site)
+//   - se [saida-sql] for dado, grava o SQL de carga do banco: itens do sistema (catalogo_itens),
+//     código base, opções e variantes de cada produto do site. Esse SQL leva a lista inteira, então
+//     fica fora do repositório (o repositório é público).
+//
+// Regra do código no sistema: base + bitola + comprimento em mm (3 dígitos, polegada arredondada para baixo)
+// + acabamento (GF galvanizado a fogo, ZB zincado branco, EN enegrecido, PO polido; inox sem sufixo).
+// Acabamentos por linha (pedido do Vitor, 09/12): enegrecido só na linha A325 e no conjunto dela (A194 2H, F436);
+// polido só em A307, DIN 933 e nos conjuntos deles (A563, A994, DIN 934, DIN 125). Bicromatizado não entra no site.
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const [, , tsv, saidaSql] = process.argv;
+if (!tsv) {
+  console.error('uso: node tools/gerar-variantes-erp.mjs <lista-itens-erp.tsv> [saida-sql]');
+  process.exit(1);
+}
+
+const linhas = readFileSync(tsv, 'utf8').split(/\r?\n/).slice(1);
+const itens = [];
+for (const l of linhas) {
+  const [codigo, desc] = l.split('\t').map((s) => (s ?? '').trim());
+  if (!codigo || !desc) continue; // linha sem descrição não é item (ex.: recado no fim da planilha)
+  itens.push({ codigo, desc });
+}
+
+// ---------- medidas
+const POL = { '05': '3/16"', '06': '1/4"', '07': '5/16"', '09': '3/8"', 11: '7/16"', 12: '1/2"', 14: '9/16"', 15: '5/8"', 19: '3/4"', 22: '7/8"', 25: '1"',
+  28: '1-1/8"', 31: '1-1/4"', 35: '1-3/8"', 36: '1-3/8"', 38: '1-1/2"', 41: '1-5/8"', 44: '1-3/4"', 50: '2"', 57: '2-1/4"', 63: '2-1/2"' };
+const fracao = (oitavos) => {
+  const int = Math.floor(oitavos / 8);
+  let n = oitavos % 8, d = 8;
+  while (n && n % 2 === 0) { n /= 2; d /= 2; }
+  const f = n ? `${n}/${d}` : '';
+  return `${int && f ? `${int}-${f}` : int || f}"`;
+};
+const COMP = new Map(); // mm (3 dígitos) → comprimento em polegada
+for (let o = 2; o <= 8 * 24; o++) {
+  const mm = o * 3.175;
+  const baixo = String(Math.floor(mm + 1e-9)).padStart(3, '0');
+  if (!COMP.has(baixo)) COMP.set(baixo, fracao(o));
+}
+for (let o = 2; o <= 8 * 24; o++) {
+  const perto = String(Math.round(3.175 * o)).padStart(3, '0'); // alguns itens antigos arredondam (5/8" = 016)
+  if (!COMP.has(perto)) COMP.set(perto, fracao(o));
+}
+const polMm = (s) => s.replace('"', '').split('-').reduce((t, p) => t + (p.includes('/') ? Number(p.split('/')[0]) / Number(p.split('/')[1]) : Number(p)), 0) * 25.4;
+const metr = (dd) => `M${Number(dd)}`;
+const ACAB = { GF: 'Galvanizado a Fogo', ZB: 'Zincado Branco', EN: 'Enegrecido', PO: 'Polido', '': 'Inox Polido' };
+const ORDEM_ACAB = Object.values(ACAB);
+
+// ---------- produtos do site → padrão do código no sistema
+// [id, base no sistema, regex, tipo de medida, filtro na descrição]
+const A = '(GF|ZB|EN)';
+const P = '(GF|ZB|PO)';
+const PRODUTOS = [
+  ['a325-rp', 'A325', new RegExp(`^A325(\\d\\d)(\\d{3})${A}$`), 'pol', (d) => !/ROSCA TOTAL/.test(d)],
+  ['a325-rt', 'A325RI', new RegExp(`^A325RI(\\d\\d)(\\d{3})${A}$`), 'pol'],
+  ['a307', 'A307', new RegExp(`^A307(\\d\\d)(\\d{3})${P}$`), 'pol'],
+  ['parafuso-inox', 'A307304', /^A307304(\d\d)(\d{3})()$/, 'pol'],
+  ['parafuso-din933-5-8', '93358', new RegExp(`^93358M(\\d\\d)(\\d{3})${P}$`), 'met'],
+  ['parafuso-din933-8-8', '93388', new RegExp(`^93388M(\\d\\d)(\\d{3})${P}$`), 'met'],
+  ['barra-1020', 'B165', /^B165(\d\d)(1000|3000)(GF|ZB)$/, 'barra'],
+  ['barra-b7', 'B165B7', /^B165B7(\d\d)(1000|3000)(GF|ZB)$/, 'barra'],
+  ['barra-inox', 'B165304', /^B165304(\d\d)(1000|3000)()$/, 'barra'],
+  ['a194-2h', 'A1942H', new RegExp(`^A1942H(\\d\\d)${A}$`), 'pol'],
+  ['a563', '563', new RegExp(`^563(\\d\\d)${P}$`), 'pol'],
+  ['porca-din934-5-8', '934CL6', new RegExp(`^934CL6M(\\d\\d)${P}$`), 'met'],
+  ['porca-din934-8-8', '934CL8', new RegExp(`^934CL8M(\\d\\d)${P}$`), 'met'],
+  ['porca-inox', '563304', /^563304(\d\d)()$/, 'pol'],
+  ['f436', 'F436', new RegExp(`^F436(\\d\\d)${A}$`), 'pol'],
+  ['a994-lisa', '994', new RegExp(`^994(\\d\\d)${P}$`), 'pol'],
+  ['arruela-din125', '125A', new RegExp(`^125AM(\\d\\d)${P}$`), 'met'],
+  ['arruela-inox', '994304', /^994304(\d\d)()$/, 'pol'],
+];
+
+const variantes = {}; // id → [bitola, comprimento, acabamento, código][]
+const avisos = [];
+for (const [id, , re, tipo, filtro] of PRODUTOS) {
+  const lista = [];
+  for (const { codigo, desc } of itens) {
+    const m = codigo.match(re);
+    if (!m || (filtro && !filtro(desc))) continue;
+    const temComp = m.length === 4;
+    const [dd, cc, ac] = temComp ? [m[1], m[2], m[3]] : [m[1], '', m[2]];
+    const bitola = tipo === 'met' ? metr(dd) : POL[dd];
+    let comp = '';
+    if (temComp) comp = tipo === 'met' ? String(Number(cc)) : tipo === 'barra' ? (cc === '1000' ? '1 Metro' : '3 Metros') : COMP.get(cc);
+    if (!bitola || (temComp && !comp)) { avisos.push(`${codigo} (${desc}): medida não reconhecida`); continue; }
+    lista.push([bitola, comp, ACAB[ac], codigo]);
+  }
+  const mmB = (b) => (b.startsWith('M') ? Number(b.slice(1)) : polMm(b));
+  const mmC = (c) => (!c ? 0 : /Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
+  lista.sort((a, b) => mmB(a[0]) - mmB(b[0]) || mmC(a[1]) - mmC(b[1]) || ORDEM_ACAB.indexOf(a[2]) - ORDEM_ACAB.indexOf(b[2]));
+  variantes[id] = lista;
+}
+
+writeFileSync(new URL('../src/data/variantes.json', import.meta.url), JSON.stringify(variantes) + '\n');
+for (const [id, l] of Object.entries(variantes)) console.log(`${id.padEnd(22)} ${l.length} variantes`);
+avisos.forEach((a) => console.warn('aviso:', a));
+
+if (saidaSql) {
+  const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  const out = [];
+  out.push(`-- Carga gerada por tools/gerar-variantes-erp.mjs em ${new Date().toISOString().slice(0, 10)} a partir da lista do sistema.`);
+  out.push('-- Rode DEPOIS da migração 20261209150000_variantes_no_site.sql. Pode rodar de novo: atualiza sem duplicar.');
+  out.push('begin;');
+  out.push(`create temp table _ctx on commit drop as
+select o.id as organization_id, w.id as wallet_id, coalesce(w.owner_id, m.user_id) as owner_id
+from public.organizations o
+join lateral (select * from public.wallets w where w.organization_id = o.id order by w.created_at limit 1) w on true
+left join lateral (select user_id from public.organization_members m where m.organization_id = o.id and m.role = 'owner' limit 1) m on true
+where exists (select 1 from public.catalogo_produtos p where p.organization_id = o.id)
+limit 1;`);
+  out.push('\n-- 1) Itens do sistema (código e descrição idênticos à lista; preço a preencher no painel)');
+  out.push(`insert into public.catalogo_itens (codigo, descricao, unidade, preco_venda, ativo, wallet_id, organization_id, owner_id)
+select v.codigo, v.descricao, 'PC', 0, true, c.wallet_id, c.organization_id, c.owner_id
+from _ctx c, (values`);
+  out.push(itens.map((i) => `  (${q(i.codigo)}, ${q(i.desc)})`).join(',\n'));
+  out.push(`) as v(codigo, descricao)
+on conflict (wallet_id, codigo) do update set descricao = excluded.descricao, ativo = true, updated_at = now();`);
+
+  out.push('\n-- 2) Código base dos produtos do site igual ao do sistema');
+  for (const [id, base] of PRODUTOS) out.push(`update public.catalogo_produtos set codigo_base = ${q(base)} where id = ${q(id)};`);
+
+  out.push('\n-- 3) Opções (bitola, comprimento, acabamento) = só o que existe no sistema');
+  const ids = Object.keys(variantes).map(q).join(', ');
+  out.push(`delete from public.catalogo_opcoes where produto_id in (${ids});`);
+  const ops = [];
+  for (const [id, l] of Object.entries(variantes)) {
+    const uniq = (k) => [...new Set(l.map((v) => v[k]))];
+    uniq(0).forEach((v, i) => ops.push(`(${q(id)}, 'bitola', ${q(v)}, ${i})`));
+    const comps = uniq(1).filter(Boolean);
+    const mmC = (c) => (/Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
+    comps.sort((a, b) => mmC(a) - mmC(b)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
+    uniq(2).sort((a, b) => ORDEM_ACAB.indexOf(a) - ORDEM_ACAB.indexOf(b)).forEach((v, i) => ops.push(`(${q(id)}, 'acabamento', ${q(v)}, ${i})`));
+  }
+  out.push(`insert into public.catalogo_opcoes (produto_id, tipo, valor, ordem) values\n${ops.join(',\n')}\non conflict (produto_id, tipo, valor) do update set ordem = excluded.ordem;`);
+
+  out.push('\n-- 4) Variantes do site ligadas ao item do sistema');
+  out.push(`delete from public.catalogo_variantes where produto_id in (${ids});`);
+  const vs = [];
+  for (const [id, l] of Object.entries(variantes)) for (const [b, c, a, cod] of l) vs.push(`(${q(id)}, ${q(b)}, ${q(c)}, ${q(a)}, ${q(cod)})`);
+  out.push(`insert into public.catalogo_variantes (produto_id, bitola, comprimento, acabamento, codigo, ncm, catalogo_item_id)
+select v.produto_id, v.bitola, v.comprimento, v.acabamento, v.codigo, '73181500', i.id
+from (values
+${vs.join(',\n')}
+) as v(produto_id, bitola, comprimento, acabamento, codigo)
+left join _ctx c on true
+left join public.catalogo_itens i on i.wallet_id = c.wallet_id and i.codigo = v.codigo
+on conflict (codigo) do update set produto_id = excluded.produto_id, bitola = excluded.bitola, comprimento = excluded.comprimento,
+  acabamento = excluded.acabamento, catalogo_item_id = excluded.catalogo_item_id, ativo = true;`);
+  out.push('commit;');
+  out.push('-- conferência: select count(*) from public.catalogo_itens; select produto_id, count(*) from public.catalogo_variantes group by 1 order by 1;');
+  writeFileSync(saidaSql, out.join('\n') + '\n');
+  console.log(`SQL: ${saidaSql} (${itens.length} itens, ${vs.length} variantes)`);
+}

@@ -82,6 +82,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             data-img={thumb.src}
             data-diameters={JSON.stringify(opt.diameters)}
             data-lengths={JSON.stringify(opt.lengths)}
+            data-variants={JSON.stringify(p.variants)}
           >
             <fieldset>
               <legend>Bitola</legend>
@@ -476,6 +477,34 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       baseCode: d.base!,
       diameters: JSON.parse(d.diameters!),
       lengths: JSON.parse(d.lengths!),
+      variants: JSON.parse(d.variants || '[]') as [string, string, string, string][],
+    };
+    // Só as combinações que existem no sistema: a bitola filtra os comprimentos, e os dois filtram os acabamentos.
+    const selComp = form.querySelector<HTMLSelectElement>('select[name="comprimento"]');
+    const radiosAcab = [...form.querySelectorAll<HTMLInputElement>('input[name="acabamento"]')];
+    const ajustar = () => {
+      if (!def.variants.length) return;
+      const dia = String(new FormData(form).get('diametro') || '');
+      const daBitola = def.variants.filter((v) => v[0] === dia);
+      if (selComp && def.lengths) {
+        const comps = def.lengths.filter((l: string) => daBitola.some((v) => v[1] === l));
+        const atual = selComp.value;
+        const metrico = dia.startsWith('M');
+        selComp.innerHTML = comps.map((l: string) => `<option value="${l.replace(/"/g, '&quot;')}">${metrico ? `${l} mm` : l}</option>`).join('');
+        selComp.value = comps.includes(atual) ? atual : comps[0] ?? '';
+        selComp.dispatchEvent(new Event('lista:atualizar'));
+      }
+      const comp = selComp?.value ?? '';
+      const ok = new Set(daBitola.filter((v) => v[1] === comp).map((v) => v[2]));
+      radiosAcab.forEach((r) => {
+        r.disabled = !ok.has(r.value);
+        r.closest('label')?.toggleAttribute('hidden', r.disabled);
+      });
+      const marcado = radiosAcab.find((r) => r.checked);
+      if (!marcado || marcado.disabled) {
+        const primeiro = radiosAcab.find((r) => !r.disabled);
+        if (primeiro) primeiro.checked = true;
+      }
     };
     const codeEl = form.querySelector<HTMLElement>('[data-code]')!;
     const qtd = form.querySelector<HTMLInputElement>('input[name="qtd"]')!;
@@ -491,7 +520,12 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       const v = val();
       codeEl.textContent = productCode(def, v.diametro, v.comprimento, v.acabamento);
     };
-    form.addEventListener('change', refresh);
+    form.addEventListener('change', (e) => {
+      const nome = (e.target as HTMLElement).getAttribute('name');
+      if (nome === 'diametro' || nome === 'comprimento') ajustar();
+      refresh();
+    });
+    ajustar();
     refresh();
     form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
       b.addEventListener('click', () => {

@@ -41,7 +41,10 @@ export const addItem = (item: Omit<Item, 'key'>) => {
   save(items);
 };
 
-/* ---------- Código do produto (mesma regra do site anterior) ---------- */
+/* ---------- Código do produto: igual ao do sistema (ERP) ----------
+ * Vale o código da variante cadastrada (lista do sistema). Sem variante, a regra do sistema:
+ * base + bitola + comprimento em mm (3 dígitos; polegada arredondada para baixo) + acabamento
+ * (GF, ZB, EN, PO; inox sem sufixo). Ex.: A325 1/2" x 1-1/2" galv. fogo = A32512038GF. */
 export function parseToMm(value: string, metric: boolean) {
   if (!value) return 0;
   if (/mm/i.test(value) || metric) return parseFloat(value.replace(/[^\d.]/g, ''));
@@ -55,24 +58,35 @@ export function parseToMm(value: string, metric: boolean) {
         total += parseFloat(n) / parseFloat(d);
       } else total += parseFloat(part) || 0;
     });
-  return Math.round(total * 25.4);
+  return Math.floor(total * 25.4 + 1e-9);
 }
+const DIA: Record<string, string> = {
+  '3/16"': '05', '1/4"': '06', '5/16"': '07', '3/8"': '09', '7/16"': '11', '1/2"': '12', '9/16"': '14', '5/8"': '15', '3/4"': '19',
+  '7/8"': '22', '1"': '25', '1-1/8"': '28', '1-1/4"': '31', '1-3/8"': '36', '1-1/2"': '38', '1-5/8"': '41', '1-3/4"': '44', '2"': '50',
+};
+const ACAB_COD: Record<string, string> = {
+  'Galvanizado a Fogo': 'GF', 'Zincado Branco': 'ZB', Enegrecido: 'EN', Polido: 'PO', 'Natural (Polido)': 'PO', 'Inox Polido': '',
+};
+export type VarianteSite = [string, string, string, string];
 export function productCode(
-  p: { productType: string; baseCode: string; diameters: string[]; lengths: string[] | null },
+  p: { productType: string; baseCode: string; diameters: string[]; lengths: string[] | null; variants?: VarianteSite[] },
   diametro: string,
   comprimento: string,
   acabamento: string,
 ) {
+  if (p.variants?.length) {
+    const v = p.variants.find((x) => x[0] === diametro && x[1] === (comprimento || '') && x[2] === acabamento);
+    return v ? v[3] : p.productType.toUpperCase();
+  }
   const diaCustom = !p.diameters.includes(diametro);
   const lenCustom = p.lengths ? !p.lengths.includes(comprimento) : false;
   if (diaCustom || lenCustom) return p.productType.toUpperCase();
-  const get = (v: string, m: Record<string, string>) => m[v] || v.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  const dia = get(diametro, { '1/4"': '06', '5/16"': '07', '3/8"': '09', '1/2"': '12', '5/8"': '15', '3/4"': '19', '7/8"': '22', '1"': '25' });
-  const fin = get(acabamento, { 'Galvanizado a Fogo': 'GF', 'Zincado Branco': 'ZB', 'Natural (Polido)': 'NT', 'Inox Polido': 'IX' });
+  const metric = diametro.startsWith('M');
+  const dia = metric ? `M${diametro.slice(1).padStart(2, '0')}` : (DIA[diametro] ?? diametro.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+  const fin = ACAB_COD[acabamento] ?? acabamento.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
   if (p.productType === 'parafuso') {
     if (!comprimento) return `${p.baseCode}${dia}${fin}`;
-    const mm = parseToMm(comprimento, diametro.startsWith('M'));
-    return `${p.baseCode}${dia}${String(mm).padStart(3, '0')}${fin}`;
+    return `${p.baseCode}${dia}${String(parseToMm(comprimento, metric)).padStart(3, '0')}${fin}`;
   }
   if (p.productType === 'barra') return `${p.baseCode}${dia}${comprimento.startsWith('1') ? '1000' : '3000'}${fin}`;
   return `${p.baseCode}${dia}${fin}`;
@@ -89,7 +103,7 @@ export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string
 
 /** Acabamento abreviado para tabelas (sobra espaço para a medida). */
 export const abrevAcab = (a: string) =>
-  ({ 'Galvanizado a Fogo': 'Galv. fogo', 'Zincado Branco': 'Zinc. branco', 'Natural (Polido)': 'Natural', 'Inox Polido': 'Inox polido' })[a] ??
+  ({ 'Galvanizado a Fogo': 'Galv. fogo', 'Zincado Branco': 'Zinc. branco', Enegrecido: 'Enegrecido', Polido: 'Polido', 'Natural (Polido)': 'Natural', 'Inox Polido': 'Inox polido' })[a] ??
   a.replace(/Galvanizado/i, 'Galv.').replace(/Zincado/i, 'Zinc.');
 
 /* ---------- Gaveta ---------- */
