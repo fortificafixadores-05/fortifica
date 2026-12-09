@@ -15,6 +15,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const [, , tsv, saidaSql] = process.argv;
+// comprimentos de antes do site: continuam em todas as bitolas (Vitor, 09/12)
+const PRODS_JSON = JSON.parse(readFileSync(new URL('../src/data/produtos.json', import.meta.url), 'utf8'));
 if (!tsv) {
   console.error('uso: node tools/gerar-variantes-erp.mjs <lista-itens-erp.tsv> [saida-sql]');
   process.exit(1);
@@ -83,12 +85,12 @@ const avisos = [];
 const novos = [];
 // Acabamento que vale para todas as medidas da linha (Vitor, 09/12)
 const TODAS = {
-  'a325-rp': ['EN', 'ZB'], 'a325-rt': ['EN', 'ZB'], 'a194-2h': ['EN', 'ZB'], f436: ['EN', 'ZB'],
-  a307: ['PO', 'ZB'], 'parafuso-din933-5-8': ['PO', 'ZB'], 'parafuso-din933-8-8': ['PO', 'ZB'],
-  a563: ['PO', 'ZB'], 'a994-lisa': ['PO', 'ZB'], 'porca-din934-5-8': ['PO', 'ZB'], 'porca-din934-8-8': ['PO', 'ZB'],
-  'arruela-din125': ['PO', 'ZB'], 'barra-1020': ['PO', 'ZB'], 'barra-b7': ['EN'], // Vitor: zincado em todas, menos a B7
+  'a325-rp': ['GF', 'ZB', 'EN'], 'a325-rt': ['GF', 'ZB', 'EN'], 'a194-2h': ['GF', 'ZB', 'EN'], f436: ['GF', 'ZB', 'EN'],
+  a307: ['GF', 'ZB', 'PO'], 'parafuso-din933-5-8': ['GF', 'ZB', 'PO'], 'parafuso-din933-8-8': ['GF', 'ZB', 'PO'],
+  a563: ['GF', 'ZB', 'PO'], 'a994-lisa': ['GF', 'ZB', 'PO'], 'porca-din934-5-8': ['GF', 'ZB', 'PO'], 'porca-din934-8-8': ['GF', 'ZB', 'PO'],
+  'arruela-din125': ['GF', 'ZB', 'PO'], 'barra-1020': ['GF', 'ZB', 'PO'], 'barra-b7': ['GF', 'EN'], // Vitor: cada linha com os mesmos acabamentos em toda medida; zincado em todas menos a B7
 };
-const DESC_ACAB = { EN: 'ENEG', PO: 'POL', ZB: 'ZB' }; // itens que não estão na lista e entram no sistema (enegrecido A325)
+const DESC_ACAB = { EN: 'ENEG', PO: 'POL', ZB: 'ZB', GF: 'GF' }; // itens que não estão na lista e entram no sistema (enegrecido A325)
 for (const [id, , re, tipo, filtro] of PRODUTOS) {
   const lista = [];
   for (const { codigo, desc } of itens) {
@@ -162,7 +164,9 @@ on conflict (wallet_id, codigo) do update set descricao = excluded.descricao, at
     const uniq = (k) => [...new Set(l.map((v) => v[k]))];
     uniq(0).forEach((v, i) => ops.push(`(${q(id)}, 'bitola', ${q(v)}, ${i})`));
     const mmC = (c) => (/Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
-    uniq(1).filter(Boolean).sort((a, b) => mmC(a) - mmC(b)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
+    const antigos = l.some((v) => v[1]) ? (PRODS_JSON.find((p) => p.id === id)?.configurableOptions?.lengths ?? []) : [];
+    [...new Set([...uniq(1), ...antigos])].filter(Boolean).sort((a, b) => (mmC(a) || 1e9) - (mmC(b) || 1e9)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
+    if (false) uniq(1).filter(Boolean).sort((a, b) => mmC(a) - mmC(b)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
     uniq(2).sort((a, b) => ORDEM_ACAB.indexOf(a) - ORDEM_ACAB.indexOf(b)).forEach((v, i) => ops.push(`(${q(id)}, 'acabamento', ${q(v)}, ${i})`));
   }
   L.push(`insert into public.catalogo_opcoes (produto_id, tipo, valor, ordem) values\n${ops.join(',\n')}\non conflict (produto_id, tipo, valor) do update set ordem = excluded.ordem;`);

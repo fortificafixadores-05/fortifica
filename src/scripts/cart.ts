@@ -76,7 +76,8 @@ export function productCode(
 ) {
   if (p.variants?.length) {
     const v = p.variants.find((x) => x[0] === diametro && x[1] === (comprimento || '') && x[2] === acabamento);
-    return v ? v[3] : p.productType.toUpperCase();
+    if (v) return v[3];
+    // fora da lista do sistema: código pela regra (Vitor quer todas as medidas e acabamentos da linha)
   }
   const diaCustom = !p.diameters.includes(diametro);
   const lenCustom = p.lengths ? !p.lengths.includes(comprimento) : false;
@@ -88,6 +89,7 @@ export function productCode(
     if (!comprimento) return `${p.baseCode}${dia}${fin}`;
     return `${p.baseCode}${dia}${String(parseToMm(comprimento, metric)).padStart(3, '0')}${fin}`;
   }
+  if (p.productType === 'barra' && !/metro/i.test(comprimento)) return p.productType.toUpperCase();
   if (p.productType === 'barra') return `${p.baseCode}${dia}${comprimento.startsWith('1') ? '1000' : '3000'}${fin}`;
   return `${p.baseCode}${dia}${fin}`;
 }

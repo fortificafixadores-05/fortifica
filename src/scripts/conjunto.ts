@@ -187,8 +187,8 @@ function iniciar(raiz: HTMLElement) {
   canvas.addEventListener('pointercancel', solta);
 
   // ----- formulário
-  // Peça existe no sistema nessa combinação? (sem lista de variantes, vale tudo)
-  const existe = (p: Prod, d: string, c: string | null, a: string) => !p.variants?.length || p.variants.some((v) => v[0] === d && (c === null || v[1] === c) && v[2] === a);
+    // Vitor (09/12): todos os comprimentos e acabamentos da linha em todas as bitolas; só confere se a peça tem o acabamento.
+  const existe = (p: Prod, _d: string, _c: string | null, a: string) => !p.variants?.length || p.variants.some((v) => v[2] === a);
   const ajustarAcabamentos = () => {
     const bit = String(new FormData(form).get('diametro'));
     const ok = kit.acabamentos.filter((a) => [pPar, pArr, pPor].every((p) => existe(p, bit, p === pPar ? null : '', a)));
