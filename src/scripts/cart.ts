@@ -1,5 +1,4 @@
 // Orçamento: guardado no navegador, compartilhado por todas as páginas.
-import { dimensoes, dimTexto } from '../three/dimensoes';
 export type Item = {
   key: string;
   id: string;
@@ -82,11 +81,8 @@ export function productCode(
 export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string }) => {
   if (!i.diametro && !i.comprimento) return '—';
   if (!i.diametro) return i.comprimento;
-  if (!i.comprimento) {
-    // porca e arruela: medidas da norma (altura/largura; Ø externo/interno/espessura)
-    const d = i.id ? dimensoes(i.id, i.diametro) : undefined;
-    return d ? `${i.diametro} · ${dimTexto(d)}` : i.diametro;
-  }
+  // porca e arruela: só a bitola (as medidas da norma em mm ficam na página do produto)
+  if (!i.comprimento) return i.diametro;
   const metric = i.diametro.startsWith('M') && /^\d+$/.test(i.comprimento);
   return `${i.diametro} × ${i.comprimento}${metric ? ' mm' : ''}`;
 };
