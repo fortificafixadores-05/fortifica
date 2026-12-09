@@ -17,7 +17,7 @@ import {
   WebGLRenderer,
   type Object3D,
 } from 'three';
-import { estudio } from '../three/pecas';
+import { ACAB_3D, estudio } from '../three/pecas';
 import { SPECS, medida, montarPeca, specDe, type Medida, type Spec } from '../three/catalogo3d';
 import { adaptar } from '../three/desempenho';
 import { dimensoes, type Dim } from '../three/dimensoes';
@@ -231,7 +231,7 @@ function peca(canvas: HTMLCanvasElement) {
   const montar = (m: Medida | null, dim?: Dim) => {
     giro.clear();
     const g = new Group();
-    g.add(montarPeca(spec, false, m, dim));
+    g.add(montarPeca(spec, false, m, dim, acabAtual()));
     const sz = centralizar(g);
     giro.add(g);
     g.updateMatrixWorld(true);
@@ -292,6 +292,8 @@ function peca(canvas: HTMLCanvasElement) {
     const fd = new FormData(form);
     return medida(String(fd.get('diametro') || ''), String(fd.get('comprimento') || ''), spec);
   };
+  // material da peça acompanha o acabamento escolhido
+  const acabAtual = () => (form ? ACAB_3D[String(new FormData(form).get('acabamento') || '')] : undefined);
   const dimAtual = () => (form ? dimensoes(canvas.dataset.peca ?? '', String(new FormData(form).get('diametro') || '')) : undefined);
   montar(ler(), dimAtual());
   tamanho = tamanhoAlvo;

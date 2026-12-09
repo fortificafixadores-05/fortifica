@@ -148,32 +148,55 @@ export function texturaZinco(semente = 11) {
   return t;
 }
 
-export type Acabamento = 'zincado' | 'galvanizado' | 'inox' | 'preto';
+export type Acabamento = 'zincado' | 'galvanizado' | 'enegrecido' | 'polido' | 'inox' | 'preto';
+
+/** Acabamento do site (texto da opção) → material da peça 3D. */
+export const ACAB_3D: Record<string, Acabamento> = {
+  'Galvanizado a Fogo': 'galvanizado',
+  'Zincado Branco': 'zincado',
+  Enegrecido: 'enegrecido',
+  Polido: 'polido',
+  'Natural (Polido)': 'polido',
+  'Inox Polido': 'inox',
+};
+
+// Aparência de cada acabamento (pesquisa 09/12 + descrição do Vitor):
+// - galvanizado a fogo: camada grossa de zinco, cinza fosco e manchado (cristais), sem brilho;
+// - zincado branco (eletrolítico): prata claro, levemente azulado, liso e brilhante ("líquido");
+// - enegrecido (óxido negro + óleo): preto uniforme com brilho acetinado de óleo;
+// - polido (aço preto, sem revestimento, oleado): cinza-escuro de aço cru, meio fosco.
+type Visual = { cor: string; rug: number; clear: number; clearRug: number; bump: number; env: number; manchas: 'leve' | 'forte' };
+const VISUAL: Record<Acabamento, Visual> = {
+  galvanizado: { cor: '#a7adb2', rug: 0.82, clear: 0, clearRug: 0.6, bump: 1.4, env: 0.75, manchas: 'forte' },
+  zincado: { cor: '#e3e8ee', rug: 0.18, clear: 0.55, clearRug: 0.12, bump: 0.35, env: 1.0, manchas: 'leve' },
+  enegrecido: { cor: '#1f2124', rug: 0.42, clear: 0.6, clearRug: 0.22, bump: 0.6, env: 0.9, manchas: 'leve' },
+  polido: { cor: '#6b7076', rug: 0.48, clear: 0.15, clearRug: 0.4, bump: 0.8, env: 0.85, manchas: 'forte' },
+  inox: { cor: '#d6dade', rug: 0.4, clear: 0, clearRug: 0.35, bump: 0.4, env: 0.9, manchas: 'leve' },
+  preto: { cor: '#4a4e55', rug: 0.58, clear: 0, clearRug: 0.35, bump: 0.8, env: 0.9, manchas: 'leve' },
+};
+
+let manchasFortes: CanvasTexture | null = null;
+function texturaManchasFortes() {
+  if (!manchasFortes) manchasFortes = texturaZinco(23);
+  return manchasFortes;
+}
 
 export function materialAco(acab: Acabamento = 'zincado', repetir = 1) {
   void repetir;
-  const rug = texturaEscovada();
-  const base: Record<Acabamento, { cor: string; rug: number; clear: number }> = {
-    // acabamento acetinado (fosco leve): rugosidade média e sem verniz, para não parecer líquido
-    zincado: { cor: '#cdd2d8', rug: 0.5, clear: 0 },
-    galvanizado: { cor: '#bcc1c7', rug: 0.62, clear: 0 },
-    inox: { cor: '#d6dade', rug: 0.4, clear: 0 },
-    preto: { cor: '#4a4e55', rug: 0.58, clear: 0 },
-  };
-  const b = base[acab];
+  const b = VISUAL[acab] ?? VISUAL.zincado;
   const m = new MeshPhysicalMaterial({
     color: new Color(b.cor),
     metalness: 1,
     roughness: b.rug,
-    roughnessMap: rug,
+    roughnessMap: texturaEscovada(),
     clearcoat: b.clear,
-    clearcoatRoughness: 0.35,
-    envMapIntensity: 0.9,
+    clearcoatRoughness: b.clearRug,
+    envMapIntensity: b.env,
     side: DoubleSide,
-    // superfície real: tom levemente manchado e grão fino em relevo (sem aspecto de plástico liso)
-    map: texturaManchas(),
+    // superfície real: tom manchado e grão fino em relevo (sem aspecto de plástico liso)
+    map: b.manchas === 'forte' ? texturaManchasFortes() : texturaManchas(),
     bumpMap: texturaGrao(),
-    bumpScale: acab === 'inox' ? 0.4 : acab === 'galvanizado' ? 1.1 : 0.8,
+    bumpScale: b.bump,
   });
   return m;
 }

@@ -1,7 +1,7 @@
 // Gera as variantes do site (bitola × comprimento × acabamento → código) a partir da lista de itens do
 // sistema (ERP), para o site mostrar só o que existe lá e com o código idêntico.
 //
-// Uso: node tools/gerar-variantes-erp.mjs <lista-itens-erp.tsv> [saida-sql]
+// Uso: node tools/gerar-variantes-erp.mjs <lista-itens-erp.tsv> [pasta-do-sql]
 //   - grava src/data/variantes.json (catálogo embutido do site)
 //   - se [saida-sql] for dado, grava o SQL de carga do banco: itens do sistema (catalogo_itens),
 //     código base, opções e variantes de cada produto do site. Esse SQL leva a lista inteira, então
@@ -12,7 +12,7 @@
 // Acabamentos por linha (pedido do Vitor, 09/12), em todas as medidas: enegrecido na linha A325 e no conjunto dela
 // (A194 2H, F436) e na barra B7; polido em A307, DIN 933, nos conjuntos deles (A563, A994, DIN 934, DIN 125) e na
 // barra 1010/20. Bicromatizado não entra no site.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const [, , tsv, saidaSql] = process.argv;
 if (!tsv) {
@@ -128,58 +128,72 @@ console.log(`${novos.length} itens novos (acabamento da linha em medida fora da 
 avisos.forEach((a) => console.warn('aviso:', a));
 
 if (saidaSql) {
+  // O editor de SQL do Supabase falha com arquivo grande ("Unable to reach the server"): a carga sai em partes
+  // pequenas, cada uma independente. saidaSql é uma pasta; rode as partes em ordem (01, 02, ...).
+  mkdirSync(saidaSql, { recursive: true });
   const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
-  const out = [];
-  out.push(`-- Carga gerada por tools/gerar-variantes-erp.mjs em ${new Date().toISOString().slice(0, 10)} a partir da lista do sistema.`);
-  out.push('-- Rode DEPOIS da migração 20261209150000_variantes_no_site.sql. Pode rodar de novo: atualiza sem duplicar.');
-  out.push('begin;');
-  out.push(`create temp table _ctx on commit drop as
-select o.id as organization_id, w.id as wallet_id, coalesce(w.owner_id, m.user_id) as owner_id
-from public.organizations o
-join lateral (select * from public.wallets w where w.organization_id = o.id order by w.created_at limit 1) w on true
-left join lateral (select user_id from public.organization_members m where m.organization_id = o.id and m.role = 'owner' limit 1) m on true
-where exists (select 1 from public.catalogo_produtos p where p.organization_id = o.id)
-limit 1;`);
-  out.push('\n-- 1) Itens do sistema (código e descrição idênticos à lista; preço a preencher no painel)');
-  out.push(`insert into public.catalogo_itens (codigo, descricao, unidade, preco_venda, ativo, wallet_id, organization_id, owner_id)
+  const CTX = `(select o.id as organization_id, w.id as wallet_id, coalesce(w.owner_id, m.user_id) as owner_id
+  from public.organizations o
+  join lateral (select * from public.wallets w where w.organization_id = o.id order by w.created_at limit 1) w on true
+  left join lateral (select user_id from public.organization_members m where m.organization_id = o.id and m.role = 'owner' limit 1) m on true
+  where exists (select 1 from public.catalogo_produtos p where p.organization_id = o.id)
+  limit 1)`;
+  const partes = [];
+  const pedaco = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
+
+  const todos = [...itens, ...novos];
+  for (const bloco of pedaco(todos, 400)) {
+    partes.push(`-- Itens do sistema (código e descrição idênticos à lista; preço a preencher no painel)
+insert into public.catalogo_itens (codigo, descricao, unidade, preco_venda, ativo, wallet_id, organization_id, owner_id)
 select v.codigo, v.descricao, 'PC', 0, true, c.wallet_id, c.organization_id, c.owner_id
-from _ctx c, (values`);
-  out.push([...itens, ...novos].map((i) => `  (${q(i.codigo)}, ${q(i.desc)})`).join(',\n'));
-  out.push(`) as v(codigo, descricao)
+from ${CTX} c, (values
+${bloco.map((i) => `  (${q(i.codigo)}, ${q(i.desc)})`).join(',\n')}
+) as v(codigo, descricao)
 on conflict (wallet_id, codigo) do update set descricao = excluded.descricao, ativo = true, updated_at = now();`);
+  }
 
-  out.push('\n-- 2) Código base dos produtos do site igual ao do sistema');
-  for (const [id, base] of PRODUTOS) out.push(`update public.catalogo_produtos set codigo_base = ${q(base)} where id = ${q(id)};`);
-
-  out.push('\n-- 3) Opções (bitola, comprimento, acabamento) = só o que existe no sistema');
   const ids = Object.keys(variantes).map(q).join(', ');
-  out.push(`delete from public.catalogo_opcoes where produto_id in (${ids});`);
+  const L = ['-- Código base dos produtos do site igual ao do sistema'];
+  for (const [id, base] of PRODUTOS) L.push(`update public.catalogo_produtos set codigo_base = ${q(base)} where id = ${q(id)};`);
+  L.push('\n-- Opções (bitola, comprimento, acabamento) = só o que existe no sistema');
+  L.push(`delete from public.catalogo_opcoes where produto_id in (${ids});`);
   const ops = [];
   for (const [id, l] of Object.entries(variantes)) {
     const uniq = (k) => [...new Set(l.map((v) => v[k]))];
     uniq(0).forEach((v, i) => ops.push(`(${q(id)}, 'bitola', ${q(v)}, ${i})`));
-    const comps = uniq(1).filter(Boolean);
     const mmC = (c) => (/Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
-    comps.sort((a, b) => mmC(a) - mmC(b)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
+    uniq(1).filter(Boolean).sort((a, b) => mmC(a) - mmC(b)).forEach((v, i) => ops.push(`(${q(id)}, 'comprimento', ${q(v)}, ${i})`));
     uniq(2).sort((a, b) => ORDEM_ACAB.indexOf(a) - ORDEM_ACAB.indexOf(b)).forEach((v, i) => ops.push(`(${q(id)}, 'acabamento', ${q(v)}, ${i})`));
   }
-  out.push(`insert into public.catalogo_opcoes (produto_id, tipo, valor, ordem) values\n${ops.join(',\n')}\non conflict (produto_id, tipo, valor) do update set ordem = excluded.ordem;`);
+  L.push(`insert into public.catalogo_opcoes (produto_id, tipo, valor, ordem) values\n${ops.join(',\n')}\non conflict (produto_id, tipo, valor) do update set ordem = excluded.ordem;`);
+  L.push('\n-- Variantes antigas desses produtos saem; as novas entram nas próximas partes');
+  L.push(`delete from public.catalogo_variantes where produto_id in (${ids});`);
+  partes.push(L.join('\n'));
 
-  out.push('\n-- 4) Variantes do site ligadas ao item do sistema');
-  out.push(`delete from public.catalogo_variantes where produto_id in (${ids});`);
   const vs = [];
   for (const [id, l] of Object.entries(variantes)) for (const [b, c, a, cod] of l) vs.push(`(${q(id)}, ${q(b)}, ${q(c)}, ${q(a)}, ${q(cod)})`);
-  out.push(`insert into public.catalogo_variantes (produto_id, bitola, comprimento, acabamento, codigo, ncm, catalogo_item_id)
+  for (const bloco of pedaco(vs, 400)) {
+    partes.push(`-- Variantes do site ligadas ao item do sistema
+insert into public.catalogo_variantes (produto_id, bitola, comprimento, acabamento, codigo, ncm, catalogo_item_id)
 select v.produto_id, v.bitola, v.comprimento, v.acabamento, v.codigo, '73181500', i.id
 from (values
-${vs.join(',\n')}
+${bloco.join(',\n')}
 ) as v(produto_id, bitola, comprimento, acabamento, codigo)
-left join _ctx c on true
+left join ${CTX} c on true
 left join public.catalogo_itens i on i.wallet_id = c.wallet_id and i.codigo = v.codigo
 on conflict (codigo) do update set produto_id = excluded.produto_id, bitola = excluded.bitola, comprimento = excluded.comprimento,
   acabamento = excluded.acabamento, catalogo_item_id = excluded.catalogo_item_id, ativo = true;`);
-  out.push('commit;');
-  out.push('-- conferência: select count(*) from public.catalogo_itens; select produto_id, count(*) from public.catalogo_variantes group by 1 order by 1;');
-  writeFileSync(saidaSql, out.join('\n') + '\n');
-  console.log(`SQL: ${saidaSql} (${itens.length} itens da lista + ${novos.length} novos, ${vs.length} variantes)`);
+  }
+  partes.push(`-- Conferência (só leitura)
+select (select count(*) from public.catalogo_itens) as itens,
+       (select count(*) from public.catalogo_variantes) as variantes,
+       (select count(*) from public.catalogo_variantes where catalogo_item_id is null) as variantes_sem_item;`);
+
+  const total = partes.length;
+  partes.forEach((sql, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    writeFileSync(`${saidaSql}/parte-${n}.sql`,
+      `-- Carga Fortifica, parte ${i + 1} de ${total}. Gerada por tools/gerar-variantes-erp.mjs. Rode depois da migração\n-- 20261209150000_variantes_no_site.sql e na ordem das partes. Pode rodar de novo: atualiza sem duplicar.\n${sql}\n`);
+  });
+  console.log(`SQL: ${saidaSql}/parte-01..${String(total).padStart(2, '0')}.sql (${itens.length} itens da lista + ${novos.length} novos, ${vs.length} variantes)`);
 }

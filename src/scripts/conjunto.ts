@@ -4,7 +4,7 @@
 // Leve: um canvas só, monta quando chega perto da tela e só desenha enquanto algo se move.
 import { ACESFilmicToneMapping, DirectionalLight, Group, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { adaptar } from '../three/desempenho';
-import { arruela, estudio, materialAco, parafuso, porca, type Acabamento } from '../three/pecas';
+import { ACAB_3D, arruela, estudio, materialAco, parafuso, porca } from '../three/pecas';
 import { medida, specDe, type Spec } from '../three/catalogo3d';
 import { dimensoes, mm, type DimArruela, type DimPorca } from '../three/dimensoes';
 import { addItem, flyToCart, productCode, toast } from './cart';
@@ -16,7 +16,7 @@ const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const celular = matchMedia('(max-width: 760px)').matches;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const ACAB: Record<string, Acabamento> = { 'Galvanizado a Fogo': 'galvanizado', 'Zincado Branco': 'zincado', Enegrecido: 'preto', Polido: 'preto', 'Natural (Polido)': 'preto', 'Inox Polido': 'inox' };
+const ACAB = ACAB_3D;
 
 
 const form_ = (r: HTMLElement) => r.querySelector<HTMLFormElement>('form')!;
@@ -78,7 +78,6 @@ function iniciar(raiz: HTMLElement) {
     eixo.clear();
     const matP = materialAco(acab);
     const matA = materialAco(acab);
-    matA.roughness = 0.42;
     const p = parafuso({ comprimento: m.L / d, rosca: (m.rosca ?? m.L) / d, pesado: sPar.pesado, material: matP, leve: true, passo: m.passo / d });
     p.scale.setScalar(d);
     const a = arruela({ material: matA, externo: da.ext / d, interno: da.int / d, espessura: da.esp / d });
