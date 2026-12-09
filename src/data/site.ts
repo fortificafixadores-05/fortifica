@@ -5,7 +5,7 @@ const DEFAULTS = {
     'Fornecedor de fixadores estruturais: parafusos ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, linhas DIN e inox 304.',
   whatsapp: '5511988449534',
   telefone: '(11) 98844-9534',
-  email: 'fortificafixadores@hotmail.com',
+  email: 'vendas@fortificafixadores.com.br',
   instagram: 'https://www.instagram.com/fortificafixadores',
   horario: 'Seg a Sex, 8h às 18h',
 };

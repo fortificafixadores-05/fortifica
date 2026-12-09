@@ -495,7 +495,7 @@ on conflict (id) do update set nome = excluded.nome, parafuso_id = excluded.para
 
 insert into public.site_config (organization_id, chave, valor) select id, 'whatsapp', '5511988449534' from _org on conflict (organization_id, chave) do nothing;
 insert into public.site_config (organization_id, chave, valor) select id, 'telefone', '(11) 98844-9534' from _org on conflict (organization_id, chave) do nothing;
-insert into public.site_config (organization_id, chave, valor) select id, 'email', 'fortificafixadores@hotmail.com' from _org on conflict (organization_id, chave) do nothing;
+insert into public.site_config (organization_id, chave, valor) select id, 'email', 'vendas@fortificafixadores.com.br' from _org on conflict (organization_id, chave) do nothing;
 insert into public.site_config (organization_id, chave, valor) select id, 'instagram', 'https://www.instagram.com/fortificafixadores' from _org on conflict (organization_id, chave) do nothing;
 insert into public.site_config (organization_id, chave, valor) select id, 'horario', 'Seg a Sex, 8h às 18h' from _org on conflict (organization_id, chave) do nothing;
 
