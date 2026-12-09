@@ -9,8 +9,9 @@
 //
 // Regra do código no sistema: base + bitola + comprimento em mm (3 dígitos, polegada arredondada para baixo)
 // + acabamento (GF galvanizado a fogo, ZB zincado branco, EN enegrecido, PO polido; inox sem sufixo).
-// Acabamentos por linha (pedido do Vitor, 09/12): enegrecido só na linha A325 e no conjunto dela (A194 2H, F436);
-// polido só em A307, DIN 933 e nos conjuntos deles (A563, A994, DIN 934, DIN 125). Bicromatizado não entra no site.
+// Acabamentos por linha (pedido do Vitor, 09/12), em todas as medidas: enegrecido na linha A325 e no conjunto dela
+// (A194 2H, F436) e na barra B7; polido em A307, DIN 933, nos conjuntos deles (A563, A994, DIN 934, DIN 125) e na
+// barra 1010/20. Bicromatizado não entra no site.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [, , tsv, saidaSql] = process.argv;
@@ -63,8 +64,8 @@ const PRODUTOS = [
   ['parafuso-inox', 'A307304', /^A307304(\d\d)(\d{3})()$/, 'pol'],
   ['parafuso-din933-5-8', '93358', new RegExp(`^93358M(\\d\\d)(\\d{3})${P}$`), 'met'],
   ['parafuso-din933-8-8', '93388', new RegExp(`^93388M(\\d\\d)(\\d{3})${P}$`), 'met'],
-  ['barra-1020', 'B165', /^B165(\d\d)(1000|3000)(GF|ZB)$/, 'barra'],
-  ['barra-b7', 'B165B7', /^B165B7(\d\d)(1000|3000)(GF|ZB)$/, 'barra'],
+  ['barra-1020', 'B165', /^B165(\d\d)(1000|3000)(GF|ZB|PO)$/, 'barra'],
+  ['barra-b7', 'B165B7', /^B165B7(\d\d)(1000|3000)(GF|ZB|EN)$/, 'barra'],
   ['barra-inox', 'B165304', /^B165304(\d\d)(1000|3000)()$/, 'barra'],
   ['a194-2h', 'A1942H', new RegExp(`^A1942H(\\d\\d)${A}$`), 'pol'],
   ['a563', '563', new RegExp(`^563(\\d\\d)${P}$`), 'pol'],
@@ -79,7 +80,15 @@ const PRODUTOS = [
 
 const variantes = {}; // id → [bitola, comprimento, acabamento, código][]
 const avisos = [];
-const novos = []; // itens que não estão na lista e entram no sistema (enegrecido A325)
+const novos = [];
+// Acabamento que vale para todas as medidas da linha (Vitor, 09/12)
+const TODAS = {
+  'a325-rp': ['EN'], 'a325-rt': ['EN'], 'a194-2h': ['EN'], f436: ['EN'],
+  a307: ['PO'], 'parafuso-din933-5-8': ['PO'], 'parafuso-din933-8-8': ['PO'],
+  a563: ['PO'], 'a994-lisa': ['PO'], 'porca-din934-5-8': ['PO'], 'porca-din934-8-8': ['PO'], 'arruela-din125': ['PO'],
+  'barra-1020': ['PO'], 'barra-b7': ['EN'],
+};
+const DESC_ACAB = { EN: 'ENEG', PO: 'POL' }; // itens que não estão na lista e entram no sistema (enegrecido A325)
 for (const [id, , re, tipo, filtro] of PRODUTOS) {
   const lista = [];
   for (const { codigo, desc } of itens) {
@@ -95,20 +104,18 @@ for (const [id, , re, tipo, filtro] of PRODUTOS) {
   }
   const mmB = (b) => (b.startsWith('M') ? Number(b.slice(1)) : polMm(b));
   const mmC = (c) => (!c ? 0 : /Metro/.test(c) ? parseFloat(c) : /"$/.test(c) ? polMm(c) : Number(c));
-  // Vitor (09/12): na linha A325 o enegrecido vale para todas as medidas. A medida que não tem o EN na lista
-  // ganha o código pela regra do sistema e vira item novo no painel (descrição igual à do irmão, com ENEG).
-  if (id === 'a325-rp' || id === 'a325-rt') {
-    const base = id === 'a325-rp' ? 'A325' : 'A325RI';
+  // Vitor (09/12): o acabamento da linha vale para todas as medidas dela. A medida que não tem esse acabamento
+  // na lista ganha o código pela regra do sistema e vira item novo no painel (descrição do irmão, com o acabamento trocado).
+  for (const ac of TODAS[id] ?? []) {
     const medidas = new Map();
     for (const v of lista) if (!medidas.has(`${v[0]}|${v[1]}`)) medidas.set(`${v[0]}|${v[1]}`, v);
     for (const [chave, v] of medidas) {
-      if (lista.some((x) => `${x[0]}|${x[1]}` === chave && x[2] === 'Enegrecido')) continue;
-      const m = v[3].match(re);
-      const codigo = `${base}${m[1]}${m[2]}EN`;
-      const irmao = itens.find((i) => i.codigo === v[3]);
-      const desc = irmao.desc.replace(/\s+(GF|ZB|FOGO|GF OVER)\s*$/i, '') + ' ENEG';
-      if (!itens.some((i) => i.codigo === codigo)) novos.push({ codigo, desc });
-      lista.push([v[0], v[1], 'Enegrecido', codigo]);
+      if (lista.some((x) => `${x[0]}|${x[1]}` === chave && x[2] === ACAB[ac])) continue;
+      const codigo = v[3].replace(/(GF|ZB|EN|PO)$/, '') + ac;
+      const irmao = itens.find((i) => i.codigo === v[3]) ?? novos.find((i) => i.codigo === v[3]);
+      const desc = irmao.desc.replace(/\s+(GF OVER|GF|ZB|FOGO|BC|BICRO|ENEG|ENG|EN|POLIDO|POL)\s*$/i, '') + ' ' + DESC_ACAB[ac];
+      if (!itens.some((i) => i.codigo === codigo) && !novos.some((i) => i.codigo === codigo)) novos.push({ codigo, desc });
+      lista.push([v[0], v[1], ACAB[ac], codigo]);
     }
   }
   lista.sort((a, b) => mmB(a[0]) - mmB(b[0]) || mmC(a[1]) - mmC(b[1]) || ORDEM_ACAB.indexOf(a[2]) - ORDEM_ACAB.indexOf(b[2]));
@@ -117,7 +124,7 @@ for (const [id, , re, tipo, filtro] of PRODUTOS) {
 
 writeFileSync(new URL('../src/data/variantes.json', import.meta.url), JSON.stringify(variantes) + '\n');
 for (const [id, l] of Object.entries(variantes)) console.log(`${id.padEnd(22)} ${l.length} variantes`);
-console.log(`${novos.length} itens novos (enegrecido A325 fora da lista)`);
+console.log(`${novos.length} itens novos (acabamento da linha em medida fora da lista)`);
 avisos.forEach((a) => console.warn('aviso:', a));
 
 if (saidaSql) {
