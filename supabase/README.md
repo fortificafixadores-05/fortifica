@@ -15,8 +15,13 @@ A cópia tem só a Fortifica: sem planos de assinatura, só níveis de acesso (o
 5. Rode `copia/03_catalogo_carga.sql`: os 18 produtos, os 6 conjuntos e os contatos de hoje.
 6. Na Vercel (projeto `fortifica`), crie as variáveis e faça um novo deploy:
    - `FORTIFICA_SUPABASE_URL` = URL do projeto (Settings → API)
-   - `FORTIFICA_SUPABASE_ANON_KEY` = chave **anon** (nunca a service_role)
+   - `FORTIFICA_SUPABASE_ANON_KEY` = chave **publishable** (`sb_publishable_…`) ou a anon antiga (nunca a secret/service_role)
    O log do build mostra `[banco] 18 produtos e 6 conjuntos carregados`.
+
+## Estado (09/12/2026)
+
+- Projeto `fortifica-gestao` (São Paulo) montado: 01 rodado; empresa criada com 1 dono (o sócio entra depois rodando o 02 de novo com o e-mail dele); catálogo carregado (18 produtos, 6 conjuntos, 5 contatos).
+- Variáveis na Vercel só no Preview da branch `catalogo-banco`. Produção continua lendo o JSON até ser aprovada.
 
 ## Regerar os arquivos
 
