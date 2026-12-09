@@ -11,7 +11,7 @@
 // + acabamento (GF galvanizado a fogo, ZB zincado branco, EN enegrecido, PO polido; inox sem sufixo).
 // Acabamentos por linha (pedido do Vitor, 09/12), em todas as medidas: enegrecido na linha A325 e no conjunto dela
 // (A194 2H, F436) e na barra B7; polido em A307, DIN 933, nos conjuntos deles (A563, A994, DIN 934, DIN 125) e na
-// barra 1010/20. Bicromatizado não entra no site.
+// barra 1010/20; zincado em todas as linhas menos a barra B7 e o inox. Bicromatizado não entra no site.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const [, , tsv, saidaSql] = process.argv;
@@ -83,12 +83,12 @@ const avisos = [];
 const novos = [];
 // Acabamento que vale para todas as medidas da linha (Vitor, 09/12)
 const TODAS = {
-  'a325-rp': ['EN'], 'a325-rt': ['EN'], 'a194-2h': ['EN'], f436: ['EN'],
-  a307: ['PO'], 'parafuso-din933-5-8': ['PO'], 'parafuso-din933-8-8': ['PO'],
-  a563: ['PO'], 'a994-lisa': ['PO'], 'porca-din934-5-8': ['PO'], 'porca-din934-8-8': ['PO'], 'arruela-din125': ['PO'],
-  'barra-1020': ['PO'], 'barra-b7': ['EN'],
+  'a325-rp': ['EN', 'ZB'], 'a325-rt': ['EN', 'ZB'], 'a194-2h': ['EN', 'ZB'], f436: ['EN', 'ZB'],
+  a307: ['PO', 'ZB'], 'parafuso-din933-5-8': ['PO', 'ZB'], 'parafuso-din933-8-8': ['PO', 'ZB'],
+  a563: ['PO', 'ZB'], 'a994-lisa': ['PO', 'ZB'], 'porca-din934-5-8': ['PO', 'ZB'], 'porca-din934-8-8': ['PO', 'ZB'],
+  'arruela-din125': ['PO', 'ZB'], 'barra-1020': ['PO', 'ZB'], 'barra-b7': ['EN'], // Vitor: zincado em todas, menos a B7
 };
-const DESC_ACAB = { EN: 'ENEG', PO: 'POL' }; // itens que não estão na lista e entram no sistema (enegrecido A325)
+const DESC_ACAB = { EN: 'ENEG', PO: 'POL', ZB: 'ZB' }; // itens que não estão na lista e entram no sistema (enegrecido A325)
 for (const [id, , re, tipo, filtro] of PRODUTOS) {
   const lista = [];
   for (const { codigo, desc } of itens) {
