@@ -71,15 +71,18 @@ function base(canvas: HTMLCanvasElement, quente: boolean) {
   return { renderer, scene, camera, medir };
 }
 
-function laco(alvo: Element, quadro: (t: number, dt: number) => void) {
+/** `devagar`: quando devolve true a cena está calma e desenha a 30 quadros (metade do custo). */
+function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: () => boolean) {
   let visivel = false;
   let raf = 0;
   let ant = performance.now();
+  let pular = false;
   const loop = (t: number) => {
+    raf = visivel && !document.hidden ? requestAnimationFrame(loop) : 0;
+    if (devagar?.() && (pular = !pular)) return;
     const dt = Math.min(0.05, (t - ant) / 1000);
     ant = t;
     quadro(t, dt);
-    raf = visivel && !document.hidden ? requestAnimationFrame(loop) : 0;
   };
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
@@ -97,10 +100,15 @@ function laco(alvo: Element, quadro: (t: number, dt: number) => void) {
 }
 
 const mouse = { x: 0, y: 0 };
+let ultimoMovimento = 0;
 addEventListener('pointermove', (e) => {
   mouse.x = e.clientX / innerWidth - 0.5;
   mouse.y = e.clientY / innerHeight - 0.5;
+  ultimoMovimento = performance.now();
 });
+addEventListener('scroll', () => (ultimoMovimento = performance.now()), { passive: true });
+/** Ninguém mexeu no mouse nem rolou a página há meio segundo. */
+const calmo = () => performance.now() - ultimoMovimento > 500;
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -179,7 +187,7 @@ function nuvem(canvas: HTMLCanvasElement) {
     }
     if (!reduz) simular(corpos, dt, limites);
     renderer.render(scene, camera);
-  });
+  }, () => calmo() && !fila.length);
   sec.classList.add('cena-pronta');
 }
 
