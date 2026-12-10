@@ -10,7 +10,7 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
@@ -42,16 +42,21 @@ if (sec) {
   const canvas = sec.querySelector<HTMLCanvasElement>('canvas')!;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const celular = matchMedia('(max-width: 960px)').matches;
+  // aparelho modesto (poucos núcleos ou pouca memória): começa com menos pixels e menos peças soltas
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 4;
   if (!suporta()) sec.classList.add('no-webgl');
-  else iniciar();
+  else {
+    // monta o 3D depois que a página já apareceu: o título e os botões respondem na hora
+    // e a montagem pesada (geometria com rosca, ambiente, sombras) não trava o primeiro toque.
+    const quandoLivre = () =>
+      'requestIdleCallback' in window ? (window as any).requestIdleCallback(iniciar, { timeout: 900 }) : setTimeout(iniciar, 120);
+    if (document.readyState === 'complete') quandoLivre();
+    else addEventListener('load', quandoLivre, { once: true });
+  }
 
   function iniciar() {
     const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-    const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.25 : 1.4), (n) => {
-      // máquina lenta: a sombra para de ser recalculada a cada quadro
-      if (n >= 2) renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = true;
-    });
+    const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? (fraco ? 1.1 : 1.25) : 1.4));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.88;
@@ -63,23 +68,27 @@ if (sec) {
     scene.environment = pmrem.fromScene(estudio(true), 0.02).texture;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
+    // a luz e a estrutura não se mexem e as peças soltas não fazem sombra: o mapa de sombra
+    // só precisa ser refeito quando os parafusos/porcas da montagem andam (rolagem).
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
 
     const camera = new PerspectiveCamera(32, 1, 0.1, 120);
 
     // ---------- materiais: aço pintado (perfis), chapa galvanizada e fixadores zincados
     const rugPerfil = texturaEscovada(21);
     rugPerfil.repeat.set(3, 3);
-    const perfil = new MeshPhysicalMaterial({
+    // perfis e chapa ocupam quase a tela toda: material "Standard" (mesmo metal, sem a camada de
+    // verniz quase invisível do Physical) custa bem menos por pixel na placa de vídeo.
+    const perfil = new MeshStandardMaterial({
       color: '#4a4f57',
       metalness: 0.45,
-      roughness: 0.62,
+      roughness: 0.6,
       roughnessMap: rugPerfil,
       bumpMap: rugPerfil,
       bumpScale: 0.6,
-      clearcoat: 0.15,
-      clearcoatRoughness: 0.6,
     });
-    const chapa = new MeshPhysicalMaterial({
+    const chapa = new MeshStandardMaterial({
       color: '#8b9097',
       metalness: 0.85,
       roughness: 0.42,
@@ -167,7 +176,7 @@ if (sec) {
     const soltas = new Group();
     scene.add(soltas);
     const corpos: Corpo[] = [];
-    const nSoltas = celular ? 5 : 9;
+    const nSoltas = celular ? (fraco ? 4 : 5) : 9;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const tam = new Vector3();
     for (let i = 0; i < nSoltas; i++) {
@@ -254,9 +263,17 @@ if (sec) {
     const v = new Vector3();
 
     let tAnt = 0;
+    let pSombra = -1;
+    // true enquanto a rolagem ou o mouse ainda mexem na cena (aí desenha a 60 quadros)
+    let mexendo = true;
     const quadro = (t: number) => {
       const pAlvo = reduz ? 1 : progresso();
       p += (pAlvo - p) * 0.12;
+      if (Math.abs(p - pSombra) > 0.0005) {
+        renderer.shadowMap.needsUpdate = true;
+        pSombra = p;
+      }
+      mexendo = Math.abs(pAlvo - p) > 0.0005 || Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 0.002;
 
       // montagem
       let prontos = 0;
@@ -315,11 +332,15 @@ if (sec) {
     let visivel = true;
     let raf = 0;
     let tQ = 0;
+    let pular = false;
     const loop = (t: number) => {
-      if (tQ) medir((t - tQ) / 1000);
+      raf = visivel ? requestAnimationFrame(loop) : 0;
+      // parada (ninguém rolando): as peças soltas flutuam devagar, 30 quadros bastam
+      // e liberam metade do processador/GPU do celular.
+      if (!mexendo && (pular = !pular)) return;
+      if (tQ) medir((t - tQ) / 1000 / (mexendo ? 1 : 2));
       tQ = t;
       quadro(t);
-      raf = visivel ? requestAnimationFrame(loop) : 0;
     };
     new IntersectionObserver(([e]) => {
       visivel = e.isIntersecting;

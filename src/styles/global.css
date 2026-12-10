@@ -1583,7 +1583,7 @@ html.cortina-saida .cortina {
 }
 html.cortina-saida .cortina-painel {
   transform: none;
-  transition: transform 0.34s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.22s cubic-bezier(0.76, 0, 0.24, 1);
 }
 html.cortina-saida .cortina-painel img,
 html.cortina-chegada .cortina-painel img {
@@ -1601,14 +1601,14 @@ html.cortina-saida main {
 /* chegando: a página nova começa coberta e a cortina continua subindo */
 html.cortina-chegada .cortina-painel {
   transform: none;
-  animation: cortina-sai 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.04s forwards;
+  animation: cortina-sai 0.38s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
 html.cortina-chegada .cortina-painel::before {
   top: auto;
   bottom: 0;
 }
 html.cortina-chegada main {
-  animation: pagina-entra 0.6s var(--ease) 0.12s both;
+  animation: pagina-entra 0.45s var(--ease) 0.06s both;
 }
 @keyframes cortina-sai {
   to {
