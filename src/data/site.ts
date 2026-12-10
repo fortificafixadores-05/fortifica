@@ -2,7 +2,7 @@ const DEFAULTS = {
   nome: 'Fortifica Fixadores',
   url: 'https://fortificafixadores.com.br',
   descricao:
-    'Fornecedor de fixadores estruturais: parafusos ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, linhas DIN e inox 304.',
+    'Distribuidora de parafusos em São Paulo com envio para todo o Brasil: parafusos ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, linhas DIN e inox 304.',
   whatsapp: '5511988449534',
   telefone: '(11) 98844-9534',
   email: 'vendas@fortificafixadores.com.br',
