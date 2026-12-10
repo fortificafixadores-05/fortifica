@@ -56,7 +56,7 @@ if (sec) {
 
   function iniciar() {
     const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-    const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? (fraco ? 1.1 : 1.25) : 1.4));
+    const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.25 : 1.4));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.88;

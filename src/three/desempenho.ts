@@ -3,7 +3,8 @@
 import type { WebGLRenderer } from 'three';
 
 export function adaptar(renderer: WebGLRenderer, inicio: number, aoBaixar?: (nivel: number) => void) {
-  const niveis = [inicio, Math.max(1, inicio * 0.8), 1, 0.85, 0.7].filter((v, i, a) => a.indexOf(v) === i && v <= inicio);
+  // nunca abaixo de 1 (resolução nativa da tela): abaixo disso a peça fica borrada
+  const niveis = [inicio, Math.max(1, inicio * 0.8), 1].filter((v, i, a) => a.indexOf(v) === i && v <= inicio);
   let nivel = 0;
   let media = 1 / 60;
   let lentos = 0;
@@ -14,9 +15,8 @@ export function adaptar(renderer: WebGLRenderer, inicio: number, aoBaixar?: (niv
     quadros++;
     media += (dt - media) * 0.08;
     if (quadros < 30) return; // espera os shaders compilarem
-    // abaixo de ~50 quadros a rolagem já parece "pesada": baixa a resolução mais cedo
-    lentos = media > 1 / 50 ? lentos + 1 : 0;
-    if (lentos > 30 && nivel < niveis.length - 1) {
+    lentos = media > 1 / 42 ? lentos + 1 : 0;
+    if (lentos > 45 && nivel < niveis.length - 1) {
       nivel++;
       renderer.setPixelRatio(niveis[nivel]);
       const c = renderer.domElement;
