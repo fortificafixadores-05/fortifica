@@ -1,0 +1,36 @@
+---
+// Google Analytics 4 (tag do Google GTM-KC7QHK6H, conta fortificafixadores@gmail.com).
+// Modo de consentimento: nada de cookies até a pessoa aceitar no aviso (AvisoCookies.astro).
+const TAG = 'GTM-KC7QHK6H';
+const ativo = import.meta.env.PROD && !import.meta.env.PUBLIC_SEM_ANALYTICS;
+---
+
+{ativo && (
+  <>
+    <script is:inline define:vars={{ TAG }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = gtag;
+      var escolha = null;
+      try { escolha = localStorage.getItem('fx-cookies'); } catch (e) {}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: escolha === 'sim' ? 'granted' : 'denied',
+        wait_for_update: 500,
+      });
+      gtag('js', new Date());
+      gtag('config', TAG);
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + TAG;
+      document.head.appendChild(s);
+      // clique em qualquer link do WhatsApp da empresa conta como contato
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/55"]');
+        if (a) gtag('event', 'contato_whatsapp', { local: a.className || 'link' });
+      }, true);
+    </script>
+  </>
+)}

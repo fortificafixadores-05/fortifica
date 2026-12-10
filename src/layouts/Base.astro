@@ -4,6 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import Background from '../components/Background.astro';
+import Analytics from '../components/Analytics.astro';
+import AvisoCookies from '../components/AvisoCookies.astro';
 import Icon from '../components/Icon.astro';
 import marca from '../assets/marca-claro.svg';
 import { SITE, waLink } from '../data/site';
@@ -56,6 +58,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <Analytics />
     <script is:inline>
       document.documentElement.classList.add('js');
       try {
@@ -81,6 +84,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <Footer />
     <a class="wa-float" href={waLink()} target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><Icon name="whatsapp" /></a>
     <CartDrawer />
+    <AvisoCookies />
     <script>
       import '../scripts/main';
       import '../scripts/cart';

@@ -439,6 +439,7 @@ import { ACABAMENTOS } from '../data/catalogo';
     const c = validar();
     if (!c) return;
     const items = getItems();
+    (window as any).gtag?.('event', 'generate_lead', { metodo: 'orcamento', itens: items.length });
     const texto = mensagem(c, items);
     const { gerarPdf } = await pdfMod;
     const { blob, nome } = await gerarPdf(c, items, false);

@@ -1,0 +1,63 @@
+---
+// Aviso de cookies: só aparece até a pessoa escolher. Guarda a escolha em localStorage 'fx-cookies'.
+---
+
+<div class="aviso-cookies" data-aviso-cookies hidden role="dialog" aria-live="polite" aria-label="Aviso de cookies">
+  <p>Usamos cookies do Google Analytics para entender como o site é usado e melhorar o atendimento. Nenhum dado é vendido.</p>
+  <div class="aviso-cookies-botoes">
+    <button type="button" class="aviso-cookies-nao" data-cookies="nao">Recusar</button>
+    <button type="button" class="aviso-cookies-sim" data-cookies="sim">Aceitar</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var el = document.querySelector('[data-aviso-cookies]');
+    if (!el || typeof window.gtag !== 'function') return;
+    var escolha = null;
+    try { escolha = localStorage.getItem('fx-cookies'); } catch (e) {}
+    if (escolha) return;
+    el.hidden = false;
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cookies]');
+      if (!b) return;
+      var v = b.getAttribute('data-cookies');
+      try { localStorage.setItem('fx-cookies', v); } catch (err) {}
+      if (v === 'sim') window.gtag('consent', 'update', { analytics_storage: 'granted' });
+      el.hidden = true;
+    });
+  })();
+</script>
+
+<style>
+  .aviso-cookies {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 45;
+    max-width: 380px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: #171717;
+    color: #f2f1ee;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+  }
+  .aviso-cookies[hidden] { display: none; }
+  .aviso-cookies p { margin: 0 0 12px; }
+  .aviso-cookies-botoes { display: flex; gap: 8px; justify-content: flex-end; }
+  .aviso-cookies button {
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid rgba(242, 241, 238, 0.35);
+  }
+  .aviso-cookies-nao { background: transparent; color: #f2f1ee; }
+  .aviso-cookies-sim { background: #f27002; border-color: #f27002; color: #171717; }
+  @media (max-width: 600px) {
+    .aviso-cookies { left: 12px; right: 88px; bottom: 12px; max-width: none; }
+  }
+</style>

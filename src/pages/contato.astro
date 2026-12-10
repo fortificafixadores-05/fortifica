@@ -114,6 +114,7 @@ const canais = [
     err.hidden = true;
     let m = `Olá! Meu nome é ${d.nome}.\n\n${d.msg}\n\n*Telefone:* ${d.telefone}`;
     if (d.email) m += `\n*E-mail:* ${d.email}`;
+    (window as any).gtag?.('event', 'generate_lead', { metodo: 'contato' });
     window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(m)}`, '_blank', 'noopener');
   });
 </script>
