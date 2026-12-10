@@ -1,0 +1,533 @@
+---
+// Página de uma medida (bitola × comprimento) gerada das variantes do sistema.
+import { Image, getImage } from 'astro:assets';
+import Base from '../../../../layouts/Base.astro';
+import Icon from '../../../../components/Icon.astro';
+import { produtoPorId } from '../../../../data/catalogo';
+import { imgProduto } from '../../../../data/imagens';
+import { SITE, waLink } from '../../../../data/site';
+import { MEDIDAS, medidasDo, medidaDe, bitolaMm, compTexto, type Medida } from '../../../../data/medidas';
+import { dimensoes, dimTexto, mm } from '../../../../three/dimensoes';
+import { medida as medidaMm, specDe } from '../../../../three/catalogo3d';
+
+export function getStaticPaths() {
+  return MEDIDAS.map((m) => ({ params: { linha: m.p.linha.slug, produto: m.p.slug, medida: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: Medida };
+const p = m.p;
+const metrico = /^M\d/.test(m.bitola);
+const comp = compTexto(m.comprimento, metrico);
+const bMm = bitolaMm(m.bitola);
+const nome = `${p.titulo} ${m.rotulo}`;
+const thumb = await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' });
+
+// Rosca e comprimento de rosca (parcial: ASME B18.2.6 em polegada; DIN 931/ISO 4014 no métrico)
+const spec = specDe(String(p.image));
+const md = medidaMm(m.bitola, m.comprimento, spec);
+const fios = md && !metrico ? Math.round(25.4 / md.passo) : 0;
+const rosca = !md ? '' : metrico ? `${m.bitola} × ${mm(md.passo)} (passo normal)` : fios ? `${m.bitola}-${fios} UNC (${fios} fios por polegada)` : '';
+const parcial = /rosca parcial/i.test(p.titulo) && md?.rosca !== undefined && md.L !== undefined;
+const dim = dimensoes(p.id, m.bitola) ?? dimensoes(String(p.image), m.bitola);
+
+const acabs = m.variantes.map((v) => v[2]);
+const codigos = m.variantes.map((v) => v[3]);
+const lead =
+  p.productType === 'parafuso' || p.productType === 'barra'
+    ? `${p.linha.singular} ${p.norma ? `${p.norma} ` : ''}na bitola ${m.bitola} (${bMm}) com ${comp.curto}${comp.mm && comp.mm !== comp.curto ? ` (${comp.mm})` : ''} de comprimento. ${acabs.length > 1 ? `Disponível em ${acabs.length} acabamentos` : `Acabamento ${acabs[0].toLowerCase()}`}, cada um com o seu código.`
+    : `${p.linha.singular} ${p.norma ? `${p.norma} ` : ''}para bitola ${m.bitola} (${bMm}).${dim ? ` Medidas pela ${dim.norma}: ${dimTexto(dim)}.` : ''}`;
+
+// Conjunto: peças relacionadas na mesma bitola
+const relacionados = p.relatedProducts.map(produtoPorId).filter((r) => r && r.id !== p.id) as NonNullable<ReturnType<typeof produtoPorId>>[];
+const conjunto = relacionados
+  .map((r) => {
+    if (r.productType === 'porca' || r.productType === 'arruela') {
+      const alvo = medidaDe(r.id, m.bitola);
+      if (!alvo) return null;
+      const d = dimensoes(r.id, m.bitola) ?? dimensoes(String(r.image), m.bitola);
+      return { r, url: alvo.url, rotulo: `${r.titulo} ${m.bitola}`, sub: d ? dimTexto(d) : alvo.variantes.map((v) => v[2]).join(' · ') };
+    }
+    const lista = medidasDo(r.id).filter((x) => x.bitola === m.bitola);
+    if (!lista.length) return null;
+    return { r, url: lista[0].url, rotulo: `${r.titulo} ${m.bitola}`, sub: `${lista.length} comprimento${lista.length > 1 ? 's' : ''}`, lista: lista.slice(0, 14) };
+  })
+  .filter(Boolean) as { r: (typeof relacionados)[number]; url: string; rotulo: string; sub: string; lista?: Medida[] }[];
+
+// Outras medidas do mesmo produto
+const todas = medidasDo(p.id);
+const mesmoDiam = todas.filter((x) => x.bitola === m.bitola && x.slug !== m.slug);
+const outrasBitolas = [...new Set(todas.map((x) => x.bitola))]
+  .filter((b) => b !== m.bitola)
+  .map((b) => todas.find((x) => x.bitola === b && x.comprimento === m.comprimento) ?? todas.find((x) => x.bitola === b)!);
+
+const configurar = `${p.url}?bitola=${encodeURIComponent(m.bitola)}${m.comprimento ? `&comprimento=${encodeURIComponent(m.comprimento)}` : ''}`;
+const msgWa = `Olá! Quero cotar ${nome}${codigos.length ? ` (código ${codigos.join(' / ')})` : ''}.`;
+
+const descricao = `${nome}${comp.mm ? ` (${bMm} × ${comp.mm})` : ` (${bMm})`}${p.norma ? `, ${p.norma}` : ''}. ${acabs.join(', ')}. Código ${codigos[0]}${codigos.length > 1 ? ' e outros' : ''}. Peça seu orçamento.`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: 'Produtos', url: '/produtos/' },
+    { name: p.linha.nome, url: `/produtos/${p.linha.slug}/` },
+    { name: p.titulo, url: p.url },
+    { name: m.rotulo, url: m.url },
+  ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: new URL(x.url, SITE.url).href })),
+};
+---
+
+<Base title={nome} description={descricao} jsonLd={ld}>
+  <section class="md">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Você está em">
+        <a href="/">Início</a><span aria-hidden="true">/</span>
+        <a href="/produtos/">Produtos</a><span aria-hidden="true">/</span>
+        <a href={`/produtos/${p.linha.slug}/`}>{p.linha.nome}</a><span aria-hidden="true">/</span>
+        <a href={p.url}>{p.titulo}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{m.rotulo}</span>
+      </nav>
+
+      <div class="md-grid">
+        <div class="md-media card" data-reveal="scale">
+          <div class="md-glow" aria-hidden="true"></div>
+          <Image src={imgProduto(p.image)} alt={nome} width={560} height={560} loading="eager" data-md-img />
+          <div class="md-selo">
+            <span class="mono">{m.bitola}</span>
+            {m.comprimento && <span class="mono">{comp.curto}</span>}
+          </div>
+          <div class="md-tags">
+            {p.norma && <span class="chip">{p.norma}</span>}
+            <span class="chip chip-neutral">{p.linha.singular}</span>
+          </div>
+        </div>
+
+        <div class="md-info">
+          <span class="eyebrow" data-reveal>{p.linha.nome} · medida</span>
+          <h1 class="md-title" data-split>{p.titulo} <span class="md-medida">{m.rotulo}</span></h1>
+          <p class="lead" data-reveal style="--i:2">{lead}</p>
+
+          <div class="card md-pedido" data-reveal style="--i:3" data-pedido
+            data-id={p.id} data-nome={p.titulo} data-tipo={p.productType} data-url={m.url} data-img={thumb.src}
+            data-diametro={m.bitola} data-comprimento={m.comprimento}>
+            <div class="md-qtd">
+              <label for="qtd">Quantidade (peças)</label>
+              <div class="qty qty-lg">
+                <button type="button" data-q="-1" aria-label="Diminuir">−</button>
+                <input id="qtd" type="number" min="1" value="100" inputmode="numeric" />
+                <button type="button" data-q="1" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+            <ul class="md-acabs">
+              {m.variantes.map((v) => (
+                <li>
+                  <div>
+                    <strong>{v[2]}</strong>
+                    <span class="mono">{v[3]}</span>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-add data-acab={v[2]} data-codigo={v[3]}>
+                    <Icon name="plus" /> Adicionar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div class="md-acoes">
+              <a class="btn btn-ghost" href={waLink(msgWa)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Cotar no WhatsApp</a>
+              <a class="md-link" href={configurar}>Escolher outra medida <Icon name="arrow" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container md-detalhes">
+      <div data-reveal>
+        <h2 class="h3" style="margin-bottom:16px">Ficha da medida</h2>
+        <div class="table-wrap" style="border-radius:16px">
+          <table class="spec-table" style="min-width:0">
+            <tbody>
+              {p.norma && <tr><th>Norma</th><td>{p.norma}</td></tr>}
+              {p.material && <tr><th>Material</th><td>{p.material}</td></tr>}
+              <tr><th>Bitola</th><td>{m.bitola} ({bMm})</td></tr>
+              {rosca && <tr><th>Rosca</th><td>{rosca}</td></tr>}
+              {m.comprimento && <tr><th>Comprimento</th><td>{comp.curto}{comp.mm && comp.mm !== comp.curto ? ` (${comp.mm})` : ''}</td></tr>}
+              {parcial && (
+                <tr>
+                  <th>Rosca × corpo liso</th>
+                  <td>{mm(md!.rosca!)} mm de rosca e {mm(md!.L! - md!.rosca!)} mm de corpo liso ({metrico ? 'DIN 931 / ISO 4014' : 'ASME B18.2.6'})</td>
+                </tr>
+              )}
+              {dim?.tipo === 'porca' && (
+                <>
+                  <tr><th>Altura</th><td>{mm(dim.altura)} mm{dim.pol ? ` (${dim.pol.altura})` : ''}</td></tr>
+                  <tr><th>Chave (entre faces)</th><td>{mm(dim.chave)} mm{dim.pol ? ` (${dim.pol.chave})` : ''}</td></tr>
+                  <tr><th>Entre cantos</th><td>{mm(dim.cantos)} mm</td></tr>
+                  <tr><th>Dimensional</th><td>{dim.norma}</td></tr>
+                </>
+              )}
+              {dim?.tipo === 'arruela' && (
+                <>
+                  <tr><th>Ø externo</th><td>{mm(dim.ext)} mm</td></tr>
+                  <tr><th>Ø interno (furo)</th><td>{mm(dim.int)} mm</td></tr>
+                  <tr><th>Espessura</th><td>{dim.espMin !== undefined ? `${mm(dim.espMin)} a ${mm(dim.espMax!)}` : mm(dim.esp)} mm</td></tr>
+                  <tr><th>Dimensional</th><td>{dim.norma}</td></tr>
+                </>
+              )}
+              <tr><th>Acabamentos</th><td>{acabs.join(' · ')}</td></tr>
+              <tr><th>Código{codigos.length > 1 ? 's' : ''}</th><td class="mono">{codigos.join(' · ')}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;gap:28px;align-content:start;--i:1" data-reveal>
+        <div>
+          <h2 class="h3" style="margin-bottom:12px">Sobre o produto</h2>
+          <p class="muted">{p.longDescription}</p>
+        </div>
+        {p.applicationsList.length > 0 && (
+          <div>
+            <h2 class="h3" style="margin-bottom:12px">Aplicações</h2>
+            <ul class="apps">
+              {p.applicationsList.map((a) => <li><Icon name="check" />{a}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {conjunto.length > 0 && (
+    <section class="section-tight">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:20px">
+          <span class="eyebrow" data-reveal>Monte o conjunto</span>
+          <h2 class="h2" data-split>Na mesma bitola {m.bitola}</h2>
+        </div>
+        <div class="md-conj" data-stagger>
+          {conjunto.map((c) => (
+            <div class="card md-conj-item" data-reveal>
+              <a href={c.url} class="md-conj-top">
+                <Image src={imgProduto(c.r.image)} alt={c.rotulo} width={160} height={160} />
+                <div>
+                  <strong>{c.rotulo}</strong>
+                  <span class="muted">{c.sub}</span>
+                </div>
+              </a>
+              {c.lista && (
+                <div class="md-chips">
+                  {c.lista.map((x) => <a href={x.url} class="md-chip mono">{compTexto(x.comprimento, metrico).curto}</a>)}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight" style="padding-bottom:72px">
+    <div class="container md-outras" data-reveal>
+      {mesmoDiam.length > 0 && (
+        <div>
+          <h2 class="h3">Outros comprimentos em {m.bitola}</h2>
+          <div class="md-chips">
+            {mesmoDiam.map((x) => <a href={x.url} class="md-chip mono">{compTexto(x.comprimento, metrico).curto}</a>)}
+          </div>
+        </div>
+      )}
+      {outrasBitolas.length > 0 && (
+        <div>
+          <h2 class="h3">Outras bitolas</h2>
+          <div class="md-chips">
+            {outrasBitolas.map((x) => <a href={x.url} class="md-chip mono">{x.rotulo}</a>)}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .md {
+    padding-top: calc(var(--header-h) + 28px);
+    padding-bottom: 24px;
+  }
+  .md-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 0.9fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .md-media {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(55% 55% at 50% 45%, rgba(20, 22, 26, 0.08), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(20, 22, 26, 0.035) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(0deg, rgba(20, 22, 26, 0.035) 0 1px, transparent 1px 32px),
+      #ffffff;
+  }
+  .md-glow {
+    position: absolute;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 112, 2, 0.18), transparent 65%);
+    filter: blur(30px);
+  }
+  .md-media :global([data-md-img]) {
+    position: relative;
+    width: 70%;
+    height: auto;
+    filter: drop-shadow(0 30px 30px rgba(20, 22, 26, 0.28));
+    transition: transform 0.25s var(--ease);
+  }
+  .md-selo {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+  }
+  .md-selo span {
+    background: var(--text);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .md-selo span + span {
+    background: var(--orange-2);
+  }
+  .md-tags {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .md-title {
+    margin: 10px 0 14px;
+  }
+  .md-medida {
+    display: block;
+    color: var(--orange-2);
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    margin-top: 6px;
+  }
+  .md-pedido {
+    display: grid;
+    gap: 18px;
+    padding: clamp(18px, 2.4vw, 26px);
+  }
+  .md-qtd {
+    display: grid;
+    gap: 8px;
+  }
+  .md-qtd .qty {
+    justify-self: start;
+  }
+  .md-qtd label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .md-acabs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .md-acabs li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: border-color 0.2s, transform 0.2s var(--ease);
+  }
+  .md-acabs li:hover {
+    border-color: var(--orange-2);
+    transform: translateX(3px);
+  }
+  .md-acabs li div {
+    display: grid;
+    gap: 2px;
+  }
+  .md-acabs li span {
+    font-size: 13px;
+    color: var(--orange-2);
+  }
+  .qty-lg button {
+    width: 44px;
+    height: 46px;
+  }
+  .qty-lg input {
+    width: 90px;
+    height: 46px;
+    font-size: 15px;
+  }
+  .md-acabs .btn {
+    flex: none;
+  }
+  .md-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .md-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .md-link :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .md-detalhes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+  }
+  .apps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .apps li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .apps :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--orange-2);
+    margin-top: 3px;
+    flex: none;
+  }
+  .md-conj {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .md-conj-item {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  .md-conj-top {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    color: inherit;
+  }
+  .md-conj-top :global(img) {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    flex: none;
+    transition: transform 0.3s var(--ease);
+  }
+  .md-conj-top:hover :global(img) {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  .md-conj-top div {
+    display: grid;
+    gap: 4px;
+  }
+  .md-conj-top span {
+    font-size: 13px;
+  }
+  .md-outras {
+    display: grid;
+    gap: 28px;
+  }
+  .md-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .md-chip {
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .md-chip:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
+  @media (max-width: 900px) {
+    .md-grid,
+    .md-detalhes {
+      grid-template-columns: 1fr;
+    }
+    .md-media {
+      position: relative;
+      top: 0;
+      aspect-ratio: 4 / 3;
+    }
+    .md-media :global([data-md-img]) {
+      width: 50%;
+    }
+  }
+</style>
+
+<script>
+  import { addItem, flyToCart, toast } from '../../../../scripts/cart';
+
+  const box = document.querySelector<HTMLElement>('[data-pedido]');
+  if (box) {
+    const d = box.dataset;
+    const qtd = box.querySelector<HTMLInputElement>('#qtd')!;
+    box.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const step = Number(qtd.value) >= 100 ? 50 : 10;
+        qtd.value = String(Math.max(1, (Number(qtd.value) || 0) + Number(b.dataset.q) * step));
+      }),
+    );
+    box.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const n = Math.max(1, Math.round(Number(qtd.value)) || 1);
+        addItem({
+          id: d.id!,
+          nome: d.nome!,
+          tipo: d.tipo!,
+          url: d.url!,
+          img: d.img!,
+          diametro: d.diametro!,
+          comprimento: d.comprimento || '',
+          acabamento: b.dataset.acab!,
+          qtd: n,
+          codigo: b.dataset.codigo!,
+        });
+        flyToCart(document.querySelector('[data-md-img]'), d.img!);
+        toast(`${n} peças adicionadas ao orçamento`);
+      }),
+    );
+  }
+</script>

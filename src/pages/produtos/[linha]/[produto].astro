@@ -6,6 +6,7 @@ import ProductCard from '../../../components/ProductCard.astro';
 import { PRODUTOS, produtoPorId, type ProdutoCompleto } from '../../../data/catalogo';
 import { imgProduto } from '../../../data/imagens';
 import { SITE, waLink } from '../../../data/site';
+import { medidasDo, compTexto } from '../../../data/medidas';
 
 export function getStaticPaths() {
   return PRODUTOS.map((p) => ({ params: { linha: p.linha.slug, produto: p.slug }, props: { p } }));
@@ -26,6 +27,9 @@ const ld = {
   category: p.linha.nome,
   additionalProperty: p.technicalInfo.map((t) => ({ '@type': 'PropertyValue', name: t.label, value: t.value })),
 };
+// Medidas com página própria, agrupadas por bitola
+const medidas = medidasDo(p.id);
+const porBitola = [...new Set(medidas.map((m) => m.bitola))].map((b) => ({ b, itens: medidas.filter((m) => m.bitola === b) }));
 const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
 ---
 
@@ -179,6 +183,33 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       </div>
     </div>
   </section>
+
+  {
+    porBitola.length > 0 && (
+      <section class="section-tight">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:20px">
+            <span class="eyebrow" data-reveal>Todas as medidas</span>
+            <h2 class="h2" data-split>Medidas disponíveis</h2>
+          </div>
+          <div class="medidas" data-reveal>
+            {porBitola.map((g) => (
+              <div class="medidas-linha">
+                <span class="medidas-b mono">{g.b}</span>
+                <div class="medidas-chips">
+                  {g.itens.map((m) => (
+                    <a href={m.url} class="medidas-chip mono" title={`${p.titulo} ${m.rotulo}`}>
+                      {m.comprimento ? compTexto(m.comprimento, /^M\d/.test(m.bitola)).curto : 'Ver medida'}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   {
     relacionados.length > 0 && (
@@ -439,6 +470,45 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     margin-top: 3px;
     flex: none;
   }
+  .medidas {
+    display: grid;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .medidas-linha {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 16px;
+  }
+  .medidas-linha + .medidas-linha {
+    border-top: 1px solid var(--line-2);
+  }
+  .medidas-b {
+    font-weight: 700;
+    color: var(--orange-2);
+  }
+  .medidas-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .medidas-chip {
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .medidas-chip:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
   @media (max-width: 900px) {
     .pdp-grid,
     .pdp-details {
@@ -501,6 +571,22 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       if (nome === 'diametro' || nome === 'comprimento') ajustar();
       refresh();
     });
+    // vindo da página de uma medida: ?bitola=5/8"&comprimento=2"
+    const qs = new URLSearchParams(location.search);
+    const bq = qs.get('bitola');
+    const cq = qs.get('comprimento');
+    if (bq) {
+      const r = [...form.querySelectorAll<HTMLInputElement>('input[name="diametro"]')].find((i) => i.value === bq);
+      if (r) {
+        r.checked = true;
+        r.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    const sel = form.querySelector<HTMLSelectElement>('#comprimento');
+    if (cq && sel && [...sel.options].some((o) => o.value === cq)) {
+      sel.value = cq;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     ajustar();
     refresh();
     form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
