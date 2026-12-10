@@ -6,6 +6,7 @@ import logoClaro from '../assets/logo-claro.svg';
 import { LINHAS } from '../data/catalogo';
 import { imgProduto } from '../data/imagens';
 import { waLink } from '../data/site';
+import { TEM_BLOG } from '../data/blog';
 
 const path = Astro.url.pathname;
 const is = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
@@ -15,6 +16,7 @@ const links = [
 ];
 const after = [
   { href: '/informacoes/', label: 'Informações técnicas' },
+  ...(TEM_BLOG ? [{ href: '/blog/', label: 'Blog' }] : []),
   { href: '/contato/', label: 'Contato' },
 ];
 const { solid = false } = Astro.props;

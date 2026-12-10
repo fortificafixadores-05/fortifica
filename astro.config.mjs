@@ -51,7 +51,32 @@ async function lerPlanilha() {
   }
 }
 
+// Artigos do blog (aba Blog do Fortifica Gestão). Sem banco ou com erro, o blog sai vazio
+// e o link "Blog" some do menu: o resto do site não depende disso.
+async function lerBlog() {
+  // Só para testar o layout no computador: FORTIFICA_BLOG_ARQUIVO=arquivo.json npm run build
+  if (process.env.FORTIFICA_BLOG_ARQUIVO) {
+    const { readFileSync } = await import('node:fs');
+    return JSON.parse(readFileSync(process.env.FORTIFICA_BLOG_ARQUIVO, 'utf8'));
+  }
+  if (!SUPABASE_URL || !SUPABASE_ANON) return [];
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_site?select=*&order=publicado_em.desc`, {
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const posts = await res.json();
+    console.log(`[blog] ${posts.length} artigos publicados.`);
+    return posts;
+  } catch (err) {
+    console.warn(`[blog] Não consegui ler os artigos (${err.message}). Blog sai vazio.`);
+    return [];
+  }
+}
+
 const banco = await lerSupabase();
+const blog = await lerBlog();
 const catalogo = banco.produtos.length ? banco : { ...(await lerPlanilha()), kits: [] };
 
 export default defineConfig({
@@ -66,6 +91,7 @@ export default defineConfig({
       __PLANILHA_CONFIG__: JSON.stringify(catalogo.configuracoes),
       __PLANILHA_URL__: JSON.stringify(PLANILHA_URL),
       __CATALOGO_KITS__: JSON.stringify(catalogo.kits),
+      __BLOG_POSTS__: JSON.stringify(blog),
     },
   },
 });

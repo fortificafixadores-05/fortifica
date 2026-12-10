@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { POSTS } from '../../data/blog';
+---
+
+<Base title="Blog técnico" description="Artigos técnicos sobre fixadores estruturais: normas ASTM e DIN, conjuntos parafuso, porca e arruela, acabamentos e dicas para pedir certo.">
+  <PageHero
+    eyebrow="Blog"
+    title="Fixação explicada."
+    lead="Artigos curtos para escolher, especificar e comprar fixadores sem erro."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Blog' }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      {
+        POSTS.length ? (
+          <div class="posts">
+            {POSTS.map((p) => (
+              <a href={p.url} class="card post-card" data-reveal>
+                <span class="mono meta">{p.data} · {p.leitura} min de leitura</span>
+                <h2 class="h3">{p.titulo}</h2>
+                <p class="muted">{p.resumo}</p>
+                <span class="ler">Ler artigo <Icon name="arrow" /></span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="muted" data-reveal>Os primeiros artigos estão a caminho. Enquanto isso, veja o nosso <a href="/informacoes/">guia técnico</a>.</p>
+        )
+      }
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .post-card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: clamp(22px, 3vw, 30px);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .post-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-2px);
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .ler {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 600;
+    color: var(--orange-2);
+    margin-top: 6px;
+  }
+  .ler :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+</style>
