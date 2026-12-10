@@ -1,33 +1,64 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
 import { POSTS } from '../../data/blog';
+import { imgProduto } from '../../data/imagens';
+const [destaque, ...resto] = POSTS;
 ---
 
 <Base title="Blog técnico" description="Artigos técnicos sobre fixadores estruturais: normas ASTM e DIN, conjuntos parafuso, porca e arruela, acabamentos e dicas para pedir certo.">
   <PageHero
-    eyebrow="Blog"
+    eyebrow="Blog técnico"
     title="Fixação explicada."
     lead="Artigos curtos para escolher, especificar e comprar fixadores sem erro."
+    destaque={destaque?.capa}
     crumbs={[{ href: '/', label: 'Início' }, { label: 'Blog' }]}
   />
 
   <section class="section" style="padding-top:0">
     <div class="container">
       {
-        POSTS.length ? (
-          <div class="posts">
-            {POSTS.map((p) => (
-              <a href={p.url} class="card post-card" data-reveal>
-                <span class="mono meta">{p.data} · {p.leitura} min de leitura</span>
-                <h2 class="h3">{p.titulo}</h2>
-                <p class="muted">{p.resumo}</p>
+        destaque ? (
+          <>
+            <a href={destaque.url} class="card spot post-destaque" data-reveal="scale">
+              <div class="pd-texto">
+                <span class="eyebrow">Mais recente</span>
+                <h2 class="h2">{destaque.titulo}</h2>
+                <p class="muted">{destaque.resumo}</p>
+                <div class="pd-meta">
+                  {destaque.normas.map((n) => <span class="chip">{n}</span>)}
+                  <span class="mono meta">{destaque.leitura} min de leitura</span>
+                </div>
                 <span class="ler">Ler artigo <Icon name="arrow" /></span>
-              </a>
-            ))}
-          </div>
+              </div>
+              <div class="pd-img">
+                <Image src={imgProduto(destaque.capa)} alt="" width={720} height={720} widths={[360, 560, 720]} sizes="(max-width: 860px) 90vw, 40vw" loading="eager" />
+              </div>
+            </a>
+
+            {resto.length > 0 && (
+              <div class="posts">
+                {resto.map((p, i) => (
+                  <a href={p.url} class="card spot post-card" data-reveal style={`--i:${i % 3}`}>
+                    <div class="pc-img">
+                      <Image src={imgProduto(p.capa)} alt="" width={480} height={480} widths={[240, 360, 480]} sizes="(max-width: 700px) 90vw, 30vw" loading="lazy" />
+                    </div>
+                    <div class="pc-texto">
+                      <div class="pd-meta">
+                        {p.normas.slice(0, 2).map((n) => <span class="chip chip-neutral">{n}</span>)}
+                      </div>
+                      <h2 class="h3">{p.titulo}</h2>
+                      <p class="muted">{p.resumo}</p>
+                      <span class="ler">{p.leitura} min · Ler <Icon name="arrow" /></span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+          </>
         ) : (
           <p class="muted" data-reveal>Os primeiros artigos estão a caminho. Enquanto isso, veja o nosso <a href="/informacoes/">guia técnico</a>.</p>
         )
@@ -38,21 +69,74 @@ import { POSTS } from '../../data/blog';
 </Base>
 
 <style>
+  .post-destaque {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: clamp(24px, 4vw, 48px);
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .post-destaque:hover {
+    border-color: var(--orange);
+  }
+  .pd-texto {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .pd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pd-img,
+  .pc-img {
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 40%, #fff, #e6e4de 75%);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .pd-img :global(img),
+  .pc-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .post-destaque:hover .pd-img :global(img),
+  .post-card:hover .pc-img :global(img) {
+    transform: scale(1.06) rotate(-4deg);
+  }
   .posts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 20px;
   }
   .post-card {
     display: grid;
-    gap: 12px;
-    align-content: start;
-    padding: clamp(22px, 3vw, 30px);
-    transition: border-color 0.2s, transform 0.2s;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.25s;
   }
   .post-card:hover {
     border-color: var(--orange);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+  }
+  .pc-img {
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+  }
+  .pc-texto {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 20px 22px 24px;
   }
   .meta {
     font-size: 12px;
@@ -64,10 +148,24 @@ import { POSTS } from '../../data/blog';
     align-items: center;
     font-weight: 600;
     color: var(--orange-2);
-    margin-top: 6px;
+    margin-top: 4px;
   }
   .ler :global(svg) {
     width: 16px;
     height: 16px;
+    transition: transform 0.2s;
+  }
+  a:hover .ler :global(svg) {
+    transform: translateX(4px);
+  }
+  @media (max-width: 860px) {
+    .post-destaque {
+      grid-template-columns: 1fr;
+    }
+    .pd-img {
+      order: -1;
+      max-height: 300px;
+      aspect-ratio: 16 / 10;
+    }
   }
 </style>

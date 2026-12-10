@@ -3,7 +3,7 @@ slug: qual-porca-e-arruela-usar-com-parafuso-a325
 titulo: "Qual porca e arruela usar com parafuso A325"
 resumo: "O conjunto certo para o A325 é porca sextavada pesada A194 2H ou A563 DH e arruela endurecida F436. Veja por quê, as medidas e os erros mais comuns."
 palavra_chave: "porca e arruela para parafuso a325"
-produtos: a325-rp, a194-2h, f436
+produtos: a194-2h, f436, a325-rp
 ---
 O parafuso A325 é forte, mas a ligação só aguenta o que a peça mais fraca aguentar. Por isso, a porca e a arruela precisam ser compatíveis com ele. A combinação mais usada em estrutura metálica é:
 

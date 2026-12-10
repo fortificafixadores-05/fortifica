@@ -1,9 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
 import { POSTS, type Post } from '../../data/blog';
+import { imgProduto } from '../../data/imagens';
 import { SITE } from '../../data/site';
 
 export function getStaticPaths() {
@@ -11,6 +14,8 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props as { p: Post };
 const outros = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3);
+const url = new URL(p.url, SITE.url).href;
+const waShare = `https://wa.me/?text=${encodeURIComponent(`${p.titulo} ${url}`)}`;
 const ld = [
   {
     '@context': 'https://schema.org',
@@ -21,7 +26,7 @@ const ld = [
     dateModified: p.atualizado_em || p.publicado_em,
     author: { '@type': 'Organization', name: SITE.nome, url: SITE.url },
     publisher: { '@type': 'Organization', name: SITE.nome, logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', SITE.url).href } },
-    mainEntityOfPage: new URL(p.url, SITE.url).href,
+    mainEntityOfPage: url,
     inLanguage: 'pt-BR',
   },
   {
@@ -30,68 +35,263 @@ const ld = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Início', item: SITE.url + '/' },
       { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', SITE.url).href },
-      { '@type': 'ListItem', position: 3, name: p.titulo, item: new URL(p.url, SITE.url).href },
+      { '@type': 'ListItem', position: 3, name: p.titulo, item: url },
     ],
   },
 ];
 ---
 
 <Base title={p.titulo} description={p.resumo} jsonLd={ld}>
-  <PageHero eyebrow="Blog" title={p.titulo} crumbs={[{ href: '/', label: 'Início' }, { href: '/blog/', label: 'Blog' }, { label: p.titulo }]}>
-    <p class="mono post-meta" data-reveal>{p.data} · {p.leitura} min de leitura · {p.autor}</p>
+  <div class="progresso" aria-hidden="true"><i data-progresso></i></div>
+
+  <PageHero eyebrow="Blog técnico" title={p.titulo} destaque={p.capa} crumbs={[{ href: '/', label: 'Início' }, { href: '/blog/', label: 'Blog' }, { label: 'Artigo' }]}>
+    <p class="lead post-lead" data-reveal style="--i:2">{p.resumo}</p>
+    <div class="post-meta" data-reveal style="--i:3">
+      <span class="mono"><Icon name="clock" /> {p.leitura} min de leitura</span>
+      <span class="mono">{p.data}</span>
+      {p.normas.map((n) => <span class="chip">{n}</span>)}
+    </div>
   </PageHero>
 
   <section class="section" style="padding-top:0">
-    <div class="container">
-      <article class="card prosa" data-reveal set:html={p.html} />
-
-      {
-        p.itens.length > 0 && (
-          <div class="indicados">
-            <span class="eyebrow">Produtos citados neste artigo</span>
-            <div class="indicados-grid">
-              {p.itens.map((it) => <ProductCard p={it} vt={false} />)}
-            </div>
+    <div class="container post-grid">
+      <aside class="post-lado">
+        {
+          p.toc.length > 1 && (
+            <nav class="post-toc" aria-label="Neste artigo" data-toc>
+              <span class="eyebrow" style="font-size:11px">Neste artigo</span>
+              {p.toc.map((t, i) => (
+                <a href={`#${t.id}`} data-toc-link={t.id}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                  {t.t}
+                </a>
+              ))}
+            </nav>
+          )
+        }
+        <div class="compartilhar">
+          <span class="eyebrow" style="font-size:11px">Compartilhar</span>
+          <div>
+            <a class="btn btn-ghost btn-sm" href={waShare} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+            <button type="button" class="btn btn-ghost btn-sm" data-copiar={url}>Copiar link</button>
           </div>
-        )
-      }
+        </div>
+      </aside>
 
-      {
-        outros.length > 0 && (
-          <nav class="outros" aria-label="Outros artigos">
-            <span class="eyebrow">Leia também</span>
-            {outros.map((o) => <a href={o.url}>{o.titulo}</a>)}
-          </nav>
-        )
-      }
+      <div class="post-corpo">
+        <article class="card prosa" data-reveal set:html={p.html} />
+
+        {
+          p.itens.length > 0 && (
+            <div class="indicados">
+              <div class="bloco-head">
+                <span class="eyebrow">Peças deste artigo</span>
+                <h2 class="h3">Monte o conjunto e peça o orçamento.</h2>
+              </div>
+              <div class="indicados-grid">
+                {p.itens.map((it) => <ProductCard p={it} vt={false} />)}
+              </div>
+            </div>
+          )
+        }
+      </div>
     </div>
   </section>
+
+  {
+    outros.length > 0 && (
+      <section class="section-tight">
+        <div class="container">
+          <div class="bloco-head">
+            <span class="eyebrow">Leia também</span>
+          </div>
+          <div class="outros">
+            {outros.map((o, i) => (
+              <a href={o.url} class="card spot outro" data-reveal style={`--i:${i}`}>
+                <div class="outro-img">
+                  <Image src={imgProduto(o.capa)} alt="" width={240} height={240} widths={[160, 240]} sizes="120px" loading="lazy" />
+                </div>
+                <div>
+                  <span class="mono meta">{o.leitura} min</span>
+                  <strong>{o.titulo}</strong>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
   <CtaBand title="Quer ajuda para especificar?" text="Mande o seu projeto ou a sua lista pelo WhatsApp. A equipe técnica ajuda a escolher o conjunto certo." />
 </Base>
 
+<script>
+  // Barra de leitura
+  const barra = document.querySelector<HTMLElement>('[data-progresso]');
+  const artigo = document.querySelector<HTMLElement>('.prosa');
+  if (barra && artigo) {
+    let pendente = false;
+    const atualizar = () => {
+      pendente = false;
+      const r = artigo.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      const feito = Math.min(1, Math.max(0, (window.innerHeight * 0.4 - r.top) / Math.max(1, total)));
+      barra.style.transform = `scaleX(${feito})`;
+    };
+    addEventListener('scroll', () => { if (!pendente) { pendente = true; requestAnimationFrame(atualizar); } }, { passive: true });
+    atualizar();
+  }
+
+  // Índice acompanha a seção que está na tela
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((a) => [a.dataset.tocLink!, a]));
+  if (links.size) {
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('ativo'));
+          links.get(e.target.id)?.classList.add('ativo');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    links.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
+  }
+
+  // Copiar link
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copiar!);
+        const antes = b.textContent;
+        b.textContent = 'Link copiado';
+        setTimeout(() => (b.textContent = antes), 1800);
+      } catch {}
+    });
+  });
+</script>
+
 <style>
+  .progresso {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .progresso i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), #ffb066);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .post-lead {
+    max-width: 46ch;
+  }
   .post-meta {
+    max-width: 560px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    margin-top: 18px;
     font-size: 13px;
-    opacity: 0.75;
-    margin-top: 12px;
+    opacity: 0.85;
+  }
+  .post-meta span.mono {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .post-meta :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+  .post-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .post-lado {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: grid;
+    gap: 28px;
+  }
+  .post-toc {
+    display: grid;
+    gap: 2px;
+  }
+  .post-toc .eyebrow {
+    margin-bottom: 10px;
+  }
+  .post-toc a {
+    display: flex;
+    gap: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--muted);
+    border-left: 2px solid var(--line-2);
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .post-toc a span {
+    font-size: 11px;
+    color: var(--dim);
+    padding-top: 2px;
+  }
+  .post-toc a:hover,
+  .post-toc a.ativo {
+    color: var(--ink, #14161a);
+    border-left-color: var(--orange);
+    background: rgba(242, 112, 2, 0.06);
+  }
+  .compartilhar {
+    display: grid;
+    gap: 10px;
+  }
+  .compartilhar div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .post-corpo {
+    display: grid;
+    gap: 48px;
+    min-width: 0;
   }
   .prosa {
     max-width: 780px;
-    margin-inline: auto;
-    padding: clamp(24px, 4vw, 48px);
+    padding: clamp(24px, 4vw, 52px);
     font-size: 17px;
-    line-height: 1.7;
+    line-height: 1.75;
     color: #2b3036;
+  }
+  .prosa :global(> p:first-child) {
+    font-size: 19px;
+    line-height: 1.6;
+    color: #1d2126;
   }
   .prosa :global(h2) {
     font-family: var(--font-display);
     font-size: clamp(22px, 2.4vw, 28px);
     line-height: 1.2;
-    margin: 1.8em 0 0.6em;
-    color: var(--ink, #14161a);
+    margin: 2em 0 0.7em;
+    color: #14161a;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+    display: flex;
+    gap: 12px;
+    align-items: center;
   }
-  .prosa :global(h2:first-child) {
-    margin-top: 0;
+  .prosa :global(h2)::before {
+    content: '';
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--orange);
+    flex: none;
   }
   .prosa :global(h3) {
     font-size: 19px;
@@ -102,78 +302,173 @@ const ld = [
   .prosa :global(ol) {
     margin: 0 0 1em;
   }
-  .prosa :global(ul),
+  .prosa :global(ul) {
+    list-style: none;
+    padding-left: 0;
+  }
+  .prosa :global(ul li) {
+    position: relative;
+    padding-left: 22px;
+  }
+  .prosa :global(ul li)::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.72em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--orange);
+    transform: rotate(45deg);
+  }
   .prosa :global(ol) {
     padding-left: 1.3em;
   }
+  .prosa :global(ol li)::marker {
+    color: var(--orange-2);
+    font-weight: 700;
+  }
   .prosa :global(li) {
-    margin-bottom: 0.35em;
+    margin-bottom: 0.45em;
+  }
+  .prosa :global(strong) {
+    color: #14161a;
   }
   .prosa :global(a) {
     color: var(--orange-2);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  .prosa :global(.tabela) {
+    overflow-x: auto;
+    margin: 1.4em 0 1.8em;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
   .prosa :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 1.2em 0 1.6em;
     font-size: 15px;
-    display: block;
-    overflow-x: auto;
+    line-height: 1.45;
   }
   .prosa :global(th),
   .prosa :global(td) {
     text-align: left;
-    padding: 10px 12px;
+    padding: 12px 14px;
     border-bottom: 1px solid var(--line);
     vertical-align: top;
   }
+  .prosa :global(tr:last-child td) {
+    border-bottom: 0;
+  }
   .prosa :global(th) {
     font-weight: 600;
-    background: rgba(20, 22, 26, 0.04);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #1b1e23;
+  }
+  .prosa :global(tbody tr) {
+    transition: background 0.15s;
+  }
+  .prosa :global(tbody tr:hover) {
+    background: rgba(242, 112, 2, 0.07);
+  }
+  .prosa :global(td:first-child) {
+    font-weight: 600;
+    color: #14161a;
   }
   .prosa :global(blockquote) {
-    margin: 1.4em 0;
-    padding: 14px 18px;
+    margin: 1.6em 0;
+    padding: 16px 20px;
     border-left: 3px solid var(--orange);
-    background: rgba(242, 112, 2, 0.06);
-    border-radius: 0 12px 12px 0;
+    background: rgba(242, 112, 2, 0.07);
+    border-radius: 0 14px 14px 0;
+    font-size: 15.5px;
   }
   .prosa :global(blockquote p:last-child) {
     margin-bottom: 0;
+  }
+  .bloco-head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .indicados {
+    max-width: 780px;
+  }
+  .indicados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .outros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .outro {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 14px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .outro:hover {
+    border-color: var(--orange);
+    transform: translateY(-2px);
+  }
+  .outro-img {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 40%, #fff, #e9e7e2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .outro-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .outro strong {
+    display: block;
+    line-height: 1.3;
+    margin-top: 4px;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--dim);
+  }
+  @media (max-width: 960px) {
+    .post-grid {
+      grid-template-columns: 1fr;
+    }
+    .post-lado {
+      position: static;
+      order: 2;
+    }
+    .post-toc {
+      display: none;
+    }
   }
   @media (max-width: 600px) {
     .prosa {
       padding: 22px 18px;
       font-size: 16px;
     }
+    .prosa :global(> p:first-child) {
+      font-size: 17px;
+    }
     .prosa :global(table) {
       font-size: 13.5px;
     }
     .prosa :global(th),
     .prosa :global(td) {
-      padding: 8px 6px;
+      padding: 9px 10px;
     }
-  }
-  .indicados,
-  .outros {
-    max-width: 780px;
-    margin: 40px auto 0;
-    display: grid;
-    gap: 16px;
-  }
-  .indicados-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-  }
-  .outros a {
-    font-weight: 600;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .outros a:hover {
-    color: var(--orange-2);
   }
 </style>
