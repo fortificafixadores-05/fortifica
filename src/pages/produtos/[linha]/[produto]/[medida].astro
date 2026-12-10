@@ -20,6 +20,9 @@ const metrico = /^M\d/.test(m.bitola);
 const comp = compTexto(m.comprimento, metrico);
 const bMm = bitolaMm(m.bitola);
 const nome = `${p.titulo} ${m.rotulo}`;
+// No título da aba, a medida vai como as pessoas digitam no Google: sem aspas e com "x" (5/8 x 2)
+const rotuloBusca = m.rotulo.replace(/"/g, '').replace(/\s*×\s*/g, ' x ');
+const tituloBusca = `${p.titulo} ${rotuloBusca}`;
 const thumb = await getImage({ src: imgProduto(p.image), width: 128, height: 128, format: 'webp' });
 
 // Rosca e comprimento de rosca (parcial: ASME B18.2.6 em polegada; DIN 931/ISO 4014 no métrico)
@@ -32,6 +35,8 @@ const dim = dimensoes(p.id, m.bitola) ?? dimensoes(String(p.image), m.bitola);
 
 const kg = pesoPeca(p.id, p.productType, m.bitola, m.comprimento);
 const pesoTxt = pesoTexto(kg, p.productType);
+// Peças por kg: é como compradores pedem porca e arruela ("quantidade por kg")
+const porKg = kg && p.productType !== 'barra' ? Math.round(1 / kg) : 0;
 const acabs = m.variantes.map((v) => v[2]);
 const codigos = m.variantes.map((v) => v[3]);
 const lead =
@@ -78,7 +83,7 @@ const ld = {
 };
 ---
 
-<Base title={nome} description={descricao} jsonLd={ld}>
+<Base title={tituloBusca} description={descricao} jsonLd={ld}>
   <section class="md">
     <div class="container">
       <nav class="breadcrumb" aria-label="Você está em">
@@ -177,7 +182,7 @@ const ld = {
                   <tr><th>Dimensional</th><td>{dim.norma}</td></tr>
                 </>
               )}
-              {pesoTxt && <tr><th>Peso aproximado</th><td>{pesoTxt}<br /><small class="muted">pelas medidas da norma, aço sem acabamento</small></td></tr>}
+              {pesoTxt && <tr><th>Peso aproximado</th><td>{pesoTxt}{porKg >= 5 && <><br />cerca de {porKg.toLocaleString('pt-BR')} peças por kg</>}<br /><small class="muted">pelas medidas da norma, aço sem acabamento</small></td></tr>}
               <tr><th>Acabamentos</th><td>{acabs.join(' · ')}</td></tr>
               <tr><th>Código{codigos.length > 1 ? 's' : ''}</th><td class="mono">{codigos.join(' · ')}</td></tr>
             </tbody>
