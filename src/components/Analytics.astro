@@ -22,10 +22,21 @@ const ativo = import.meta.env.PROD && !import.meta.env.PUBLIC_SEM_ANALYTICS;
       });
       gtag('js', new Date());
       gtag('config', TAG);
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + TAG;
-      document.head.appendChild(s);
+      // a biblioteca do Google (~180 KB) só baixa depois que a página carregou e o navegador
+      // ficou livre: não disputa banda nem processador com o site. Os eventos ficam na fila
+      // (dataLayer) e são enviados quando ela chega.
+      var carregar = function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + TAG;
+        document.head.appendChild(s);
+      };
+      var depois = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(carregar, { timeout: 3000 });
+        else setTimeout(carregar, 1500);
+      };
+      if (document.readyState === 'complete') depois();
+      else addEventListener('load', depois, { once: true });
       // clique em qualquer link do WhatsApp da empresa conta como contato
       document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/55"]');

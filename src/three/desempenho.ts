@@ -3,7 +3,8 @@
 import type { WebGLRenderer } from 'three';
 
 export function adaptar(renderer: WebGLRenderer, inicio: number, aoBaixar?: (nivel: number) => void) {
-  const niveis = [inicio, Math.max(1, inicio * 0.8), 1, 0.85, 0.7].filter((v, i, a) => a.indexOf(v) === i && v <= inicio);
+  // nunca abaixo de 1 (resolução nativa da tela): abaixo disso a peça fica borrada
+  const niveis = [inicio, Math.max(1, inicio * 0.8), 1].filter((v, i, a) => a.indexOf(v) === i && v <= inicio);
   let nivel = 0;
   let media = 1 / 60;
   let lentos = 0;
