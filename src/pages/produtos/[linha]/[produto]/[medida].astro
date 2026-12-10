@@ -9,6 +9,7 @@ import { SITE, waLink } from '../../../../data/site';
 import { MEDIDAS, medidasDo, medidaDe, bitolaMm, compTexto, type Medida } from '../../../../data/medidas';
 import { dimensoes, dimTexto, mm } from '../../../../three/dimensoes';
 import { medida as medidaMm, specDe } from '../../../../three/catalogo3d';
+import { pesoPeca, pesoTexto } from '../../../../data/peso';
 
 export function getStaticPaths() {
   return MEDIDAS.map((m) => ({ params: { linha: m.p.linha.slug, produto: m.p.slug, medida: m.slug }, props: { m } }));
@@ -29,6 +30,8 @@ const rosca = !md ? '' : metrico ? `${m.bitola} × ${mm(md.passo)} (passo normal
 const parcial = /rosca parcial/i.test(p.titulo) && md?.rosca !== undefined && md.L !== undefined;
 const dim = dimensoes(p.id, m.bitola) ?? dimensoes(String(p.image), m.bitola);
 
+const kg = pesoPeca(p.id, p.productType, m.bitola, m.comprimento);
+const pesoTxt = pesoTexto(kg, p.productType);
 const acabs = m.variantes.map((v) => v[2]);
 const codigos = m.variantes.map((v) => v[3]);
 const lead =
@@ -107,7 +110,7 @@ const ld = {
 
           <div class="card md-pedido" data-reveal style="--i:3" data-pedido
             data-id={p.id} data-nome={p.titulo} data-tipo={p.productType} data-url={m.url} data-img={thumb.src}
-            data-diametro={m.bitola} data-comprimento={m.comprimento}>
+            data-diametro={m.bitola} data-comprimento={m.comprimento} data-kg={kg ?? ''}>
             <div class="md-qtd">
               <label for="qtd">Quantidade (peças)</label>
               <div class="qty qty-lg">
@@ -115,6 +118,7 @@ const ld = {
                 <input id="qtd" type="number" min="1" value="100" inputmode="numeric" />
                 <button type="button" data-q="1" aria-label="Aumentar">+</button>
               </div>
+              {kg !== undefined && <p class="md-peso"><Icon name="box" /> <span data-peso-total></span></p>}
             </div>
             <ul class="md-acabs">
               {m.variantes.map((v) => (
@@ -173,6 +177,7 @@ const ld = {
                   <tr><th>Dimensional</th><td>{dim.norma}</td></tr>
                 </>
               )}
+              {pesoTxt && <tr><th>Peso aproximado</th><td>{pesoTxt}<br /><small class="muted">pelas medidas da norma, aço sem acabamento</small></td></tr>}
               <tr><th>Acabamentos</th><td>{acabs.join(' · ')}</td></tr>
               <tr><th>Código{codigos.length > 1 ? 's' : ''}</th><td class="mono">{codigos.join(' · ')}</td></tr>
             </tbody>
@@ -334,6 +339,19 @@ const ld = {
   }
   .md-qtd .qty {
     justify-self: start;
+  }
+  .md-peso {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .md-peso :global(svg) {
+    width: 15px;
+    height: 15px;
+    color: var(--orange-2);
   }
   .md-qtd label {
     font-size: 13px;
@@ -499,15 +517,26 @@ const ld = {
 
 <script>
   import { addItem, flyToCart, toast } from '../../../../scripts/cart';
+  import { kgTexto } from '../../../../data/peso';
 
   const box = document.querySelector<HTMLElement>('[data-pedido]');
   if (box) {
     const d = box.dataset;
     const qtd = box.querySelector<HTMLInputElement>('#qtd')!;
+    const pesoEl = box.querySelector<HTMLElement>('[data-peso-total]');
+    const kg = Number(d.kg);
+    const pesar = () => {
+      if (!pesoEl || !kg) return;
+      const n = Math.max(1, Math.round(Number(qtd.value)) || 1);
+      pesoEl.textContent = `${n.toLocaleString('pt-BR')} ${d.tipo === 'barra' ? (n > 1 ? 'barras' : 'barra') : n > 1 ? 'peças' : 'peça'} ≈ ${kgTexto(kg * n)}`;
+    };
+    qtd.addEventListener('input', pesar);
+    pesar();
     box.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
       b.addEventListener('click', () => {
         const step = Number(qtd.value) >= 100 ? 50 : 10;
         qtd.value = String(Math.max(1, (Number(qtd.value) || 0) + Number(b.dataset.q) * step));
+        pesar();
       }),
     );
     box.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) =>

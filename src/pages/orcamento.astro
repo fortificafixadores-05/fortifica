@@ -33,6 +33,7 @@ import { ACABAMENTOS } from '../data/catalogo';
           <p>Nenhum item ainda. Escolha os produtos no catálogo ou monte um descritivo próprio logo abaixo.</p>
           <a href="/produtos/" class="btn btn-primary btn-sm">Ir para o catálogo <Icon name="arrow" /></a>
         </div>
+        <p class="q-peso" data-q-peso hidden></p>
         <a href="/produtos/" class="link-arrow add-more" data-q-more hidden><Icon name="plus" /> Adicionar mais itens</a>
 
         <details class="q-esp" data-q-esp>
@@ -98,6 +99,25 @@ import { ACABAMENTOS } from '../data/catalogo';
   .q-form {
     position: sticky;
     top: calc(var(--header-h) + 16px);
+  }
+  .q-peso {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--orange-soft);
+    font-size: 14px;
+  }
+  .q-peso :global(span) {
+    font-size: 12.5px;
+    color: var(--dim);
+  }
+  .q-table :global(.q-kg) {
+    display: block;
+    font-size: 11.5px;
+    color: var(--dim);
+    margin-top: 2px;
   }
   .q-list-head {
     display: flex;
@@ -263,7 +283,8 @@ import { ACABAMENTOS } from '../data/catalogo';
 </style>
 
 <script>
-  import { abrevAcab, addItem, getItems, setQty, removeItem, clearItems, medida, toast, type Item } from '../scripts/cart';
+  import { abrevAcab, addItem, getItems, setQty, removeItem, clearItems, medida, pesoItem, pesoTotal, toast, type Item } from '../scripts/cart';
+  import { kgTexto } from '../data/peso';
   import { SITE } from '../data/site';
   import '../scripts/selecao';
 
@@ -291,13 +312,17 @@ import { ACABAMENTOS } from '../data/catalogo';
       .map(
         (i) => `<tr data-key="${esc(i.key)}">
           <td><div class="q-prod"><img src="${esc(i.img)}" alt="" width="48" height="48"><span>${i.url && i.url !== '#' ? `<a href="${esc(i.url)}">${esc(i.nome)}</a>` : `<strong>${esc(i.nome)}</strong>`}${i.obs ? `<em class="q-obs">${esc(i.obs)}</em>` : ''}<small>${esc(i.codigo)}</small></span></div></td>
-          <td data-l="Medida" class="q-medida">${esc(medida(i))}</td>
+          <td data-l="Medida" class="q-medida">${esc(medida(i))}${(() => { const kg = pesoItem(i); return kg === undefined ? '' : `<small class="q-kg">≈ ${kgTexto(kg)}</small>`; })()}</td>
           <td data-l="Acabamento" style="font-family:var(--font-body)" title="${esc(i.acabamento)}">${esc(abrevAcab(i.acabamento) || '—')}</td>
           <td><div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" min="1" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div></td>
           <td><button type="button" class="q-remove" data-a="rm" aria-label="Remover item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
         </tr>`,
       )
       .join('');
+    const peso = document.querySelector<HTMLElement>('[data-q-peso]')!;
+    const t = pesoTotal(items);
+    peso.hidden = !(t.kg > 0);
+    peso.innerHTML = t.kg > 0 ? `<strong>Peso aproximado: ${kgTexto(t.kg)}</strong><span>Calculado pelas medidas da norma, aço sem acabamento${t.sem ? `. ${t.sem} item(ns) sem peso calculado` : ''}.</span>` : '';
   }
   body.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
@@ -389,8 +414,11 @@ import { ACABAMENTOS } from '../data/catalogo';
     if (c.endereco) m += `*Endereço:* ${c.endereco}\n`;
     m += '\n*Itens Solicitados:*\n';
     items.forEach((i, n) => {
-      m += `${n + 1}. *${i.nome}*\n${i.obs ? `   - Descritivo: ${i.obs}\n` : ''}   - Medida: ${medida(i)}\n   - Acab.: ${i.acabamento || '—'}, Qtd: ${i.qtd}\n   - Código: ${i.codigo}\n`;
+        const kg = pesoItem(i);
+      m += `${n + 1}. *${i.nome}*\n${i.obs ? `   - Descritivo: ${i.obs}\n` : ''}   - Medida: ${medida(i)}\n   - Acab.: ${i.acabamento || '—'}, Qtd: ${i.qtd}\n   - Código: ${i.codigo}\n${kg !== undefined ? `   - Peso aprox.: ${kgTexto(kg)}\n` : ''}`;
     });
+    const tot = pesoTotal(items);
+    if (tot.kg > 0) m += `\n*Peso aproximado:* ${kgTexto(tot.kg)}\n`;
     if (c.obs) m += `\n*Observações:*\n${c.obs}`;
     return m;
   }

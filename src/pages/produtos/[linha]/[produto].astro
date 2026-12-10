@@ -141,6 +141,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
               <div class="code">
                 <span class="muted" style="font-size:12px">Código</span>
                 <strong class="mono" data-code>—</strong>
+                <span class="peso-linha" data-peso></span>
               </div>
             </div>
 
@@ -434,6 +435,11 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     display: grid;
     text-align: right;
   }
+  .peso-linha {
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
   .code strong {
     font-size: 15px;
     color: var(--orange-2);
@@ -529,6 +535,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     import '../../../scripts/cena3d';
   import '../../../scripts/selecao';
   import { addItem, productCode, flyToCart, toast } from '../../../scripts/cart';
+  import { pesoPeca, kgTexto } from '../../../data/peso';
 
   // cotas só quando o visitante pede
   const btMedidas = document.querySelector<HTMLButtonElement>('[data-mostrar-medidas]');
@@ -562,9 +569,15 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
         acabamento: String(fd.get('acabamento') || ''),
       };
     };
+    const pesoEl = form.querySelector<HTMLElement>('[data-peso]');
     const refresh = () => {
       const v = val();
       codeEl.textContent = productCode(def, v.diametro, v.comprimento, v.acabamento);
+      if (pesoEl) {
+        const kg = pesoPeca(d.id!, d.tipo!, v.diametro, v.comprimento);
+        const n = Math.max(1, Math.round(Number(qtd.value)) || 1);
+        pesoEl.textContent = kg === undefined ? '' : `≈ ${kgTexto(kg * n)} (${n.toLocaleString('pt-BR')} ${d.tipo === 'barra' ? 'barras' : 'pç'})`;
+      }
     };
     form.addEventListener('change', (e) => {
       const nome = (e.target as HTMLElement).getAttribute('name');
@@ -593,8 +606,10 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       b.addEventListener('click', () => {
         const step = Number(qtd.value) >= 100 ? 50 : 10;
         qtd.value = String(Math.max(1, (Number(qtd.value) || 0) + Number(b.dataset.q) * step));
+        refresh();
       }),
     );
+    qtd.addEventListener('input', refresh);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = val();

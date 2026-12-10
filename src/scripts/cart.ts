@@ -1,4 +1,5 @@
 // Orçamento: guardado no navegador, compartilhado por todas as páginas.
+import { pesoPeca } from '../data/peso';
 export type Item = {
   key: string;
   id: string;
@@ -102,6 +103,18 @@ export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string
   const metric = i.diametro.startsWith('M') && /^\d+$/.test(i.comprimento);
   return `${i.diametro} × ${i.comprimento}${metric ? ' mm' : ''}`;
 };
+
+/** Peso aproximado do item (todas as peças), em kg; undefined se a norma do cadastro não define. */
+export const pesoItem = (i: Pick<Item, 'id' | 'tipo' | 'diametro' | 'comprimento' | 'qtd'>) => {
+  const kg = pesoPeca(i.id, i.tipo, i.diametro, i.comprimento);
+  return kg === undefined ? undefined : kg * i.qtd;
+};
+/** Soma dos pesos conhecidos e quantos itens ficaram sem peso. */
+export const pesoTotal = (items: Item[]) =>
+  items.reduce((t, i) => {
+    const kg = pesoItem(i);
+    return kg === undefined ? { ...t, sem: t.sem + 1 } : { ...t, kg: t.kg + kg };
+  }, { kg: 0, sem: 0 });
 
 /** Acabamento abreviado para tabelas (sobra espaço para a medida). */
 export const abrevAcab = (a: string) =>
