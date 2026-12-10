@@ -40,7 +40,7 @@ const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const arr = (a) => `array[${a.map(q).join(', ')}]::text[]`;
 let sql = `-- Artigos do blog para revisão (gerado por tools/gerar-sql-blog.mjs). Rode no SQL Editor do Supabase.
 -- Entram como "revisao": não aparecem no site até alguém aprovar na aba Site > Blog do painel.
--- Rodar de novo não apaga nada: só atualiza artigos que ainda não foram publicados.
+-- Rodar de novo não apaga nada. Artigo já publicado só tem a lista de produtos atualizada.
 with _org as (select id from public.organizations limit 1)
 insert into public.blog_posts (organization_id, slug, titulo, resumo, conteudo, produtos, palavra_chave, status)
 select _org.id, v.slug, v.titulo, v.resumo, v.conteudo, v.produtos, v.palavra_chave, 'revisao'
@@ -52,9 +52,12 @@ sql += posts
 sql += `
 ) as v(slug, titulo, resumo, conteudo, produtos, palavra_chave)
 on conflict (organization_id, slug) do update
-  set titulo = excluded.titulo, resumo = excluded.resumo, conteudo = excluded.conteudo,
-      produtos = excluded.produtos, palavra_chave = excluded.palavra_chave
-  where public.blog_posts.status <> 'publicado';
+  -- Artigo já publicado: só a lista de produtos (e a imagem de capa) acompanha o arquivo.
+  set titulo = case when public.blog_posts.status = 'publicado' then public.blog_posts.titulo else excluded.titulo end,
+      resumo = case when public.blog_posts.status = 'publicado' then public.blog_posts.resumo else excluded.resumo end,
+      conteudo = case when public.blog_posts.status = 'publicado' then public.blog_posts.conteudo else excluded.conteudo end,
+      palavra_chave = case when public.blog_posts.status = 'publicado' then public.blog_posts.palavra_chave else excluded.palavra_chave end,
+      produtos = excluded.produtos;
 `;
 writeFileSync('supabase/copia/04_blog_carga.sql', sql);
 console.log(`${posts.length} artigos em supabase/copia/04_blog_carga.sql`);

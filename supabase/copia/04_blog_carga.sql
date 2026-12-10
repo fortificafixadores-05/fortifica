@@ -1,6 +1,6 @@
 -- Artigos do blog para revisão (gerado por tools/gerar-sql-blog.mjs). Rode no SQL Editor do Supabase.
 -- Entram como "revisao": não aparecem no site até alguém aprovar na aba Site > Blog do painel.
--- Rodar de novo não apaga nada: só atualiza artigos que ainda não foram publicados.
+-- Rodar de novo não apaga nada. Artigo já publicado só tem a lista de produtos atualizada.
 with _org as (select id from public.organizations limit 1)
 insert into public.blog_posts (organization_id, slug, titulo, resumo, conteudo, produtos, palavra_chave, status)
 select _org.id, v.slug, v.titulo, v.resumo, v.conteudo, v.produtos, v.palavra_chave, 'revisao'
@@ -58,6 +58,96 @@ E o acabamento tem que ser o mesmo nas três peças: parafuso galvanizado a fogo
 
 Na dúvida sobre qual usar, mande o projeto ou a lista pelo WhatsApp que a gente ajuda a conferir.
 ', array['a325-rp', 'a325-rt', 'a307']::text[], 'diferença parafuso a325 e a307'),
+  ('galvanizado-a-fogo-zincado-ou-enegrecido-qual-escolher', 'Galvanizado a fogo, zincado ou enegrecido: qual acabamento escolher', 'A diferença está na camada de proteção. Veja onde usar parafuso galvanizado a fogo, zincado branco, enegrecido ou natural, e o cuidado com o A325.', 'O mesmo parafuso pode vir com acabamentos diferentes, e a escolha muda quanto tempo ele dura sem enferrujar. A regra geral é simples: **quanto mais exposto ao tempo, mais grossa precisa ser a camada de proteção.**
+
+## Resumo rápido
+
+| Acabamento | Como é feito | Camada típica | Onde usar |
+|---|---|---|---|
+| Galvanizado a fogo | Imersão em zinco derretido | Cerca de 40 a 50 µm ou mais | Área externa, estrutura exposta ao tempo |
+| Zincado branco | Zinco por eletrólise (banho elétrico) | Cerca de 5 a 12 µm | Área interna ou coberta |
+| Enegrecido | Oxidação química na superfície, com óleo | Película muito fina | Peças internas, máquinas, aparência escura |
+| Natural (polido) | Sem revestimento | Nenhuma | Ambiente seco ou peça que vai ser pintada |
+| Inox 304 | O próprio aço resiste à corrosão | Não se aplica | Umidade, litoral, indústria alimentícia |
+
+## Galvanizado a fogo
+
+A peça é mergulhada em zinco derretido e depois centrifugada para tirar o excesso. A camada fica grossa, fosca e acinzentada. A norma americana para fixadores galvanizados a fogo é a **ASTM F2329**, que pede uma média em torno de 2 milésimos de polegada (cerca de 50 µm) nas peças acima de 3/8".
+
+É o acabamento certo para estrutura metálica em área aberta: galpões, coberturas, torres, passarelas.
+
+Um detalhe importante: como a camada é grossa, **a porca galvanizada a fogo tem a rosca aberta um pouco maior** (sobremedida) para caber o zinco do parafuso. Por isso, parafuso e porca galvanizados a fogo sempre andam juntos.
+
+## Zincado branco
+
+O zinco é depositado por corrente elétrica, numa camada fina e brilhante. Protege bem em ambiente seco e coberto, mas dura bem menos que o galvanizado a fogo no tempo.
+
+É o mais usado em montagens internas, mezaninos, prateleiras, equipamentos e serralheria em geral.
+
+## Enegrecido
+
+O enegrecido é uma oxidação controlada da superfície, que deixa a peça preta e fosca, normalmente com uma camada de óleo. **Ele protege pouco contra a ferrugem**: serve para peças internas, máquinas e quando se quer a aparência escura. Não é acabamento para área externa.
+
+## Natural (polido)
+
+Sem nenhum revestimento. Indicado para ambiente seco ou para peças que vão receber pintura junto com a estrutura. Guarde em local seco até a montagem.
+
+## E o parafuso A325?
+
+A norma do A325 (ASTM F3125) aprova dois revestimentos de zinco: o **galvanizado a fogo** (ASTM F2329) e o **galvanizado mecânico** (ASTM B695, classe 55). Outros revestimentos, como o zincado eletrolítico, só podem ser usados se o comprador e quem especifica o projeto concordarem.
+
+Também é regra da norma que **parafuso e porca do conjunto recebam o mesmo processo de zinco**. Não misture galvanizado a fogo com zincado no mesmo conjunto.
+
+## Como escolher em 3 perguntas
+
+1. **A peça fica exposta à chuva?** Galvanizado a fogo.
+2. **Fica em ambiente coberto e seco?** Zincado branco resolve, ou natural se for pintada.
+3. **Tem umidade constante, maresia ou contato com alimento?** Inox 304.
+
+> Em dúvida entre dois acabamentos, siga o que o projeto especifica. Se o projeto não diz, mande a aplicação para a gente que ajudamos a escolher.
+', array['f436', 'a325-rp', 'a194-2h', 'barra-1020']::text[], 'parafuso galvanizado a fogo ou zincado'),
+  ('barra-roscada-b7-o-que-e-e-onde-usar', 'Barra roscada B7: o que é, resistência e onde usar', 'A barra roscada ASTM A193 B7 é de aço liga cromo-molibdênio temperado, com 125 ksi de tração. Veja onde usar, a porca certa e a diferença para a barra comum.', 'A **barra roscada B7** é a barra de alta resistência mais usada na indústria. O nome vem da norma **ASTM A193, grau B7**, que foi criada para fixação de flanges e equipamentos que trabalham com pressão e temperatura alta, como tubulações de vapor, óleo e gás.
+
+## O que é a B7
+
+- **Material:** aço liga cromo-molibdênio, temperado e revenido.
+- **Tração mínima:** 125 ksi (cerca de 860 MPa) até 2-1/2" de diâmetro.
+- **Escoamento mínimo:** 105 ksi (cerca de 720 MPa) até 2-1/2".
+- **Acima de 2-1/2" até 4":** os mínimos caem para 115 ksi de tração e 95 ksi de escoamento.
+- **Temperatura:** mantém a resistência em serviço contínuo até cerca de 450 °C.
+
+## B7 x barra roscada comum
+
+| | Barra B7 (ASTM A193 B7) | Barra comum (SAE 1010/1020) |
+|---|---|---|
+| Aço | Liga cromo-molibdênio, temperado | Baixo carbono, sem tratamento |
+| Tração | 125 ksi (cerca de 860 MPa) | Bem menor, sem classe de resistência definida |
+| Uso | Flanges, equipamentos, ligações de alta carga | Suportes, tirantes leves, fixações gerais |
+| Porca indicada | Sextavada pesada A194 2H | Sextavada comum |
+
+Ou seja: as duas parecem iguais, mas a B7 aguenta várias vezes mais carga. **Nunca troque uma B7 especificada por barra comum.**
+
+## Onde usar
+
+- **Flanges de tubulação** industrial, o uso original da norma.
+- **Fixação de equipamentos pesados**: bombas, compressores, motores, tanques.
+- **Tirantes e ligações** em que o projeto pede alta resistência.
+- **Chumbadores**: quando o projeto pede B7. Para chumbador de base de pilar, existe também a norma específica ASTM F1554, e o projeto diz qual usar.
+
+## A porca e a arruela certas
+
+A B7 trabalha com **porca sextavada pesada ASTM A194 2H**, que tem resistência compatível. Quando há arruela endurecida, a usada é a **ASTM F436**. Uma porca comum na B7 é o ponto fraco da ligação: a rosca da porca cede antes da barra.
+
+## Acabamentos
+
+A B7 costuma vir **natural** (escura de óleo, do tratamento térmico) ou **galvanizada a fogo**. Galvanizada, ela pede porca 2H também galvanizada a fogo, com a rosca sobremedida.
+
+## Como pedir
+
+Informe a **bitola** (em polegada), o **comprimento** de cada peça (ou barras de 1 metro para cortar), o **acabamento** e a quantidade. Se for conjunto, peça junto as porcas 2H e as arruelas F436 na mesma bitola.
+
+> Os valores acima são mínimos de norma, de referência. Siga sempre o que o projeto especifica.
+', array['barra-b7', 'a194-2h', 'f436', 'barra-1020']::text[], 'barra roscada b7'),
   ('qual-porca-e-arruela-usar-com-parafuso-a325', 'Qual porca e arruela usar com parafuso A325', 'O conjunto certo para o A325 é porca sextavada pesada A194 2H ou A563 DH e arruela endurecida F436. Veja por quê, as medidas e os erros mais comuns.', 'O parafuso A325 é forte, mas a ligação só aguenta o que a peça mais fraca aguentar. Por isso, a porca e a arruela precisam ser compatíveis com ele. A combinação mais usada em estrutura metálica é:
 
 **Parafuso A325 + porca sextavada pesada A194 2H + arruela endurecida F436.**
@@ -105,9 +195,12 @@ A chave da porca pesada é a mesma da cabeça do parafuso A325 na mesma bitola, 
 > As medidas e combinações acima são de referência. Siga sempre o projeto estrutural.
 
 Se quiser, a gente monta o conjunto completo por bitola e acabamento: é só usar o [orçamento do site](/produtos/) ou chamar no WhatsApp.
-', array['a325-rp', 'a194-2h', 'f436']::text[], 'porca e arruela para parafuso a325')
+', array['a194-2h', 'f436', 'a325-rp']::text[], 'porca e arruela para parafuso a325')
 ) as v(slug, titulo, resumo, conteudo, produtos, palavra_chave)
 on conflict (organization_id, slug) do update
-  set titulo = excluded.titulo, resumo = excluded.resumo, conteudo = excluded.conteudo,
-      produtos = excluded.produtos, palavra_chave = excluded.palavra_chave
-  where public.blog_posts.status <> 'publicado';
+  -- Artigo já publicado: só a lista de produtos (e a imagem de capa) acompanha o arquivo.
+  set titulo = case when public.blog_posts.status = 'publicado' then public.blog_posts.titulo else excluded.titulo end,
+      resumo = case when public.blog_posts.status = 'publicado' then public.blog_posts.resumo else excluded.resumo end,
+      conteudo = case when public.blog_posts.status = 'publicado' then public.blog_posts.conteudo else excluded.conteudo end,
+      palavra_chave = case when public.blog_posts.status = 'publicado' then public.blog_posts.palavra_chave else excluded.palavra_chave end,
+      produtos = excluded.produtos;
