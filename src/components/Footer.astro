@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import logo from '../assets/logo-claro.svg';
 import { LINHAS } from '../data/catalogo';
 import { SITE, waLink } from '../data/site';
+import { TEM_BLOG } from '../data/blog';
 const ano = new Date().getFullYear();
 ---
 
@@ -24,6 +25,7 @@ const ano = new Date().getFullYear();
           <li><a href="/empresa/">Empresa</a></li>
           <li><a href="/produtos/">Catálogo</a></li>
           <li><a href="/informacoes/">Informações técnicas</a></li>
+          {TEM_BLOG && <li><a href="/blog/">Blog</a></li>}
           <li><a href="/orcamento/">Orçamento</a></li>
           <li><a href="/contato/">Contato</a></li>
         </ul>

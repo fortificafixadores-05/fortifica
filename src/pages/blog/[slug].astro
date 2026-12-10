@@ -1,0 +1,179 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { POSTS, type Post } from '../../data/blog';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return POSTS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Post };
+const outros = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3);
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: p.titulo,
+    description: p.resumo,
+    datePublished: p.publicado_em,
+    dateModified: p.atualizado_em || p.publicado_em,
+    author: { '@type': 'Organization', name: SITE.nome, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.nome, logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', SITE.url).href } },
+    mainEntityOfPage: new URL(p.url, SITE.url).href,
+    inLanguage: 'pt-BR',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: SITE.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', SITE.url).href },
+      { '@type': 'ListItem', position: 3, name: p.titulo, item: new URL(p.url, SITE.url).href },
+    ],
+  },
+];
+---
+
+<Base title={p.titulo} description={p.resumo} jsonLd={ld}>
+  <PageHero eyebrow="Blog" title={p.titulo} crumbs={[{ href: '/', label: 'Início' }, { href: '/blog/', label: 'Blog' }, { label: p.titulo }]}>
+    <p class="mono post-meta" data-reveal>{p.data} · {p.leitura} min de leitura · {p.autor}</p>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <article class="card prosa" data-reveal set:html={p.html} />
+
+      {
+        p.itens.length > 0 && (
+          <div class="indicados">
+            <span class="eyebrow">Produtos citados neste artigo</span>
+            <div class="indicados-grid">
+              {p.itens.map((it) => <ProductCard p={it} vt={false} />)}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        outros.length > 0 && (
+          <nav class="outros" aria-label="Outros artigos">
+            <span class="eyebrow">Leia também</span>
+            {outros.map((o) => <a href={o.url}>{o.titulo}</a>)}
+          </nav>
+        )
+      }
+    </div>
+  </section>
+  <CtaBand title="Quer ajuda para especificar?" text="Mande o seu projeto ou a sua lista pelo WhatsApp. A equipe técnica ajuda a escolher o conjunto certo." />
+</Base>
+
+<style>
+  .post-meta {
+    font-size: 13px;
+    opacity: 0.75;
+    margin-top: 12px;
+  }
+  .prosa {
+    max-width: 780px;
+    margin-inline: auto;
+    padding: clamp(24px, 4vw, 48px);
+    font-size: 17px;
+    line-height: 1.7;
+    color: #2b3036;
+  }
+  .prosa :global(h2) {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.2;
+    margin: 1.8em 0 0.6em;
+    color: var(--ink, #14161a);
+  }
+  .prosa :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prosa :global(h3) {
+    font-size: 19px;
+    margin: 1.4em 0 0.4em;
+  }
+  .prosa :global(p),
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    margin: 0 0 1em;
+  }
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    padding-left: 1.3em;
+  }
+  .prosa :global(li) {
+    margin-bottom: 0.35em;
+  }
+  .prosa :global(a) {
+    color: var(--orange-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prosa :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.2em 0 1.6em;
+    font-size: 15px;
+    display: block;
+    overflow-x: auto;
+  }
+  .prosa :global(th),
+  .prosa :global(td) {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prosa :global(th) {
+    font-weight: 600;
+    background: rgba(20, 22, 26, 0.04);
+  }
+  .prosa :global(blockquote) {
+    margin: 1.4em 0;
+    padding: 14px 18px;
+    border-left: 3px solid var(--orange);
+    background: rgba(242, 112, 2, 0.06);
+    border-radius: 0 12px 12px 0;
+  }
+  .prosa :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+  @media (max-width: 600px) {
+    .prosa {
+      padding: 22px 18px;
+      font-size: 16px;
+    }
+    .prosa :global(table) {
+      font-size: 13.5px;
+    }
+    .prosa :global(th),
+    .prosa :global(td) {
+      padding: 8px 6px;
+    }
+  }
+  .indicados,
+  .outros {
+    max-width: 780px;
+    margin: 40px auto 0;
+    display: grid;
+    gap: 16px;
+  }
+  .indicados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .outros a {
+    font-weight: 600;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .outros a:hover {
+    color: var(--orange-2);
+  }
+</style>
