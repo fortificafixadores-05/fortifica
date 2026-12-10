@@ -2,7 +2,8 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 import { SITE } from '../data/site';
-import { abrevAcab, medida, type Item } from './cart';
+import { abrevAcab, medida, pesoTotal, type Item } from './cart';
+import { kgTexto } from '../data/peso';
 
 const abrev = (n: string) =>
   n
@@ -72,6 +73,14 @@ export async function gerarPdf(c: Record<string, string>, items: Item[], baixar 
   });
 
   let y = (doc as any).lastAutoTable.finalY + 8;
+  const peso = pesoTotal(items);
+  if (peso.kg > 0) {
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(30).text(`Peso aproximado: ${kgTexto(peso.kg)}`, M, y);
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110)
+      .text(`Calculado pelas medidas da norma, aço sem acabamento${peso.sem ? `; ${peso.sem} item(ns) sem peso calculado` : ''}.`, M, y + 4.5);
+    doc.setTextColor(30);
+    y += 12;
+  }
   if (c.obs) {
     doc.setFont('helvetica', 'bold').setFontSize(10).text('OBSERVAÇÕES', M, y);
     doc.setFont('helvetica', 'normal').setFontSize(9.5);

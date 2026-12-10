@@ -87,6 +87,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             data-diameters={JSON.stringify(opt.diameters)}
             data-lengths={JSON.stringify(opt.lengths)}
             data-variants={JSON.stringify(p.variants)}
+            data-medidas={JSON.stringify(Object.fromEntries(medidas.map((m) => [`${m.bitola}|${m.comprimento}`, m.url])))}
           >
             <fieldset>
               <legend>Bitola</legend>
@@ -141,6 +142,8 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
               <div class="code">
                 <span class="muted" style="font-size:12px">Código</span>
                 <strong class="mono" data-code>—</strong>
+                <span class="peso-linha" data-peso></span>
+                <a class="peso-linha link-medida" data-link-medida hidden>Página desta medida →</a>
               </div>
             </div>
 
@@ -434,6 +437,15 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     display: grid;
     text-align: right;
   }
+  .link-medida {
+    color: var(--orange-2);
+    font-weight: 600;
+  }
+  .peso-linha {
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
   .code strong {
     font-size: 15px;
     color: var(--orange-2);
@@ -529,6 +541,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     import '../../../scripts/cena3d';
   import '../../../scripts/selecao';
   import { addItem, productCode, flyToCart, toast } from '../../../scripts/cart';
+  import { pesoPeca, kgTexto } from '../../../data/peso';
 
   // cotas só quando o visitante pede
   const btMedidas = document.querySelector<HTMLButtonElement>('[data-mostrar-medidas]');
@@ -562,12 +575,32 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
         acabamento: String(fd.get('acabamento') || ''),
       };
     };
+    const pesoEl = form.querySelector<HTMLElement>('[data-peso]');
+    const linkMedida = form.querySelector<HTMLAnchorElement>('[data-link-medida]');
+    const paginas = JSON.parse(d.medidas || '{}') as Record<string, string>;
+    let mexeu = false; // só muda o endereço depois que a pessoa escolhe algo
     const refresh = () => {
       const v = val();
+      const pagina = paginas[`${v.diametro}|${v.comprimento}`];
+      if (linkMedida) {
+        linkMedida.hidden = !pagina;
+        if (pagina) linkMedida.href = pagina;
+      }
+      if (mexeu) {
+        const qs = new URLSearchParams({ bitola: v.diametro });
+        if (v.comprimento) qs.set('comprimento', v.comprimento);
+        history.replaceState(history.state, '', `${location.pathname}?${qs}`);
+      }
       codeEl.textContent = productCode(def, v.diametro, v.comprimento, v.acabamento);
+      if (pesoEl) {
+        const kg = pesoPeca(d.id!, d.tipo!, v.diametro, v.comprimento);
+        const n = Math.max(1, Math.round(Number(qtd.value)) || 1);
+        pesoEl.textContent = kg === undefined ? '' : `≈ ${kgTexto(kg * n)} (${n.toLocaleString('pt-BR')} ${d.tipo === 'barra' ? 'barras' : 'pç'})`;
+      }
     };
     form.addEventListener('change', (e) => {
       const nome = (e.target as HTMLElement).getAttribute('name');
+      if (nome === 'diametro' || nome === 'comprimento') mexeu = true;
       if (nome === 'diametro' || nome === 'comprimento') ajustar();
       refresh();
     });
@@ -593,8 +626,10 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       b.addEventListener('click', () => {
         const step = Number(qtd.value) >= 100 ? 50 : 10;
         qtd.value = String(Math.max(1, (Number(qtd.value) || 0) + Number(b.dataset.q) * step));
+        refresh();
       }),
     );
+    qtd.addEventListener('input', refresh);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = val();

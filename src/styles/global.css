@@ -1994,3 +1994,8 @@ html.cortina-chegada main {
   color: var(--orange-2);
   font-weight: 600;
 }
+
+/* atributo hidden sempre vence o display das classes (antes o "Nenhum item" aparecia junto com a lista) */
+[hidden] {
+  display: none !important;
+}
