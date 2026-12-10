@@ -1,3 +1,5 @@
+// ATENÇÃO (10/12): os códigos agora são os próprios da Fortifica (src/data/codigos.ts). Este gerador monta
+// os códigos antigos da lista do ERP; não rode de novo sem adaptar, senão variantes.json volta ao código antigo.
 // Gera as variantes do site (bitola × comprimento × acabamento → código) a partir da lista de itens do
 // sistema (ERP), para o site mostrar só o que existe lá e com o código idêntico.
 //

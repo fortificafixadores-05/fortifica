@@ -1,5 +1,6 @@
 // Orçamento: guardado no navegador, compartilhado por todas as páginas.
 import { pesoPeca } from '../data/peso';
+import { codigoFortifica, prefixoDe } from '../data/codigos';
 export type Item = {
   key: string;
   id: string;
@@ -42,10 +43,9 @@ export const addItem = (item: Omit<Item, 'key'>) => {
   save(items);
 };
 
-/* ---------- Código do produto: igual ao do sistema (ERP) ----------
- * Vale o código da variante cadastrada (lista do sistema). Sem variante, a regra do sistema:
- * base + bitola + comprimento em mm (3 dígitos; polegada arredondada para baixo) + acabamento
- * (GF, ZB, EN, PO; inox sem sufixo). Ex.: A325 1/2" x 1-1/2" galv. fogo = A32512038GF. */
+/* ---------- Código do produto: código próprio da Fortifica ----------
+ * Vale o código da variante cadastrada no painel. Sem variante, a regra (src/data/codigos.ts):
+ * TIPO+NORMA-BITOLA-COMPRIMENTO-BANHO. Ex.: A325 1/2" x 1-1/2" galv. fogo = P325-12-112-F. */
 export function parseToMm(value: string, metric: boolean) {
   if (!value) return 0;
   if (/mm/i.test(value) || metric) return parseFloat(value.replace(/[^\d.]/g, ''));
@@ -61,16 +61,9 @@ export function parseToMm(value: string, metric: boolean) {
     });
   return Math.floor(total * 25.4 + 1e-9);
 }
-const DIA: Record<string, string> = {
-  '3/16"': '05', '1/4"': '06', '5/16"': '07', '3/8"': '09', '7/16"': '11', '1/2"': '12', '9/16"': '14', '5/8"': '15', '3/4"': '19',
-  '7/8"': '22', '1"': '25', '1-1/8"': '28', '1-1/4"': '31', '1-3/8"': '36', '1-1/2"': '38', '1-5/8"': '41', '1-3/4"': '44', '2"': '50',
-};
-const ACAB_COD: Record<string, string> = {
-  'Galvanizado a Fogo': 'GF', 'Zincado Branco': 'ZB', Enegrecido: 'EN', Polido: 'PO', 'Natural (Polido)': 'PO', 'Inox Polido': '',
-};
 export type VarianteSite = [string, string, string, string];
 export function productCode(
-  p: { productType: string; baseCode: string; diameters: string[]; lengths: string[] | null; variants?: VarianteSite[] },
+  p: { id?: string; productType: string; baseCode: string; diameters: string[]; lengths: string[] | null; variants?: VarianteSite[] },
   diametro: string,
   comprimento: string,
   acabamento: string,
@@ -78,21 +71,12 @@ export function productCode(
   if (p.variants?.length) {
     const v = p.variants.find((x) => x[0] === diametro && x[1] === (comprimento || '') && x[2] === acabamento);
     if (v) return v[3];
-    // fora da lista do sistema: código pela regra (Vitor quer todas as medidas e acabamentos da linha)
   }
   const diaCustom = !p.diameters.includes(diametro);
   const lenCustom = p.lengths ? !p.lengths.includes(comprimento) : false;
   if (diaCustom || lenCustom) return p.productType.toUpperCase();
-  const metric = diametro.startsWith('M');
-  const dia = metric ? `M${diametro.slice(1).padStart(2, '0')}` : (DIA[diametro] ?? diametro.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
-  const fin = ACAB_COD[acabamento] ?? acabamento.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  if (p.productType === 'parafuso') {
-    if (!comprimento) return `${p.baseCode}${dia}${fin}`;
-    return `${p.baseCode}${dia}${String(parseToMm(comprimento, metric)).padStart(3, '0')}${fin}`;
-  }
-  if (p.productType === 'barra' && !/metro/i.test(comprimento)) return p.productType.toUpperCase();
-  if (p.productType === 'barra') return `${p.baseCode}${dia}${comprimento.startsWith('1') ? '1000' : '3000'}${fin}`;
-  return `${p.baseCode}${dia}${fin}`;
+  const comp = p.productType === 'parafuso' || p.productType === 'barra' ? comprimento : '';
+  return codigoFortifica(prefixoDe(p.id, p.baseCode), diametro, comp, acabamento) || p.productType.toUpperCase();
 }
 
 export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string }) => {

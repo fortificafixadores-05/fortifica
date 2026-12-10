@@ -556,6 +556,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
   if (form) {
     const d = form.dataset;
     const def = {
+      id: d.id,
       productType: d.tipo!,
       baseCode: d.base!,
       diameters: JSON.parse(d.diameters!),
