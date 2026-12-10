@@ -273,7 +273,7 @@ function iniciar(raiz: HTMLElement) {
         comprimento: c,
         acabamento: acab,
         qtd: n,
-        codigo: productCode({ productType: p.tipo, baseCode: p.base, diameters: p.diameters, lengths: p.lengths, variants: p.variants }, bit, c, acab),
+        codigo: productCode({ id: p.id, productType: p.tipo, baseCode: p.base, diameters: p.diameters, lengths: p.lengths, variants: p.variants }, bit, c, acab),
       });
     }
     flyToCart(canvas, pPar.img);
