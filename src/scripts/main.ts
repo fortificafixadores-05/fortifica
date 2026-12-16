@@ -35,6 +35,10 @@ export const lockScroll = (on: boolean) => {
 };
 (window as any).__lockScroll = lockScroll;
 
+// Versão do script: muda o nome do arquivo gerado. Navegadores que guardaram um erro 404 deste
+// arquivo durante a publicação de 16/12 (site sem menu/efeitos) passam a baixar o arquivo novo.
+(window as any).__fxVersao = '2026-12-16b';
+
 /* ---------- Voltar ao topo ---------- */
 const topo = document.querySelector<HTMLButtonElement>('[data-topo]');
 if (topo) {
