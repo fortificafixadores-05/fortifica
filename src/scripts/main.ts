@@ -35,6 +35,23 @@ export const lockScroll = (on: boolean) => {
 };
 (window as any).__lockScroll = lockScroll;
 
+/* ---------- Voltar ao topo ---------- */
+const topo = document.querySelector<HTMLButtonElement>('[data-topo]');
+if (topo) {
+  let visivel = false;
+  const checar = () => {
+    const v = window.scrollY > 700;
+    if (v !== visivel) topo.classList.toggle('visivel', (visivel = v));
+  };
+  window.addEventListener('scroll', checar, { passive: true });
+  checar();
+  topo.addEventListener('click', () => {
+    const l = (window as any).__lenis as Lenis | null;
+    if (l) l.scrollTo(0, { duration: 0.9 });
+    else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+}
+
 /* ---------- Transição entre páginas ---------- */
 if (!reduce) {
   const html = document.documentElement;
