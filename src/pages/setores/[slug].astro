@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { SETORES, perguntasDoSetor, type Setor } from '../../data/setores';
+import { produtoPorId } from '../../data/catalogo';
+import { faqLd } from '../../data/faq';
+import { imgProduto } from '../../data/imagens';
+import { Image } from 'astro:assets';
+
+export function getStaticPaths() {
+  return SETORES.map((setor) => ({ params: { slug: setor.slug }, props: { setor } }));
+}
+const { setor } = Astro.props as { setor: Setor };
+const itens = setor.produtos
+  .map((x) => ({ ...x, p: produtoPorId(x.id) }))
+  .filter((x): x is typeof x & { p: NonNullable<typeof x.p> } => !!x.p);
+const perguntas = perguntasDoSetor(setor);
+const base = 'https://fortificafixadores.com.br';
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${base}/` },
+      { '@type': 'ListItem', position: 2, name: 'Setores', item: `${base}/setores/` },
+      { '@type': 'ListItem', position: 3, name: setor.nome, item: `${base}/setores/${setor.slug}/` },
+    ],
+  },
+  faqLd(perguntas),
+];
+---
+
+<Base title={setor.titulo.replace(/\.$/, '')} description={setor.seo} jsonLd={ld}>
+  <PageHero
+    eyebrow={setor.nome}
+    title={setor.titulo}
+    lead={setor.lead}
+    crumbs={[{ href: '/', label: 'Início' }, { href: '/setores/', label: 'Setores' }, { label: setor.nome }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="container setor-wrap">
+      <article class="card" data-reveal style="padding:clamp(22px,3vw,32px);display:grid;gap:14px">
+        <h2 class="h3">Como escolher</h2>
+        <p class="muted" style="max-width:72ch">{setor.quando}</p>
+      </article>
+
+      <div>
+        <div class="section-head">
+          <span class="eyebrow" data-reveal>Linhas do catálogo</span>
+          <h2 class="h2" data-split>O que costuma ser usado.</h2>
+        </div>
+        <div class="grid grid-3" data-stagger>
+          {
+            itens.map(({ p, nota }) => (
+              <a href={p.url} class="card spot p-card" data-reveal>
+                <div class="p-media">
+                  <Image src={imgProduto(p.image)} alt={p.titulo} width={1000} height={1000} widths={[360, 560, 800]} sizes="(max-width: 760px) 85vw, (max-width: 1060px) 45vw, 360px" quality={85} />
+                </div>
+                <div class="p-body">
+                  <span class="chip">{p.norma}</span>
+                  <h3>{p.titulo}</h3>
+                  <p>{nota}</p>
+                  <div class="p-foot">
+                    <span class="muted mono" style="font-size:12px">{p.configurableOptions.diameters.length} bitolas</span>
+                    <span class="link-arrow" style="font-size:14px">Ver produto <Icon name="arrow" /></span>
+                  </div>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <article class="card" data-reveal style="padding:clamp(22px,3vw,32px);display:grid;gap:14px">
+        <h2 class="h3">Dicas na hora de pedir</h2>
+        <ul class="dicas">
+          {setor.dicas.map((d) => <li><Icon name="check" /><span>{d}</span></li>)}
+        </ul>
+      </article>
+
+      {
+        perguntas.length > 0 && (
+          <div class="faq-grupo">
+            <h2 class="h3" data-reveal>Dúvidas comuns</h2>
+            <div class="card faq-card" data-reveal>
+              {perguntas.map((q) => (
+                <details class="faq-item">
+                  <summary>
+                    <span>{q.p}</span>
+                    <Icon name="arrow" />
+                  </summary>
+                  <div class="faq-resp">
+                    <p>{q.r}</p>
+                    {q.link && <a class="link-arrow" href={q.link.href}>{q.link.label} <Icon name="arrow" /></a>}
+                  </div>
+                </details>
+              ))}
+            </div>
+            <a class="link-arrow" href="/perguntas-frequentes/">Ver todas as perguntas <Icon name="arrow" /></a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaBand title={`Lista para ${setor.nome.toLowerCase()}?`} text="Monte a lista no site ou mande pelo WhatsApp. A equipe confere bitola, comprimento e acabamento antes de cotar." />
+</Base>
