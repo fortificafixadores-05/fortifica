@@ -10,7 +10,7 @@ interface Props {
 const { p, vt = true } = Astro.props;
 ---
 
-<a href={p.url} class="card spot p-card" data-reveal data-search={`${p.titulo} ${p.norma} ${p.material} ${p.configurableOptions.finishes.join(' ')}`.toLowerCase()} data-tipo={p.productType}>
+<a href={p.url} class="card spot p-card" data-reveal data-search={`${p.titulo} ${p.norma} ${p.material} ${p.configurableOptions.finishes.join(' ')}`.toLowerCase()} data-tipo={p.productType} data-id={p.id}>
   <div class="p-media">
     <Image
       src={imgProduto(p.image)}

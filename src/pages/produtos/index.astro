@@ -6,6 +6,20 @@ import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
 import { LINHAS, PRODUTOS } from '../../data/catalogo';
 import { foto } from '../../data/imagens';
+import { medidasDo } from '../../data/medidas';
+import { waLink } from '../../data/site';
+import { norm, type ProdutoBusca } from '../../scripts/busca';
+
+// Dados da busca: cada produto com as bitolas, comprimentos e páginas de medida que existem.
+const dadosBusca: ProdutoBusca[] = PRODUTOS.map((p) => ({
+  id: p.id,
+  t: norm([p.titulo, p.norma, p.material, p.configurableOptions.finishes.join(' '), p.baseCode, p.linha.singular].join(' ')),
+  d: p.configurableOptions.diameters,
+  l: p.configurableOptions.lengths ?? [],
+  f: p.configurableOptions.finishes,
+  m: medidasDo(p.id).map((m) => [m.bitola, m.comprimento, m.slug, m.variantes.map((v) => v[2]).join('|')]),
+}));
+const nomes = Object.fromEntries(PRODUTOS.map((p) => [p.id, { t: p.titulo, u: p.url }]));
 ---
 
 <Base title="Catálogo de fixadores" description="Catálogo completo da Fortifica Fixadores: parafusos ASTM A325, A307 e DIN 933, barras roscadas B7, porcas 2H, A563 e DIN 934, arruelas F436, A994 e DIN 125, linha inox 304.">
@@ -33,11 +47,15 @@ import { foto } from '../../data/imagens';
         <label class="search">
           <Icon name="search" />
           <span class="sr-only">Buscar produto</span>
-          <input type="search" placeholder="Buscar: A325, inox, galvanizado…" data-search-input />
+          <input type="search" placeholder="Buscar: A325 1/2 x 2, porca 2H, F436…" data-search-input />
         </label>
       </div>
 
       <p class="muted mono result-count" aria-live="polite" data-result-count>{PRODUTOS.length} produtos</p>
+      <div class="medidas-achadas card" data-medidas hidden>
+        <p class="mono">Medidas encontradas</p>
+        <ul data-medidas-lista></ul>
+      </div>
 
       <div class="grid grid-3" data-stagger data-catalog>
         {PRODUTOS.map((p) => <ProductCard p={p} />)}
@@ -45,7 +63,9 @@ import { foto } from '../../data/imagens';
       <div class="empty-state" data-no-results hidden>
         <Icon name="search" />
         <p>Nenhum produto encontrado para essa busca.<br />Fale com a gente: temos outras medidas sob consulta.</p>
+        <a href={waLink()} class="btn btn-primary" target="_blank" rel="noopener" data-wa-busca><Icon name="whatsapp" /> Perguntar pelo WhatsApp</a>
       </div>
+      <script type="application/json" id="busca-dados" set:html={JSON.stringify({ p: dadosBusca, n: nomes })} />
     </div>
   </section>
 
@@ -53,6 +73,49 @@ import { foto } from '../../data/imagens';
 </Base>
 
 <style>
+  .medidas-achadas {
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .medidas-achadas > p {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+  .medidas-achadas ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .medidas-achadas :global(a) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(20, 22, 26, 0.1);
+    font-size: 14px;
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .medidas-achadas :global(a b) {
+    white-space: nowrap;
+    color: var(--orange);
+  }
+  .medidas-achadas :global(a:hover) {
+    border-color: var(--orange);
+  }
+  .empty-state .btn {
+    margin-top: 14px;
+  }
   .filters {
     display: flex;
     flex-wrap: wrap;
@@ -153,26 +216,48 @@ import { foto } from '../../data/imagens';
 </style>
 
 <script>
+  import { buscar, type ProdutoBusca } from '../../scripts/busca';
+  const dados = JSON.parse(document.getElementById('busca-dados')!.textContent!) as { p: ProdutoBusca[]; n: Record<string, { t: string; u: string }> };
   const cards = [...document.querySelectorAll<HTMLElement>('[data-catalog] > a')];
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const input = document.querySelector<HTMLInputElement>('[data-search-input]')!;
   const count = document.querySelector<HTMLElement>('[data-result-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-no-results]')!;
+  const boxMedidas = document.querySelector<HTMLElement>('[data-medidas]')!;
+  const listaMedidas = document.querySelector<HTMLElement>('[data-medidas-lista]')!;
+  const waBusca = document.querySelector<HTMLAnchorElement>('[data-wa-busca]')!;
+  const waBase = waBusca.href.split('?')[0];
   let tipo = 'todos';
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   function apply() {
-    const q = norm(input.value.trim());
+    const q = input.value.trim();
+    const { res, ignoradas } = buscar(dados.p, q);
     let n = 0;
+    const achadas: { id: string; m: string[] }[] = [];
     cards.forEach((c) => {
-      const ok = (tipo === 'todos' || c.dataset.tipo === tipo) && (!q || norm(c.dataset.search || '').includes(q));
+      const r = res.get(c.dataset.id || '');
+      const ok = (tipo === 'todos' || c.dataset.tipo === tipo) && !!r?.ok;
       c.classList.toggle('is-hidden', !ok);
       if (ok) {
         n++;
         c.classList.add('is-in');
+        r!.medidas.forEach((m) => achadas.push({ id: c.dataset.id!, m }));
       }
     });
-    count.textContent = `${n} ${n === 1 ? 'produto' : 'produtos'}`;
+    count.textContent = `${n} ${n === 1 ? 'produto' : 'produtos'}` + (ignoradas.length ? ` · sem "${ignoradas.join(' ')}"` : '');
     empty.hidden = n > 0;
+    waBusca.href = `${waBase}?text=${encodeURIComponent(`Olá! Procurei no catálogo do site e não achei: ${q}. Vocês têm?`)}`;
+    // Até 12 medidas exatas viram atalho para a página da medida.
+    if (achadas.length && achadas.length <= 12) {
+      listaMedidas.innerHTML = achadas
+        .map(({ id, m }) => {
+          const p = dados.n[id];
+          const rot = m[1] ? `${m[0]} × ${/^\d+$/.test(m[1]) ? m[1] + ' mm' : m[1].toLowerCase()}` : m[0];
+          return `<li><a href="${p.u}${m[2]}/"><span>${esc(p.t)}</span><b class="mono">${esc(rot)}</b></a></li>`;
+        })
+        .join('');
+      boxMedidas.hidden = false;
+    } else boxMedidas.hidden = true;
   }
   tabs.forEach((t) =>
     t.addEventListener('click', () => {
