@@ -171,7 +171,7 @@ const VISUAL: Record<Acabamento, Visual> = {
   zincado: { cor: '#d3d9e0', rug: 0.4, clear: 0.4, clearRug: 0.28, bump: 0.4, env: 0.9, manchas: 'leve' },
   enegrecido: { cor: '#1f2124', rug: 0.42, clear: 0.6, clearRug: 0.22, bump: 0.6, env: 0.9, manchas: 'leve' },
   polido: { cor: '#6b7076', rug: 0.48, clear: 0.15, clearRug: 0.4, bump: 0.8, env: 0.85, manchas: 'forte' },
-  inox: { cor: '#d6dade', rug: 0.4, clear: 0, clearRug: 0.35, bump: 0.4, env: 0.9, manchas: 'leve' },
+  inox: { cor: '#d3d9e0', rug: 0.4, clear: 0.4, clearRug: 0.28, bump: 0.4, env: 0.9, manchas: 'leve' }, // igual ao zincado (pedido do Vitor, 16/12)
   preto: { cor: '#4a4e55', rug: 0.58, clear: 0, clearRug: 0.35, bump: 0.8, env: 0.9, manchas: 'leve' },
 };
 
