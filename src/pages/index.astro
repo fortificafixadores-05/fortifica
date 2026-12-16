@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { SETORES } from '../data/setores';
 import { LINHAS, PRODUTOS, NORMAS, ACABAMENTOS, produtosDaLinha, produtoPorId } from '../data/catalogo';
 import { imgProduto, foto } from '../data/imagens';
 import { waLink } from '../data/site';
@@ -234,6 +235,29 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
           <p class="b-nota"><span data-c-nota>{kits[0].nota}</span> As três peças entram no orçamento com a mesma bitola e acabamento.</p>
         </form>
       </div>
+    </div>
+  </section>
+
+  <!-- Por setor -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow" data-reveal>Por aplicação</span>
+        <h2 class="h2" data-split>O fixador certo para cada obra.</h2>
+      </div>
+      <div class="grid grid-2" data-stagger>
+        {
+          SETORES.map((s) => (
+            <a href={`/setores/${s.slug}/`} class="card spot" data-reveal style="padding:26px;display:grid;gap:10px">
+              <span class="chip">{s.nome}</span>
+              <h3 class="h3">{s.titulo}</h3>
+              <p class="muted">{s.lead}</p>
+              <span class="link-arrow" style="font-size:14px">Ver o setor <Icon name="arrow" /></span>
+            </a>
+          ))
+        }
+      </div>
+      <p style="text-align:center;margin-top:24px"><a class="link-arrow" href="/perguntas-frequentes/">Tem dúvida? Veja as perguntas frequentes <Icon name="arrow" /></a></p>
     </div>
   </section>
 
