@@ -51,6 +51,8 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             alt={p.titulo}
             width={600}
             height={600}
+            widths={[300, 450, 600]}
+            sizes="(max-width: 860px) 80vw, 480px"
             loading="eager"
             data-pdp-img
             style={`view-transition-name: prod-${p.slug}; view-transition-class: prod-img`}
