@@ -33,7 +33,7 @@ export const SETORES: Setor[] = [
     ],
     dicas: [
       'Parafuso, porca e arruela do mesmo conjunto: A325 com A194 2H e F436.',
-      'Em áreas externas, a norma prevê para o A325 a galvanização a fogo.',
+      'O A325 é fornecido galvanizado a fogo, o acabamento que a norma ASTM F3125 aprova (junto com o galvanizado mecânico).',
       'O aperto do A325 é por pré-carga (giro da porca), conforme o projeto e a especificação de montagem.',
       'Mande a lista de materiais do projeto: a equipe confere bitola, comprimento e acabamento.',
     ],
