@@ -26,7 +26,7 @@ const org = {
   '@type': 'Store',
   name: SITE.nome,
   url: SITE.url,
-  logo: new URL('/favicon.svg', SITE.url).href,
+  logo: new URL('/favicon-192.png', SITE.url).href,
   telephone: '+' + SITE.whatsapp,
   email: SITE.email,
   sameAs: [SITE.instagram],
@@ -43,7 +43,10 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#f2f1ee" />
