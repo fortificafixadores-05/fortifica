@@ -67,8 +67,8 @@ export const FAQ: GrupoFaq[] = [
       },
       {
         id: 'a325-zincado',
-        p: 'O parafuso A325 vem zincado ou enegrecido?',
-        r: 'Não. A norma ASTM F3125 aprova, para o A325, apenas a galvanização a fogo (ASTM F2329) ou a galvanização mecânica (ASTM B695). Por isso o nosso A325 é fornecido galvanizado a fogo. O zincado fica para os parafusos de uso geral, como o A307 e o DIN 933.',
+        p: 'O A325 pode ser zincado ou enegrecido?',
+        r: 'Sim, fornecemos o A325 galvanizado a fogo, zincado e enegrecido. A norma ASTM F3125 prevê para o A325 a galvanização a fogo (ASTM F2329) ou a mecânica (ASTM B695); zincado eletrolítico e enegrecido dependem de acordo com quem especifica o projeto. Confirme com o projeto qual acabamento ele aceita antes de pedir.',
         link: { href: '/produtos/parafusos/astm-a325-rosca-parcial/', label: 'Ver o A325' },
       },
       {

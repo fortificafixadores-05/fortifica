@@ -95,19 +95,11 @@ const ORDEM_ACAB = ['Galvanizado a Fogo', 'Zincado Branco', 'Enegrecido', 'Polid
 // Comprimentos de antes (catálogo embutido): o Vitor quer todos eles em todas as bitolas, além dos da lista (09/12).
 const COMP_ANTIGOS = new Map((produtosRaw as Produto[]).map((p) => [p.id, p.configurableOptions?.lengths ?? []]));
 const VARIANTES = variantesRaw as unknown as Record<string, Variante[]>;
-// A325 (ASTM F3125) só aprova galvanizado a fogo (F2329) ou mecânico (B695): o site vende só o galvanizado a fogo (Vitor, 16/12).
-const SO_GALVANIZADO_A_FOGO = new Set(['a325-rp', 'a325-rt']);
-const GF = 'Galvanizado a Fogo';
-const brutos: Produto[] = (daPlanilha.length ? daPlanilha : (produtosRaw as Produto[])).map((p) => {
+const brutos: Produto[] = (daPlanilha.length ? daPlanilha : (produtosRaw as Produto[])).map((p) => ({
+  ...p,
   // banco já com a coluna de variantes: vale o banco; banco antigo ou catálogo embutido: src/data/variantes.json
-  const variants = daPlanilha.length && Array.isArray(p?.variants) ? p.variants : (VARIANTES[p?.id] ?? []);
-  if (!SO_GALVANIZADO_A_FOGO.has(p?.id)) return { ...p, variants };
-  return {
-    ...p,
-    variants: variants.filter((v) => v[2] === GF),
-    configurableOptions: { ...p.configurableOptions, finishes: [GF] },
-  };
-});
+  variants: daPlanilha.length && Array.isArray(p?.variants) ? p.variants : (VARIANTES[p?.id] ?? []),
+}));
 // O site mostra só o que existe no sistema: com variantes cadastradas, as opções saem delas e
 // produto sem nenhuma variante fica fora. Sem variante nenhuma no catálogo, vale o cadastro antigo.
 const temVariantes = brutos.some((p) => p.variants?.length);
