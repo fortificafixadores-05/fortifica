@@ -29,7 +29,21 @@ const ld = {
 };
 // Medidas com página própria, agrupadas por bitola
 const medidas = medidasDo(p.id);
-const porBitola = [...new Set(medidas.map((m) => m.bitola))].map((b) => ({ b, itens: medidas.filter((m) => m.bitola === b) }));
+// Mesma lista do configurador (todas as bitolas × todos os comprimentos, pedido do Vitor 09/12).
+// Medida cadastrada abre a página dela; as outras abrem este produto já com a medida escolhida.
+const porBitola = opt.diameters.map((b) => ({
+  b,
+  itens: (opt.lengths ?? ['']).map((c) => {
+    const m = medidas.find((x) => x.bitola === b && x.comprimento === c);
+    const qs = new URLSearchParams({ bitola: b, ...(c ? { comprimento: c } : {}) });
+    return {
+      url: m ? m.url : `${p.url}?${qs}`,
+      comprimento: c,
+      rotulo: c ? `${b} × ${compTexto(c, /^M\d/.test(b)).curto}` : b,
+      pagina: !!m,
+    };
+  }),
+}));
 const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
 ---
 
@@ -203,8 +217,8 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
                 <span class="medidas-b mono">{g.b}</span>
                 <div class="medidas-chips">
                   {g.itens.map((m) => (
-                    <a href={m.url} class="medidas-chip mono" title={`${p.titulo} ${m.rotulo}`}>
-                      {m.comprimento ? compTexto(m.comprimento, /^M\d/.test(m.bitola)).curto : 'Ver medida'}
+                    <a href={m.url} class="medidas-chip mono" title={`${p.titulo} ${m.rotulo}`} rel={m.pagina ? undefined : 'nofollow'}>
+                      {m.comprimento ? compTexto(m.comprimento, /^M\d/.test(g.b)).curto : 'Ver medida'}
                     </a>
                   ))}
                 </div>
