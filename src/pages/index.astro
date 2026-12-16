@@ -871,7 +871,15 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
 </style>
 
 <script>
-  import '../scripts/hero3d';
   import '../scripts/selecao';
-  import '../scripts/conjunto';
+  // O 3D (Three.js, ~550 KB) só é baixado depois que a página aparece e o navegador fica livre:
+  // assim o título, os botões e a rolagem respondem na hora no celular.
+  const carregar3d = () => {
+    import('../scripts/hero3d');
+    import('../scripts/conjunto');
+  };
+  const quandoLivre = () =>
+    'requestIdleCallback' in window ? (window as any).requestIdleCallback(carregar3d, { timeout: 1500 }) : setTimeout(carregar3d, 200);
+  if (document.readyState === 'complete') quandoLivre();
+  else addEventListener('load', quandoLivre, { once: true });
 </script>

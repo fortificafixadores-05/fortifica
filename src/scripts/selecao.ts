@@ -20,6 +20,9 @@ export function lista(sel: HTMLSelectElement) {
   if (rotulo) {
     botao.id = sel.id + '-botao';
     rotulo.htmlFor = botao.id;
+  } else if (sel.getAttribute('aria-label')) {
+    // sem <label>: o botão leva o nome do campo (leitor de tela e Google), mesmo antes de ter opções
+    botao.setAttribute('aria-label', sel.getAttribute('aria-label')!);
   }
   const ul = document.createElement('ul');
   ul.className = 'lista-opcoes';

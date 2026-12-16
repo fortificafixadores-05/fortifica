@@ -2,7 +2,7 @@ const DEFAULTS = {
   nome: 'Fortifica Fixadores',
   url: 'https://fortificafixadores.com.br',
   descricao:
-    'Distribuidora de parafusos em São Paulo com envio para todo o Brasil: parafusos ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, linhas DIN e inox 304.',
+    'Distribuidora de parafusos em SP com envio para todo o Brasil: ASTM A325 e A307, barras roscadas B7, porcas 2H e A563, arruelas F436, DIN e inox 304.',
   whatsapp: '5511988449534',
   telefone: '(11) 98844-9534',
   email: 'vendas@fortificafixadores.com.br',
@@ -22,6 +22,9 @@ export const SITE = {
   instagram: limpo(cfg.instagram) ?? DEFAULTS.instagram,
   horario: limpo(cfg.horario) ?? DEFAULTS.horario,
 };
+
+// Identificação exigida para quem vende pela internet (Decreto 7.962/2013): aparece no rodapé.
+export const EMPRESA = { cnpj: '70.475.996/0001-77' };
 
 export const waLink = (texto = 'Olá! Gostaria de mais informações sobre os produtos da Fortifica Fixadores.') =>
   `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(texto)}`;

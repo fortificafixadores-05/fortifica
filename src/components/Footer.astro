@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import logo from '../assets/logo-claro.svg';
 import { LINHAS } from '../data/catalogo';
-import { SITE, waLink } from '../data/site';
+import { SITE, EMPRESA, waLink } from '../data/site';
 import { TEM_BLOG } from '../data/blog';
 import { SETORES } from '../data/setores';
 const ano = new Date().getFullYear();
@@ -54,7 +54,7 @@ const ano = new Date().getFullYear();
     </div>
     <div class="footer-word" aria-hidden="true">FORTIFICA</div>
     <div class="footer-bottom">
-      <span>© {ano} Fortifica Fixadores. Todos os direitos reservados.</span>
+      <span>© {ano} Fortifica Fixadores · CNPJ {EMPRESA.cnpj} · <a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos de uso</a></span>
       <span class="mono">ASTM · DIN · INOX 304</span>
     </div>
   </div>
