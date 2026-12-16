@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TextoLegal from '../components/TextoLegal.astro';
+import { SITE, EMPRESA } from '../data/site';
+---
+
+<Base
+  title="Termos de uso"
+  description="Regras de uso do site da Fortifica Fixadores: como funciona o orçamento, preços, prazos, entrega, trocas e devoluções."
+>
+  <PageHero
+    eyebrow="Termos"
+    title="Termos de uso"
+    lead="Como funcionam o site, o orçamento, a entrega e as trocas."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Termos de uso' }]}
+  />
+
+  <TextoLegal atualizado="16 de dezembro de 2026">
+    <p>
+      Estes termos valem para o uso do site {SITE.url.replace('https://', '')}, mantido pela Fortifica Fixadores
+      (CNPJ {EMPRESA.cnpj}). Ao usar o site ou pedir um orçamento, você concorda com eles.
+    </p>
+
+    <h2>O site é um catálogo, não uma loja</h2>
+    <p>
+      O site mostra os produtos que fornecemos e permite montar uma lista para pedir orçamento. Enviar a lista não é
+      uma compra e não gera cobrança. A venda só acontece depois que mandamos o orçamento e você confirma.
+    </p>
+
+    <h2>Orçamento, preços e disponibilidade</h2>
+    <ul>
+      <li>Preço, prazo, frete e forma de pagamento são informados no orçamento e valem pelo prazo escrito nele.</li>
+      <li>A disponibilidade de cada item é confirmada no orçamento.</li>
+      <li>Erros evidentes de digitação em preço ou descrição podem ser corrigidos antes da confirmação.</li>
+    </ul>
+
+    <h2>Informações técnicas</h2>
+    <p>
+      Medidas, pesos, normas e tabelas do site são valores nominais de referência. A escolha da peça, do aperto e da
+      aplicação é responsabilidade do projeto da obra. Na dúvida, fale com a gente antes de pedir.
+    </p>
+
+    <h2>Entrega e retirada</h2>
+    <p>
+      Prazo e forma de entrega (transportadora, frete próprio ou retirada combinada) são definidos no orçamento.
+      Confira o material ao receber e avise em até 7 dias se houver falta ou avaria.
+    </p>
+
+    <h2>Trocas e devoluções</h2>
+    <ul>
+      <li>Produto com defeito ou diferente do pedido: trocamos ou devolvemos o valor, conforme o Código de Defesa do Consumidor.</li>
+      <li>Compra fechada fora de um estabelecimento por pessoa física: arrependimento em até 7 dias após o recebimento, com o material sem uso.</li>
+      <li>Peças cortadas, feitas sob medida ou com acabamento especial a pedido não têm troca por arrependimento.</li>
+    </ul>
+
+    <h2>Uso do conteúdo</h2>
+    <p>
+      Textos, fotos, imagens 3D e marca do site são da Fortifica Fixadores. Pode compartilhar links à vontade; para
+      copiar o conteúdo, peça antes.
+    </p>
+
+    <h2>Privacidade</h2>
+    <p>O tratamento de dados pessoais está na nossa <a href="/privacidade/">política de privacidade</a>.</p>
+
+    <h2>Contato</h2>
+    <p>
+      Dúvidas sobre estes termos: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> ou WhatsApp {SITE.telefone}.
+      Fica eleito o foro da comarca de São Paulo/SP, salvo quando a lei garantir ao consumidor o foro do seu domicílio.
+    </p>
+  </TextoLegal>
+</Base>

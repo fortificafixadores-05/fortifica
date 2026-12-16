@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TextoLegal from '../components/TextoLegal.astro';
+import { SITE, EMPRESA } from '../data/site';
+---
+
+<Base
+  title="Política de privacidade"
+  description="Como a Fortifica Fixadores trata os dados de quem pede orçamento ou fala com a gente pelo site, WhatsApp e e-mail, de acordo com a LGPD."
+>
+  <PageHero
+    eyebrow="Privacidade"
+    title="Política de privacidade"
+    lead="Quais dados pedimos, para que usamos e como você pode consultar, corrigir ou apagar os seus."
+    crumbs={[{ href: '/', label: 'Início' }, { label: 'Política de privacidade' }]}
+  />
+
+  <TextoLegal atualizado="16 de dezembro de 2026">
+    <p>
+      Esta política explica como a Fortifica Fixadores (CNPJ {EMPRESA.cnpj}),
+      trata os dados pessoais de quem usa o site {SITE.url.replace('https://', '')}, pede orçamento ou fala com a gente.
+      Seguimos a Lei Geral de Proteção de Dados (Lei 13.709/2018).
+    </p>
+
+    <h2>Quais dados coletamos</h2>
+    <ul>
+      <li><strong>No pedido de orçamento:</strong> nome, empresa, CNPJ, e-mail, telefone ou WhatsApp, endereço de entrega, observações e os itens escolhidos.</li>
+      <li><strong>No WhatsApp e no e-mail:</strong> o que você mesmo nos envia na conversa.</li>
+      <li><strong>Na navegação:</strong> só se você aceitar os cookies, o Google Analytics registra de forma estatística as páginas vistas, o tipo de aparelho, a cidade aproximada e de onde você veio. Se recusar, nada disso é coletado.</li>
+      <li><strong>No seu navegador:</strong> a lista do orçamento fica guardada no próprio aparelho (armazenamento local) para não se perder ao trocar de página. Ela não é enviada até você mandar o pedido.</li>
+    </ul>
+
+    <h2>Para que usamos</h2>
+    <ul>
+      <li>Responder o orçamento, tirar dúvidas técnicas e combinar entrega ou retirada.</li>
+      <li>Emitir nota fiscal e cumprir obrigações legais e fiscais, quando houver compra.</li>
+      <li>Entender como o site é usado para melhorar o atendimento, com dados estatísticos.</li>
+    </ul>
+    <p>Não vendemos nem alugamos dados. Não mandamos propaganda sem o seu pedido.</p>
+
+    <h2>Com quem compartilhamos</h2>
+    <p>Só com serviços que fazem o site e o atendimento funcionarem, e apenas no necessário:</p>
+    <ul>
+      <li>Vercel, que hospeda o site.</li>
+      <li>Supabase, que guarda os pedidos de orçamento.</li>
+      <li>Google (Analytics), se você aceitar os cookies.</li>
+      <li>WhatsApp e o nosso provedor de e-mail, quando você fala com a gente por eles.</li>
+      <li>Transportadoras, apenas nome, telefone e endereço de entrega, quando há envio.</li>
+    </ul>
+    <p>Alguns desses serviços guardam dados fora do Brasil, com as proteções exigidas pela LGPD.</p>
+
+    <h2>Por quanto tempo guardamos</h2>
+    <p>
+      Os pedidos de orçamento ficam guardados enquanto forem úteis para o atendimento, por até 5 anos. Dados ligados a
+      notas fiscais seguem o prazo exigido pela lei fiscal. Depois disso são apagados.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>
+      O site só usa cookies de medição (Google Analytics), e só depois que você clica em Aceitar no aviso. Para mudar a
+      escolha, limpe os dados do site no seu navegador e o aviso aparece de novo.
+    </p>
+
+    <h2>Seus direitos</h2>
+    <p>
+      Você pode pedir a qualquer momento para saber quais dados seus temos, corrigir, apagar ou revogar o consentimento.
+      É só escrever para <a href={`mailto:${SITE.email}`}>{SITE.email}</a> ou chamar no WhatsApp {SITE.telefone}.
+      Respondemos em até 15 dias.
+    </p>
+
+    <h2>Segurança</h2>
+    <p>
+      O site usa conexão segura (HTTPS) e os pedidos ficam em banco de dados com acesso restrito à nossa equipe.
+    </p>
+
+    <h2>Mudanças nesta política</h2>
+    <p>Se esta política mudar, a data no topo da página é atualizada.</p>
+  </TextoLegal>
+</Base>

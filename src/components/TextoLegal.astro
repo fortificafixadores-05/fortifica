@@ -1,0 +1,53 @@
+---
+// Corpo das páginas de política de privacidade e termos de uso.
+interface Props {
+  atualizado: string;
+}
+const { atualizado } = Astro.props;
+---
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <article class="card texto-legal">
+      <p class="mono atualizado">Atualizado em {atualizado}</p>
+      <slot />
+    </article>
+  </div>
+</section>
+
+<style>
+  .texto-legal {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 52px);
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: #2b3036;
+  }
+  .atualizado {
+    font-size: 13px;
+    color: #5b636c;
+    margin: 0 0 1.4em;
+  }
+  .texto-legal :global(h2) {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.2vw, 25px);
+    line-height: 1.25;
+    margin: 1.8em 0 0.6em;
+    color: #14161a;
+  }
+  .texto-legal :global(p),
+  .texto-legal :global(ul) {
+    margin: 0 0 1em;
+  }
+  .texto-legal :global(ul) {
+    padding-left: 1.2em;
+  }
+  .texto-legal :global(li) {
+    margin-bottom: 0.35em;
+  }
+  .texto-legal :global(a) {
+    color: #b84a00;
+    text-decoration: underline;
+  }
+</style>

@@ -335,11 +335,11 @@ main {
   background: rgba(242, 112, 2, 0.08);
 }
 .btn-wa {
-  background: #1fa855;
+  background: #15803d;
   color: #fff;
 }
 .btn-wa:hover {
-  background: #22c35f;
+  background: #16a34a;
 }
 .btn:active {
   transform: scale(0.97);
@@ -356,7 +356,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--orange-2);
+  color: #8f3e00; /* laranja escuro: legível no fundo claro */
   font-weight: 600;
 }
 .link-arrow svg {
@@ -964,7 +964,7 @@ a:hover .link-arrow svg {
   font-size: clamp(1.4rem, 3vw, 2.2rem);
   font-weight: 700;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(20, 22, 26, 0.25);
+  -webkit-text-stroke: 1px rgba(20, 22, 26, 0.55);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -1062,6 +1062,14 @@ a:hover .link-arrow svg {
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--dim);
+}
+.footer-bottom a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-bottom a:hover {
+  color: var(--orange);
 }
 .footer-word {
   font-family: var(--font-display);
@@ -2093,4 +2101,7 @@ html.cortina-chegada main {
   .header-actions {
     margin-left: auto;
   }
+}
+.is-dark .link-arrow {
+  color: var(--orange);
 }

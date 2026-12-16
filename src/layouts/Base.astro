@@ -17,7 +17,10 @@ interface Props {
   solidHeader?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
-const { title, description = SITE.descricao, image = '/og.jpg', solidHeader = false, jsonLd } = Astro.props;
+const { title, description: descricaoBruta = SITE.descricao, image = '/og.jpg', solidHeader = false, jsonLd } = Astro.props;
+// O Google mostra uns 155 caracteres: corta numa palavra para o fim não sumir no meio da frase.
+const description =
+  descricaoBruta.length <= 158 ? descricaoBruta : descricaoBruta.slice(0, 155).replace(/[\s,;:.–-]+\S*$/, '') + '…';
 const fullTitle = title === SITE.nome ? `${SITE.nome} | Fixadores estruturais ASTM, DIN e inox` : `${title} | ${SITE.nome}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
