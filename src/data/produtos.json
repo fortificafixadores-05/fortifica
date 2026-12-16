@@ -57,8 +57,8 @@
     "baseCode": "A325",
     "name": "PARAFUSO SEXTAVADO ASTM A325 – ROSCA PARCIAL",
     "image": "parafuso-a325-rp.png",
-    "shortDescription": "Shank liso para aplicação em cisalhamento e trabalho estrutural.",
-    "longDescription": "O parafuso sextavado ASTM A325 com rosca parcial é especificamente projetado para aplicações estruturais onde é necessário resistência superior ao cisalhamento. O shank liso permite que o parafuso trabalhe de forma otimizada em conexões por atrito, sendo fundamental em estruturas metálicas.",
+    "shortDescription": "Corpo liso (sem rosca) na região de corte, para ligações estruturais sujeitas a cisalhamento.",
+    "longDescription": "O parafuso sextavado ASTM A325 com rosca parcial é projetado para ligações estruturais em que se exige maior resistência ao cisalhamento. O corpo liso, sem rosca, fica no plano de corte da ligação e aumenta a resistência ao cisalhamento. É o parafuso mais usado nas ligações de estruturas metálicas.",
     "configurableOptions": {
       "diameters": [
         "1/2\"",
@@ -110,7 +110,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço médio carbono chave pesada."
+        "value": "Aço médio carbono, temperado e revenido, com cabeça sextavada pesada"
       },
       {
         "label": "Norma Principal",
@@ -135,7 +135,7 @@
     "baseCode": "A325RI",
     "name": "PARAFUSO SEXTAVADO ASTM A325 – ROSCA TOTAL",
     "image": "parafuso-a325-rt.png",
-    "shortDescription": "Alta resistência, rosca total para máxima acessório. Ideal para estruturas metálicas com carga axial elevada.",
+    "shortDescription": "Parafuso estrutural de alta resistência com rosca total. Indicado para estruturas metálicas com carga axial elevada.",
     "longDescription": "Parafuso estrutural de alta resistência com rosca total, conforme ASTM A325. Ideal para aplicações que exigem engajamento completo da rosca e alta capacidade de carga axial.",
     "configurableOptions": {
       "diameters": [
@@ -188,7 +188,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço médio carbono chave pesada."
+        "value": "Aço médio carbono, temperado e revenido, com cabeça sextavada pesada"
       },
       {
         "label": "Norma Principal",
@@ -268,7 +268,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço baixo carbono chave leve."
+        "value": "Aço baixo carbono"
       },
       {
         "label": "Norma Principal",
@@ -504,7 +504,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço baixo carbono chave leve."
+        "value": "Aço carbono SAE 1010/1020"
       },
       {
         "label": "Norma Principal",
@@ -554,7 +554,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço médio carbono chave pesada."
+        "value": "Aço liga cromo-molibdênio (Cr-Mo), temperado e revenido"
       },
       {
         "label": "Norma Principal",
@@ -647,7 +647,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço médio carbono chave pesada."
+        "value": "Aço médio carbono, temperado e revenido, sextavado pesado"
       },
       {
         "label": "Norma Principal",
@@ -698,7 +698,7 @@
     "technicalInfo": [
       {
         "label": "Material Base",
-        "value": "Aço baixo carbono chave leve."
+        "value": "Aço baixo carbono"
       },
       {
         "label": "Norma Principal",
@@ -722,7 +722,7 @@
     "baseCode": "934CL6",
     "name": "PORCA SEXTAVADA DIN 934 5.8",
     "image": "porca-din934-58.png",
-    "shortDescription": "Porca sextavada DIN 934, classe de resistência 5.8, para uso general.",
+    "shortDescription": "Porca sextavada DIN 934, classe de resistência 5.8, para uso geral.",
     "longDescription": "Porca sextavada de aço baixo carbono, conforme norma DIN 934 classe 5.8. Utilizada em conjunto com parafusos de classes de resistência correspondentes para fixações gerais.",
     "configurableOptions": {
       "diameters": [
@@ -864,8 +864,8 @@
     "baseCode": "F436",
     "name": "ARRUELA LISA ASTM F436",
     "image": "arruela-f436.png",
-    "shortDescription": "Endurecida para suportar carga estrutural.",
-    "longDescription": "Arruela lisa de aço temperado, conforme ASTM F436. Projetada para uso com parafusos estruturais de alta resistência (A325, A490) para distribuir a carga e prevenir o afrouxamento em conexões críticas.",
+    "shortDescription": "Arruela temperada para ligações estruturais com parafusos A325.",
+    "longDescription": "Arruela lisa de aço temperado, conforme ASTM F436. Projetada para uso com parafusos estruturais de alta resistência (A325, A490), para distribuir a carga sob a cabeça e a porca e proteger a superfície durante o aperto.",
     "configurableOptions": {
       "diameters": [
         "3/8\"",

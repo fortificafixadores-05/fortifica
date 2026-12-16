@@ -47,6 +47,14 @@ async function montarKit(k: Kit, prods: NonNullable<ReturnType<typeof produtoPor
     return { id: k.id, rotulo: k.rotulo, nota: k.nota, padrao: bitolas.includes(k.padrao) ? k.padrao : bitolas[0], bitolas, acabamentos, partes };
 }
 
+// Nome de cada acabamento como o cliente fala; o número da home é o tamanho desta lista.
+const ORDEM_NOMES = ['galvanizado a fogo', 'zincado', 'enegrecido', 'natural', 'inox'];
+const nomeAcab = (a: string) =>
+  /inox/i.test(a) ? 'inox' : /galvaniz/i.test(a) ? 'galvanizado a fogo' : /zinc/i.test(a) ? 'zincado' : /enegrec/i.test(a) ? 'enegrecido' : /polido|natural/i.test(a) ? 'natural' : a.toLowerCase();
+const acabNomes = [...new Set(ACABAMENTOS.map(nomeAcab))].sort((a, b) => (ORDEM_NOMES.indexOf(a) + 1 || 99) - (ORDEM_NOMES.indexOf(b) + 1 || 99));
+const acabTexto = acabNomes.length > 1 ? `${acabNomes.slice(0, -1).join(', ')} e ${acabNomes.at(-1)}` : acabNomes.join('');
+const waLista = waLink('Olá! Tenho uma lista de materiais e gostaria de uma cotação. Vou enviar a planilha, PDF ou foto aqui.');
+
 const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H', 'ASTM A563', 'ASTM F436', 'DIN 933', 'DIN 934', 'DIN 125', 'INOX 304'];
 ---
 
@@ -70,6 +78,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
             <div class="cta-actions">
               <a href="/produtos/" class="btn btn-primary" data-magnetic>Ver catálogo <Icon name="arrow" /></a>
               <a href="/orcamento/" class="btn btn-ghost">Montar orçamento</a>
+              <a href={waLista} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> Enviar lista de materiais</a>
             </div>
           </div>
           <div class="phrase" style="--k: var(--phrase-1, 0)" data-p="1" aria-hidden="true">
@@ -135,6 +144,23 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
     </div>
   </section>
 
+  <!-- 3b. Lista de materiais pronta -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="cta-band lista-band" data-reveal="scale">
+        <div style="display:grid;gap:12px">
+          <span class="eyebrow">Lista de materiais</span>
+          <h2 class="h2">Já tem a sua lista pronta?</h2>
+          <p class="muted" style="max-width:56ch">Envie a planilha, o PDF ou uma foto da lista pelo WhatsApp. A equipe confere norma, bitola, comprimento e acabamento de cada item e devolve a cotação, sem você precisar cadastrar nada no site.</p>
+        </div>
+        <div class="cta-actions">
+          <a href={waLista} class="btn btn-primary" target="_blank" rel="noopener" data-magnetic><Icon name="whatsapp" /> Enviar lista pelo WhatsApp</a>
+          <a href="/orcamento/" class="btn btn-ghost">Ou monte no site <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 4. Por que a Fortifica -->
   <section class="band is-dark" data-dark>
     <div class="container">
@@ -155,7 +181,7 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
           <div class="icon-badge"><Icon name="shield" /></div>
           <div style="display:grid;gap:8px">
             <h3 class="h3">Qualidade e norma</h3>
-            <p class="muted">Produtos normatizados para obras que exigem planejamento mecânico e rastreabilidade.</p>
+            <p class="muted">Produtos normatizados para obras que exigem desempenho mecânico e rastreabilidade.</p>
           </div>
         </div>
         <div class="card spot b-c" data-reveal>
@@ -174,8 +200,8 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
           <p class="muted">normas e classes atendidas</p>
         </div>
         <div class="card spot b-f" data-reveal>
-          <span class="stat-num"><span data-count={ACABAMENTOS.length}>{ACABAMENTOS.length}</span></span>
-          <p class="muted">acabamentos: galvanizado a fogo, zincado, natural e inox</p>
+          <span class="stat-num"><span data-count={acabNomes.length}>{acabNomes.length}</span></span>
+          <p class="muted">acabamentos: {acabTexto}</p>
         </div>
       </div>
     </div>
