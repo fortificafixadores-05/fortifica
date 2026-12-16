@@ -162,13 +162,13 @@ export const ACAB_3D: Record<string, Acabamento> = {
 
 // Aparência de cada acabamento (pesquisa 09/12 + descrição do Vitor):
 // - galvanizado a fogo: camada grossa de zinco, cinza fosco e manchado (cristais), sem brilho;
-// - zincado branco (eletrolítico): prata claro, levemente azulado, liso e brilhante ("líquido");
+// - zincado branco (eletrolítico): prata claro, levemente azulado, acetinado (brilho reduzido a pedido do Vitor, 16/12);
 // - enegrecido (óxido negro + óleo): preto uniforme com brilho acetinado de óleo;
 // - polido (aço preto, sem revestimento, oleado): cinza-escuro de aço cru, meio fosco.
 type Visual = { cor: string; rug: number; clear: number; clearRug: number; bump: number; env: number; manchas: 'leve' | 'forte' };
 const VISUAL: Record<Acabamento, Visual> = {
   galvanizado: { cor: '#a7adb2', rug: 0.82, clear: 0, clearRug: 0.6, bump: 1.4, env: 0.75, manchas: 'forte' },
-  zincado: { cor: '#e3e8ee', rug: 0.18, clear: 0.55, clearRug: 0.12, bump: 0.35, env: 1.0, manchas: 'leve' },
+  zincado: { cor: '#c6cbd1', rug: 0.78, clear: 0, clearRug: 0.5, bump: 0.5, env: 0.5, manchas: 'leve' },
   enegrecido: { cor: '#1f2124', rug: 0.42, clear: 0.6, clearRug: 0.22, bump: 0.6, env: 0.9, manchas: 'leve' },
   polido: { cor: '#6b7076', rug: 0.48, clear: 0.15, clearRug: 0.4, bump: 0.8, env: 0.85, manchas: 'forte' },
   inox: { cor: '#d6dade', rug: 0.4, clear: 0, clearRug: 0.35, bump: 0.4, env: 0.9, manchas: 'leve' },

@@ -5,19 +5,28 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---------- Rolagem suave ---------- */
+// Só no computador (mouse) e depois que a página carregou: no celular a rolagem nativa já é suave e mais leve.
 let lenis: Lenis | null = null;
-if (!reduce) {
-  lenis = new Lenis({
-    lerp: 0.11,
-    anchors: { offset: -90 },
-    // painéis com rolagem própria (orçamento, menu, listas): a roda do mouse rola o painel, não a página
-    prevent: (node) => !!node.closest?.('.drawer-body, .mobile-menu, .lista-opcoes, [data-lenis-prevent]'),
-  });
-  const raf = (t: number) => {
-    lenis!.raf(t);
+const depoisDeCarregar = (fn: () => void) => {
+  const go = () => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 600));
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
+};
+if (!reduce && finePointer) {
+  depoisDeCarregar(() => {
+    lenis = new Lenis({
+      lerp: 0.11,
+      anchors: { offset: -90 },
+      // painéis com rolagem própria (orçamento, menu, listas): a roda do mouse rola o painel, não a página
+      prevent: (node) => !!node.closest?.('.drawer-body, .mobile-menu, .lista-opcoes, [data-lenis-prevent]'),
+    });
+    (window as any).__lenis = lenis;
+    const raf = (t: number) => {
+      lenis!.raf(t);
+      requestAnimationFrame(raf);
+    };
     requestAnimationFrame(raf);
-  };
-  requestAnimationFrame(raf);
+  });
 }
 (window as any).__lenis = lenis;
 export const lockScroll = (on: boolean) => {
@@ -244,7 +253,7 @@ if (finePointer) {
 
 /* ---------- Feixes de luz correndo na grade do fundo ---------- */
 const canvas = document.querySelector<HTMLCanvasElement>('[data-beams]');
-if (canvas && !reduce) {
+if (canvas && !reduce && finePointer) depoisDeCarregar(() => {
   const ctx = canvas.getContext('2d')!;
   const CELL = 96;
   let w = 0,
@@ -339,7 +348,7 @@ if (canvas && !reduce) {
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-}
+});
 
 /* Ano/atalhos utilitários */
 document.querySelectorAll<HTMLElement>('[data-scroll-to]').forEach((a) =>

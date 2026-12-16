@@ -97,7 +97,7 @@ const ld = {
       <div class="md-grid">
         <div class="md-media card" data-reveal="scale">
           <div class="md-glow" aria-hidden="true"></div>
-          <Image src={imgProduto(p.image)} alt={nome} width={560} height={560} loading="eager" data-md-img />
+          <Image src={imgProduto(p.image)} alt={nome} width={560} height={560} widths={[280, 420, 560]} sizes="(max-width: 860px) 70vw, 420px" loading="eager" data-md-img />
           <div class="md-selo">
             <span class="mono">{m.bitola}</span>
             {m.comprimento && <span class="mono">{comp.curto}</span>}
