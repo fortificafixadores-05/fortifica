@@ -17,15 +17,28 @@ const brutos = (typeof __BLOG_POSTS__ !== 'undefined' ? __BLOG_POSTS__ : []) as 
 const dataBr = (iso: string) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 
-export const POSTS = brutos
-  .filter((p) => p && p.slug && p.titulo)
+const validos = brutos.filter((p) => p && p.slug && p.titulo);
+const noAr = new Set(validos.map((p) => p.slug));
+
+/**
+ * Link para outro artigo que ainda não está no ar (agendado ou rascunho) vira texto comum, para não
+ * levar ao 404. Quando o artigo entra no ar, o site é publicado de novo e o link volta sozinho.
+ */
+export function semLinksParaForaDoAr(html: string, slugs: Set<string>): string {
+  return html.replace(
+    /<a href="(?:https?:\/\/(?:www\.)?fortificafixadores\.com\.br)?\/blog\/([a-z0-9-]+)\/?(?:#[^"]*)?"[^>]*>([\s\S]*?)<\/a>/g,
+    (todo, slug: string, texto: string) => (slugs.has(slug) ? todo : texto),
+  );
+}
+
+export const POSTS = validos
   .map((p) => {
     const palavras = (p.conteudo || '').split(/\s+/).filter(Boolean).length;
     const itens = (p.produtos ?? []).map((id) => produtoPorId(id)).filter((x) => x !== undefined);
     // Subtítulos (##) ganham id para o índice lateral.
     const toc: { id: string; t: string }[] = [];
     const usados = new Set<string>();
-    const bruto = marked.parse(p.conteudo || '', { async: false, gfm: true }) as string;
+    const bruto = semLinksParaForaDoAr(marked.parse(p.conteudo || '', { async: false, gfm: true }) as string, noAr);
     const html = bruto.replace(/<h2>(.*?)<\/h2>/g, (_, inner: string) => {
       const t = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
       let id = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'secao';
