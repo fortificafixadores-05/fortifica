@@ -316,6 +316,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     pointer-events: none;
     overflow: visible;
     transition: opacity 0.3s;
+    font-size: 11px;
   }
   .pdp-media:global(.arrastando) :global(.cotas),
   .pdp-media:not(:global(.com-medidas)) :global(.cotas) {
@@ -361,10 +362,14 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     fill: #171717;
     font-weight: 600;
     font-family: var(--font-mono);
-    font-size: 11px;
     letter-spacing: 0.04em;
     text-anchor: middle;
     dominant-baseline: middle;
+    /* contorno branco: o texto continua legível por cima da peça e das linhas */
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 3px;
+    stroke-linejoin: round;
   }
   .pdp-tags {
     position: absolute;
@@ -533,8 +538,26 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
       top: 0;
       aspect-ratio: 4 / 3;
     }
+    /* com as medidas à mostra o quadro fica quadrado: sobra altura para os textos */
+    .pdp-media:global(.com-medidas) {
+      aspect-ratio: 1;
+    }
     .pdp-media :global([data-pdp-img]) {
       width: 52%;
+    }
+  }
+  @media (max-width: 560px) {
+    .pdp-media :global(.cotas) {
+      font-size: 10px;
+    }
+    /* no celular o aviso não cabe ao lado das etiquetas: desce para baixo delas */
+    .pdp-hint {
+      top: 54px;
+      left: 18px;
+      right: auto;
+    }
+    .pdp-media:global(.com-medidas) .pdp-hint {
+      opacity: 0;
     }
   }
 </style>

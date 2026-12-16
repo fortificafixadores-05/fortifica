@@ -44,11 +44,13 @@ function pol(t: string) {
 
 // ASME B18.2.2, porca sextavada comum: bitola → [chave, altura] em polegadas
 const HEX: Record<string, [number, number]> = {
+  '0.1875': [3 / 8, 1 / 8], // 3/16" (nº 10): porca sextavada de máquina, ASME B18.6.3
   '0.25': [7 / 16, 7 / 32],
   '0.3125': [1 / 2, 17 / 64],
   '0.375': [9 / 16, 21 / 64],
   '0.4375': [11 / 16, 3 / 8],
   '0.5': [3 / 4, 7 / 16],
+  '0.5625': [7 / 8, 31 / 64],
   '0.625': [15 / 16, 35 / 64],
   '0.75': [1 + 1 / 8, 41 / 64],
   '0.875': [1 + 5 / 16, 3 / 4],
@@ -90,8 +92,10 @@ const B18W: Record<string, [number, number, number, number, number]> = {
 };
 // DIN 125 A: M → [d1, d2, h] em mm
 const DIN125: Record<number, [number, number, number]> = {
+  3: [3.2, 7, 0.5], 4: [4.3, 9, 0.8], 5: [5.3, 10, 1],
   6: [6.4, 12, 1.6], 8: [8.4, 16, 1.6], 10: [10.5, 20, 2], 12: [13, 24, 2.5], 14: [15, 28, 2.5], 16: [17, 30, 3],
   20: [21, 37, 3], 22: [23, 39, 3], 24: [25, 44, 4], 27: [28, 50, 4], 30: [31, 56, 4], 33: [34, 60, 5], 36: [37, 66, 5],
+  39: [40, 72, 6], 42: [43, 78, 7], 45: [46, 85, 7], 48: [50, 92, 8],
 };
 
 /** Medidas da peça para a bitola escolhida, ou undefined se a norma não define. */
