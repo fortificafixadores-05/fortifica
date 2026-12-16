@@ -46,21 +46,6 @@ export const addItem = (item: Omit<Item, 'key'>) => {
 /* ---------- Código do produto: código próprio da Fortifica ----------
  * Vale o código da variante cadastrada no painel. Sem variante, a regra (src/data/codigos.ts):
  * TIPO+NORMA-BITOLA-COMPRIMENTO-BANHO. Ex.: A325 1/2" x 1-1/2" galv. fogo = P325-12-112-F. */
-export function parseToMm(value: string, metric: boolean) {
-  if (!value) return 0;
-  if (/mm/i.test(value) || metric) return parseFloat(value.replace(/[^\d.]/g, ''));
-  let total = 0;
-  value
-    .replace(/"/g, '')
-    .split('-')
-    .forEach((part) => {
-      if (part.includes('/')) {
-        const [n, d] = part.split('/');
-        total += parseFloat(n) / parseFloat(d);
-      } else total += parseFloat(part) || 0;
-    });
-  return Math.floor(total * 25.4 + 1e-9);
-}
 export type VarianteSite = [string, string, string, string];
 export function productCode(
   p: { id?: string; productType: string; baseCode: string; diameters: string[]; lengths: string[] | null; variants?: VarianteSite[] },

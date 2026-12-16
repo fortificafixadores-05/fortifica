@@ -5,6 +5,7 @@ import logo from '../assets/logo-claro.svg';
 import { LINHAS } from '../data/catalogo';
 import { SITE, waLink } from '../data/site';
 import { TEM_BLOG } from '../data/blog';
+import { SETORES } from '../data/setores';
 const ano = new Date().getFullYear();
 ---
 
@@ -25,6 +26,7 @@ const ano = new Date().getFullYear();
           <li><a href="/empresa/">Empresa</a></li>
           <li><a href="/produtos/">Catálogo</a></li>
           <li><a href="/informacoes/">Informações técnicas</a></li>
+          <li><a href="/perguntas-frequentes/">Perguntas frequentes</a></li>
           {TEM_BLOG && <li><a href="/blog/">Blog</a></li>}
           <li><a href="/orcamento/">Orçamento</a></li>
           <li><a href="/contato/">Contato</a></li>
@@ -34,6 +36,10 @@ const ano = new Date().getFullYear();
         <h4>Produtos</h4>
         <ul>
           {LINHAS.map((l) => <li><a href={`/produtos/${l.slug}/`}>{l.nome}</a></li>)}
+        </ul>
+        <h4 style="margin-top:22px">Setores</h4>
+        <ul>
+          {SETORES.map((x) => <li><a href={`/setores/${x.slug}/`}>{x.nome}</a></li>)}
         </ul>
       </div>
       <div>
