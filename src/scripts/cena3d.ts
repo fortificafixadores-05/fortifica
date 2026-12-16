@@ -71,10 +71,6 @@ function base(canvas: HTMLCanvasElement, quente: boolean) {
   return { renderer, scene, camera, medir };
 }
 
-let ultimoToque = performance.now();
-for (const ev of ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'])
-  addEventListener(ev, () => (ultimoToque = performance.now()), { passive: true });
-
 /** `devagar`: quando devolve true a cena está calma e desenha a 30 quadros (metade do custo). */
 function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: () => boolean) {
   let visivel = false;
@@ -83,8 +79,8 @@ function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: 
   let n = 0;
   const loop = (t: number) => {
     raf = visivel && !document.hidden ? requestAnimationFrame(loop) : 0;
-    // cena calma: 30 quadros; depois de 4 s sem ninguém mexer, 15 (libera o celular)
-    const passo = devagar?.() ? (t - ultimoToque > 4000 ? 4 : 2) : 1;
+    // cena calma: 30 quadros
+    const passo = devagar?.() ? 2 : 1;
     if (++n % passo) return;
     const dt = Math.min(0.05, (t - ant) / 1000);
     ant = t;

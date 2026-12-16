@@ -339,15 +339,11 @@ if (sec) {
     let raf = 0;
     let tQ = 0;
     let n = 0;
-    // última vez que a pessoa rolou, mexeu o mouse ou tocou na tela
-    let ultimoToque = performance.now();
-    const acordou = () => (ultimoToque = performance.now());
-    for (const ev of ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) addEventListener(ev, acordou, { passive: true });
     const loop = (t: number) => {
       raf = visivel ? requestAnimationFrame(loop) : 0;
-      // parada: as peças soltas só flutuam devagar. 30 quadros nos primeiros segundos e,
-      // depois de 4 s sem ninguém mexer, 15 quadros: o movimento continua e o celular fica livre.
-      const passo = mexendo ? 1 : t - ultimoToque > 4000 ? 4 : 2;
+      // parada (ninguém rolando): as peças soltas flutuam devagar, 30 quadros bastam.
+      // (15 quadros parecia travado para o Vitor, 16/12)
+      const passo = mexendo ? 1 : 2;
       if (++n % passo) return;
       if (tQ) medir((t - tQ) / 1000 / passo);
       tQ = t;
