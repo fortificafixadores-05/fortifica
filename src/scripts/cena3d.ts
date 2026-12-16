@@ -76,10 +76,12 @@ function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: 
   let visivel = false;
   let raf = 0;
   let ant = performance.now();
-  let pular = false;
+  let n = 0;
   const loop = (t: number) => {
     raf = visivel && !document.hidden ? requestAnimationFrame(loop) : 0;
-    if (devagar?.() && (pular = !pular)) return;
+    // cena calma: 30 quadros
+    const passo = devagar?.() ? 2 : 1;
+    if (++n % passo) return;
     const dt = Math.min(0.05, (t - ant) / 1000);
     ant = t;
     quadro(t, dt);

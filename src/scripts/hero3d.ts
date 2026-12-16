@@ -48,13 +48,14 @@ if (sec) {
   else {
     // monta o 3D depois que a página já apareceu: o título e os botões respondem na hora
     // e a montagem pesada (geometria com rosca, ambiente, sombras) não trava o primeiro toque.
-    const quandoLivre = () =>
-      'requestIdleCallback' in window ? (window as any).requestIdleCallback(iniciar, { timeout: 900 }) : setTimeout(iniciar, 120);
-    if (document.readyState === 'complete') quandoLivre();
-    else addEventListener('load', quandoLivre, { once: true });
+    // monta logo que o código chega (sem esperar as imagens da página): o 3D aparece na hora.
+    requestAnimationFrame(() => setTimeout(iniciar, 0));
   }
 
-  function iniciar() {
+  // devolve a vez ao navegador entre as etapas da montagem: nenhuma etapa trava a página por muito tempo
+  const pausa = () => new Promise<void>((r) => setTimeout(r, 0));
+
+  async function iniciar() {
     const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
     const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.25 : 1.4));
     renderer.outputColorSpace = SRGBColorSpace;
@@ -75,6 +76,7 @@ if (sec) {
 
     const camera = new PerspectiveCamera(32, 1, 0.1, 120);
 
+    await pausa();
     // ---------- materiais: aço pintado (perfis), chapa galvanizada e fixadores zincados
     const rugPerfil = texturaEscovada(21);
     rugPerfil.repeat.set(3, 3);
@@ -98,6 +100,7 @@ if (sec) {
     const aco = materialAco('zincado', 2);
     aco.side = FrontSide;
 
+    await pausa();
     // ---------- estrutura: pilar (I) + viga (I) + chapa de topo
     const estrutura = new Group();
     scene.add(estrutura);
@@ -125,6 +128,7 @@ if (sec) {
     caixa(1.5, 0.18, 2.64, perfil, 0.85, -1.75, 0);
     caixa(1.5, 0.18, 2.64, perfil, -0.85, -1.75, 0);
 
+    await pausa();
     // ---------- conjuntos parafuso + arruela + porca (modelos com rosca de verdade)
     const D = 0.34; // diâmetro do parafuso na cena
     const sombra = (o: Object3D) => {
@@ -172,6 +176,7 @@ if (sec) {
       return { parafuso: p, arruela: a, porca: n };
     });
 
+    await pausa();
     // ---------- peças soltas ao fundo: com volume e colisão, uma não atravessa a outra
     const soltas = new Group();
     scene.add(soltas);
@@ -200,6 +205,7 @@ if (sec) {
     // a ligação do centro também é um obstáculo
     corpos.push({ obj: estrutura, r: 6, v: new Vector3(), w: new Vector3(), fixo: true });
 
+    await pausa();
     // ---------- luzes: chave fria com sombra + contraluz laranja
     scene.add(new HemisphereLight('#c9d2dc', '#1c1a18', 0.25));
     const chave = new DirectionalLight('#ffffff', 2.0);
@@ -332,13 +338,14 @@ if (sec) {
     let visivel = true;
     let raf = 0;
     let tQ = 0;
-    let pular = false;
+    let n = 0;
     const loop = (t: number) => {
       raf = visivel ? requestAnimationFrame(loop) : 0;
-      // parada (ninguém rolando): as peças soltas flutuam devagar, 30 quadros bastam
-      // e liberam metade do processador/GPU do celular.
-      if (!mexendo && (pular = !pular)) return;
-      if (tQ) medir((t - tQ) / 1000 / (mexendo ? 1 : 2));
+      // parada (ninguém rolando): as peças soltas flutuam devagar, 30 quadros bastam.
+      // (15 quadros parecia travado para o Vitor, 16/12)
+      const passo = mexendo ? 1 : 2;
+      if (++n % passo) return;
+      if (tQ) medir((t - tQ) / 1000 / passo);
       tQ = t;
       quadro(t);
     };
@@ -352,6 +359,10 @@ if (sec) {
         raf = 0;
       } else if (visivel && !raf) raf = requestAnimationFrame(loop);
     });
+    // compila os shaders em paralelo (sem congelar a página) antes do primeiro quadro
+    try {
+      await renderer.compileAsync(scene, camera);
+    } catch {}
     raf = requestAnimationFrame(loop);
     sec.classList.add('is-ready');
   }
