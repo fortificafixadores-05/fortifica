@@ -207,7 +207,41 @@ const mmTxt = (mm: number) => `${(Math.round(mm * 10 + 1e-6) / 10).toLocaleStrin
 /** Métrico: só mm. Polegada: fração e mm, ex. 1-1/2" (38,1 mm). */
 const fmt = (mm: number, m: Medida) => (m.metrico ? mmTxt(mm) : `${fracao(mm / 25.4)} (${mmTxt(mm)})`);
 
-type Cota = { a: Vector3; b: Vector3; texto: string; lado: number; fora?: -1 | 1 }; // fora: lado para onde o texto sai se não couber
+// fora: ponta por onde o texto sai se não couber; dentro: a cota passa por cima da peça (furo, Ø externo)
+type Cota = { a: Vector3; b: Vector3; texto: string; lado: number; fora?: -1 | 1; dentro?: boolean };
+type P2 = [number, number];
+/** Retângulo girado do texto (4 cantos). */
+const retangulo = (cx: number, cy: number, ux: number, uy: number, w: number, h: number): P2[] => {
+  const ax = (ux * w) / 2, ay = (uy * w) / 2, bx = (-uy * h) / 2, by = (ux * h) / 2;
+  return [[cx - ax - bx, cy - ay - by], [cx + ax - bx, cy + ay - by], [cx + ax + bx, cy + ay + by], [cx - ax + bx, cy - ay + by]];
+};
+/** Polígonos convexos se encostam? (eixos separadores) */
+const cruzam = (a: P2[], b: P2[]) => {
+  for (const pol of [a, b]) {
+    for (let i = 0; i < pol.length; i++) {
+      const [x1, y1] = pol[i];
+      const [x2, y2] = pol[(i + 1) % pol.length];
+      const nx = y1 - y2, ny = x2 - x1;
+      let amin = Infinity, amax = -Infinity, bmin = Infinity, bmax = -Infinity;
+      for (const [x, y] of a) { const d = x * nx + y * ny; amin = Math.min(amin, d); amax = Math.max(amax, d); }
+      for (const [x, y] of b) { const d = x * nx + y * ny; bmin = Math.min(bmin, d); bmax = Math.max(bmax, d); }
+      if (amax < bmin || bmax < amin) return false;
+    }
+  }
+  return true;
+};
+/** Fecho convexo (cadeia monótona). */
+const fecho = (pts: P2[]): P2[] => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const x = (o: P2, a: P2, b: P2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: P2[] = [], hi: P2[] = [];
+  for (const q of p) { while (lo.length >= 2 && x(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && x(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+};
+// fonte mono: cada letra ocupa 0,6 em + o espaçamento de 0,04 em
+const LETRA = 0.645;
 
 function peca(canvas: HTMLCanvasElement) {
   const spec = specDe(canvas.dataset.peca ?? '');
@@ -232,6 +266,12 @@ function peca(canvas: HTMLCanvasElement) {
   pivo.rotation.set(...pose[spec.tipo]);
 
   let cotas: Cota[] = [];
+  // contorno da peça girando no próprio eixo: fatias em y com o maior raio de cada uma
+  let fatias: { y0: number; y1: number; r: number }[] = [];
+  let escolha: number[] = []; // posição escolhida para cada texto (mantida para não pular de lugar)
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
   let tamanho = 1;
   let tamanhoAlvo = 1;
   let maior = 0;
@@ -241,7 +281,8 @@ function peca(canvas: HTMLCanvasElement) {
     const g = new Group();
     g.add(montarPeca(spec, false, m, dim, acabAtual()));
     const sz = centralizar(g);
-    giro.add(g);
+    // caixa medida com a peça ainda solta: em coordenadas da própria peça, sem a inclinação da vitrine
+    // (medida depois de entrar no giro, a caixa saía torta e as cotas desalinhavam ao trocar a medida)
     g.updateMatrixWorld(true);
     const box = new Box3().setFromObject(g);
     const ext = Math.max(sz.x, sz.y, sz.z);
@@ -249,6 +290,25 @@ function peca(canvas: HTMLCanvasElement) {
     maior = Math.max(maior, ext);
     tamanhoAlvo = Math.sqrt(ext * maior);
     cotas = [];
+    escolha = [];
+    {
+      const N = 18;
+      const rs = new Array(N).fill(0);
+      const p = new Vector3();
+      const h = box.max.y - box.min.y || 1;
+      g.traverse((o: any) => {
+        const pos = (o as any).geometry?.attributes?.position;
+        if (!pos) return;
+        const passo = Math.max(1, Math.floor(pos.count / 4000));
+        for (let i = 0; i < pos.count; i += passo) {
+          p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          const k = Math.min(N - 1, Math.max(0, Math.floor(((p.y - box.min.y) / h) * N)));
+          rs[k] = Math.max(rs[k], Math.hypot(p.x, p.z));
+        }
+      });
+      fatias = rs.map((r, k) => ({ y0: box.min.y + (h * k) / N, y1: box.min.y + (h * (k + 1)) / N, r }));
+    }
+    giro.add(g);
     if (!m) return;
     const r = m.d / 2;
     const off = (spec.tipo === 'parafuso' ? 1.05 : 0.75) * m.d + Math.max(2, m.d * 0.3);
@@ -277,19 +337,19 @@ function peca(canvas: HTMLCanvasElement) {
       const gap = Math.max(2, m.d * 0.25);
       const pol = dim.pol;
       cotas.push({ a: new Vector3(rc + gap, -h2, 0), b: new Vector3(rc + gap, h2, 0), texto: `Altura ${pol ? `${pol.altura} (${mmTxt(dim.altura)})` : mmTxt(dim.altura)}`, lado: 1 });
-      cotas.push({ a: new Vector3(-r, h2, 0), b: new Vector3(r, h2, 0), texto: `Furo Ø ${nomeD}`, lado: 1 });
-      cotas.push({ a: new Vector3(-dim.chave / 2, h2 + gap, 0), b: new Vector3(dim.chave / 2, h2 + gap, 0), texto: `Largura (chave) ${pol ? `${pol.chave} (${mmTxt(dim.chave)})` : mmTxt(dim.chave)}`, lado: -1 });
-      cotas.push({ a: new Vector3(-rc, -h2 - gap, 0), b: new Vector3(rc, -h2 - gap, 0), texto: `Largura geral ${mmTxt(dim.cantos)} (entre cantos)`, lado: 1 });
+      cotas.push({ a: new Vector3(-r, h2, 0), b: new Vector3(r, h2, 0), texto: `Furo Ø ${nomeD}`, lado: 1, dentro: true });
+      cotas.push({ a: new Vector3(-dim.chave / 2, h2 + gap, 0), b: new Vector3(dim.chave / 2, h2 + gap, 0), texto: `Largura (chave) ${pol ? `${pol.chave} (${mmTxt(dim.chave)})` : mmTxt(dim.chave)}`, lado: -1, dentro: true });
+      cotas.push({ a: new Vector3(-rc, -h2 - gap, 0), b: new Vector3(rc, -h2 - gap, 0), texto: `Largura geral ${mmTxt(dim.cantos)} (entre cantos)`, lado: 1, dentro: true });
     } else if (dim?.tipo === 'arruela') {
       const e2 = dim.esp / 2;
       const gap = Math.max(2, m.d * 0.25);
       const esp = dim.espMin !== undefined ? `${mmTxt(dim.espMin).replace(' mm', '')} a ${mmTxt(dim.espMax!)}` : mmTxt(dim.esp);
-      cotas.push({ a: new Vector3(-dim.ext / 2, e2 + gap, 0), b: new Vector3(dim.ext / 2, e2 + gap, 0), texto: `Ø externo ${mmTxt(dim.ext)}`, lado: -1 });
-      cotas.push({ a: new Vector3(-dim.int / 2, -e2 - gap, 0), b: new Vector3(dim.int / 2, -e2 - gap, 0), texto: `Ø interno ${mmTxt(dim.int)}`, lado: 1, fora: 1 });
+      cotas.push({ a: new Vector3(-dim.ext / 2, e2 + gap, 0), b: new Vector3(dim.ext / 2, e2 + gap, 0), texto: `Ø externo ${mmTxt(dim.ext)}`, lado: -1, dentro: true });
+      cotas.push({ a: new Vector3(-dim.int / 2, -e2 - gap, 0), b: new Vector3(dim.int / 2, -e2 - gap, 0), texto: `Ø interno ${mmTxt(dim.int)}`, lado: 1, fora: 1, dentro: true });
       cotas.push({ a: new Vector3(dim.ext / 2 + gap, -e2, 0), b: new Vector3(dim.ext / 2 + gap, e2, 0), texto: `Espessura ${esp}`, lado: 1, fora: 1 });
     } else {
       const y = box.max.y + Math.max(2, m.d * 0.2);
-      cotas.push({ a: new Vector3(-r, y, 0), b: new Vector3(r, y, 0), texto: `Para parafuso Ø ${nomeD}`, lado: -1 });
+      cotas.push({ a: new Vector3(-r, y, 0), b: new Vector3(r, y, 0), texto: `Para parafuso Ø ${nomeD}`, lado: -1, dentro: true });
     }
   };
 
@@ -338,46 +398,174 @@ function peca(canvas: HTMLCanvasElement) {
   canvas.addEventListener('pointercancel', soltar);
 
   const v = new Vector3();
-  const desenharCotas = () => {
+  const media = caixa.closest('.pdp-media') ?? caixa;
+  const ligadas = () => media.classList.contains('com-medidas');
+  /** Área livre do quadro: abaixo das etiquetas e acima do botão e da régua. */
+  const livre = (w: number, h: number) => {
+    const cx = caixa.getBoundingClientRect();
+    let topo = 10;
+    let fundo = h - 10;
+    for (const el of media.querySelectorAll<HTMLElement>('.pdp-tags, .pdp-hint')) {
+      const r = el.getBoundingClientRect();
+      if (r.height && getComputedStyle(el).opacity !== '0') topo = Math.max(topo, r.bottom - cx.top + 8);
+    }
+    const obst: P2[][] = [];
+    for (const el of media.querySelectorAll<HTMLElement>('[data-mostrar-medidas], .pdp-ruler')) {
+      const r = el.getBoundingClientRect();
+      if (!r.height) continue;
+      const x0 = r.left - cx.left - 4, x1 = r.right - cx.left + 4, y0 = r.top - cx.top - 4, y1 = r.bottom - cx.top + 4;
+      obst.push([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+      fundo = Math.min(fundo, y0 - 4);
+    }
+    return { x0: 10, x1: w - 10, y0: topo, y1: Math.max(topo + 40, fundo), obst };
+  };
+  let area = livre(1, 1);
+  let fonte = 11;
+  let areaT = 0;
+
+  type Feito = { html: string; caixa: P2[] };
+  const desenharCotas = (agora: number) => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const proj = (p: Vector3) => {
-      v.copy(p).applyMatrix4(pivo.matrixWorld).project(camera);
-      return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h] as const;
-    };
-    let html = '';
-    for (const c of cotas) {
-      const [x1, y1] = proj(c.a);
-      const [x2, y2] = proj(c.b);
-      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-      const leg = ang > 90 || ang < -90 ? ang + 180 : ang;
-      const nx = -(y2 - y1);
-      const ny = x2 - x1;
-      const nl = Math.hypot(nx, ny) || 1;
-      const tx = (nx / nl) * 5;
-      const ty = (ny / nl) * 5;
-      const s = c.lado * (Math.abs(ang) > 90 ? -1 : 1);
-      let mx = (x1 + x2) / 2 + (nx / nl) * 11 * s;
-      let my = (y1 + y2) / 2 + (ny / nl) * 11 * s;
-      // texto maior que a cota: sai pela ponta indicada, para não encavalar com a vizinha
-      const seg = Math.hypot(x2 - x1, y2 - y1) || 1;
-      const larg = c.texto.length * 6.7;
-      if (c.fora && larg + 14 > seg) {
-        const ux = (x2 - x1) / seg;
-        const uy = (y2 - y1) / seg;
-        const k = c.fora * (seg / 2 + larg / 2 + 10);
-        mx += ux * k;
-        my += uy * k;
-        const [ex, ey] = c.fora > 0 ? [x2, y2] : [x1, y1];
-        const fx = ex + ux * c.fora * (larg + 16);
-        const fy = ey + uy * c.fora * (larg + 16);
-        html += `<line class="guia" x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}"/>`;
-      }
-      html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/><line x1="${(x1 - tx).toFixed(1)}" y1="${(y1 - ty).toFixed(1)}" x2="${(x1 + tx).toFixed(1)}" y2="${(y1 + ty).toFixed(1)}"/><line x1="${(x2 - tx).toFixed(1)}" y1="${(y2 - ty).toFixed(1)}" x2="${(x2 + tx).toFixed(1)}" y2="${(y2 + ty).toFixed(1)}"/><text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" transform="rotate(${leg.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})">${c.texto}</text>`;
+    if (agora - areaT > 500) {
+      area = livre(w, h);
+      fonte = parseFloat(getComputedStyle(svg).fontSize) || 11;
+      areaT = agora;
     }
+    const ALTO = fonte * 1.2;
+    const proj = (p: Vector3): P2 => {
+      v.copy(p).applyMatrix4(pivo.matrixWorld).project(camera);
+      return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h];
+    };
+    // contorno da peça na tela
+    const pecas: P2[][] = [];
+    const q = new Vector3();
+    for (const f of fatias) {
+      if (!f.r) continue;
+      const pts: P2[] = [];
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        for (const y of [f.y0, f.y1]) pts.push(proj(q.set(Math.cos(a) * f.r, y, Math.sin(a) * f.r)));
+      }
+      pecas.push(fecho(pts));
+    }
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    const somar = (pts: P2[]) => {
+      for (const [x, y] of pts) {
+        bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y);
+      }
+    };
+    pecas.forEach(somar);
+
+    // linhas de todas as cotas primeiro (os textos fogem delas)
+    const linhas = cotas.map((c) => {
+      const p1 = proj(c.a);
+      const p2 = proj(c.b);
+      somar([p1, p2]);
+      return [p1, p2] as const;
+    });
+    const faixas: P2[][] = linhas.map(([[x1, y1], [x2, y2]]) => {
+      const l = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const nx = (-(y2 - y1) / l) * 2, ny = ((x2 - x1) / l) * 2;
+      return [[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]];
+    });
+    const fora = (pts: P2[]) => {
+      let d = 0;
+      for (const [x, y] of pts) d += Math.max(0, area.x0 - x, x - area.x1) + Math.max(0, area.y0 - y, y - area.y1);
+      return d;
+    };
+
+    const textos: P2[][] = [];
+    let html = '';
+    // as cotas mais curtas escolhem lugar primeiro: as compridas têm mais espaço para se ajeitar
+    const ordem = cotas.map((_, i) => i).sort((a, b) => {
+      const [[a1, a2], [a3, a4]] = linhas[a];
+      const [[b1, b2], [b3, b4]] = linhas[b];
+      return Math.hypot(a3 - a1, a4 - a2) - Math.hypot(b3 - b1, b4 - b2);
+    });
+    ordem.forEach((i) => {
+      const c = cotas[i];
+      const [[x1, y1], [x2, y2]] = linhas[i];
+      const seg = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const ux = (x2 - x1) / seg;
+      const uy = (y2 - y1) / seg;
+      const nx = -uy, ny = ux;
+      // o texto sempre se lê da esquerda para a direita
+      const vira = ux < -1e-3 || (Math.abs(ux) <= 1e-3 && uy > 0);
+      const tx = vira ? -ux : ux, ty = vira ? -uy : uy;
+      const leg = (Math.atan2(ty, tx) * 180) / Math.PI;
+      const larg = c.texto.length * LETRA * fonte + 6;
+      const s = c.lado * (Math.abs(Math.atan2(y2 - y1, x2 - x1)) > Math.PI / 2 ? -1 : 1);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const afast = ALTO / 2 + 4;
+      // candidatas: ao lado da linha (dos dois lados) ou para fora das pontas, com linha guia
+      const cand: { cx: number; cy: number; guia?: [P2, P2]; desvio?: number; custo: number }[] = [];
+      const longo = larg + 12 > seg;
+      for (const lado of [s, -s]) {
+        for (const linha of [0, 1]) {
+          const d = afast + linha * (ALTO + 3);
+          cand.push({ cx: mx + nx * d * lado, cy: my + ny * d * lado, custo: (lado === s ? 0 : 3) + linha * 5 + (longo ? 6 + (larg - seg) * 0.05 : 0) });
+        }
+      }
+      for (const ponta of c.fora === -1 ? [-1, 1] : [1, -1]) {
+        const [ex, ey] = ponta > 0 ? [x2, y2] : [x1, y1];
+        for (const desvio of [0, ALTO / 2 + 3, -(ALTO / 2 + 3)]) {
+          const k = 10 + larg / 2;
+          const cx = ex + ux * ponta * k + nx * desvio, cy = ey + uy * ponta * k + ny * desvio;
+          cand.push({ cx, cy, guia: [[ex, ey], [ex + ux * ponta * 8, ey + uy * ponta * 8]], desvio, custo: 4 + (desvio ? 2 : 0) + (ponta === (c.fora ?? 1) ? 0 : 1) - (longo ? 2 : 0) });
+        }
+      }
+      let melhor = 0;
+      let melhorCusto = Infinity;
+      const custos = cand.map((k) => {
+        const r = retangulo(k.cx, k.cy, tx, ty, larg, ALTO);
+        let custo = k.custo;
+        for (const t of textos) if (cruzam(r, t)) custo += 100;
+        for (const o of area.obst) if (cruzam(r, o)) custo += 60;
+        faixas.forEach((f, j) => { if (j !== i && cruzam(r, f)) custo += 25; });
+        if (!c.dentro) for (const p of pecas) if (cruzam(r, p)) { custo += 12; break; }
+        custo += fora(r) * 0.8;
+        return custo;
+      });
+      custos.forEach((custo, k) => { if (custo < melhorCusto) { melhorCusto = custo; melhor = k; } });
+      // fica onde estava se a troca não ganhar com folga (evita o texto pulando enquanto gira)
+      const antes = escolha[i];
+      if (antes !== undefined && antes !== melhor && custos[antes] <= melhorCusto + 4) melhor = antes;
+      escolha[i] = melhor;
+      const k = cand[melhor];
+      const r = retangulo(k.cx, k.cy, tx, ty, larg, ALTO);
+      textos.push(r);
+      somar(r);
+      const f1 = (n: number) => n.toFixed(1);
+      const tk = 5;
+      html += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/><line x1="${f1(x1 - nx * tk)}" y1="${f1(y1 - ny * tk)}" x2="${f1(x1 + nx * tk)}" y2="${f1(y1 + ny * tk)}"/><line x1="${f1(x2 - nx * tk)}" y1="${f1(y2 - ny * tk)}" x2="${f1(x2 + nx * tk)}" y2="${f1(y2 + ny * tk)}"/>`;
+      if (k.guia) {
+        const [[gx, gy]] = k.guia;
+        const dir = Math.sign((k.cx - gx) * ux + (k.cy - gy) * uy) || 1;
+        const dv = k.desvio ?? 0;
+        // a guia segue o prolongamento da cota até a ponta do texto (o texto fica na linha ou logo ao lado)
+        const fimx = k.cx - nx * dv + ux * dir * (dv ? larg / 2 : -(larg / 2 - 2));
+        const fimy = k.cy - ny * dv + uy * dir * (dv ? larg / 2 : -(larg / 2 - 2));
+        html += `<line class="guia" x1="${f1(gx)}" y1="${f1(gy)}" x2="${f1(fimx)}" y2="${f1(fimy)}"/>`;
+      }
+      html += `<text x="${f1(k.cx)}" y="${f1(k.cy)}" transform="rotate(${leg.toFixed(1)} ${f1(k.cx)} ${f1(k.cy)})">${c.texto}</text>`;
+    });
     svg.innerHTML = html;
+
+    // enquadramento: com as medidas à mostra, afasta e centraliza até tudo caber na área livre
+    let zAlvo = 1, pxAlvo = 0, pyAlvo = 0;
+    if (ligadas() && cotas.length && isFinite(bx0)) {
+      const aw = area.x1 - area.x0, ah = area.y1 - area.y0;
+      const bw = bx1 - bx0, bh = by1 - by0;
+      const f = Math.min(aw / bw, ah / bh);
+      zAlvo = Math.min(1.3, Math.max(0.25, Math.abs(f - 1) < 0.03 ? zoom : zoom * f));
+      pxAlvo = panX + ((area.x0 + area.x1) / 2 - (bx0 + bx1) / 2);
+      pyAlvo = panY + ((area.y0 + area.y1) / 2 - (by0 + by1) / 2);
+    }
+    return { zAlvo, pxAlvo, pyAlvo };
   };
+  let ajuste = { zAlvo: 1, pxAlvo: 0, pyAlvo: 0 };
 
   laco(caixa, (_, dt) => {
     medir(dt);
@@ -387,17 +575,26 @@ function peca(canvas: HTMLCanvasElement) {
       incl += (0 - incl) * Math.min(1, dt * 2);
     }
     tamanho += (tamanhoAlvo - tamanho) * Math.min(1, dt * 6);
+    const suave = Math.min(1, dt * 5);
+    zoom += (ajuste.zAlvo - zoom) * suave;
+    panX += (ajuste.pxAlvo - panX) * suave;
+    panY += (ajuste.pyAlvo - panY) * suave;
     giro.rotation.y = ang;
     pivo.rotation.x = pose[spec.tipo][0] + incl;
-    const dist = (tamanho * 0.66) / Math.tan((camera.fov * Math.PI) / 360);
-    camera.position.set(0, 0, dist + tamanho);
-    camera.near = dist * 0.05;
-    camera.far = dist * 10;
+    const tg = Math.tan((camera.fov * Math.PI) / 360);
+    const dist = (tamanho * 0.66) / tg;
+    const z = (dist + tamanho) / zoom;
+    // deslocamento em pixels vira deslocamento da câmera no plano da peça
+    const porPx = (2 * z * tg) / (canvas.clientHeight || 1);
+    const ox = -panX * porPx, oy = panY * porPx;
+    camera.position.set(ox, oy, z);
+    camera.near = z * 0.05;
+    camera.far = z * 10;
     camera.updateProjectionMatrix();
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(ox, oy, 0);
     pivo.updateMatrixWorld(true);
     renderer.render(scene, camera);
-    desenharCotas();
+    ajuste = desenharCotas(performance.now());
   });
   caixa.classList.add('peca-pronta');
 }
