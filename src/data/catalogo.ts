@@ -114,7 +114,10 @@ function opcoesDe(vs: Variante[], id: string): Produto['configurableOptions'] {
     /^M\d/.test(s) ? Number(s.slice(1)) : /metro/i.test(s) ? parseFloat(s) * 1000
     : /"$/.test(s) ? s.replace('"', '').split('-').reduce((t, p) => t + (p.includes('/') ? Number(p.split('/')[0]) / Number(p.split('/')[1]) : Number(p)), 0) * 25.4
     : Number(s);
-  const uniq = (i: number, extra: string[] = []) => [...new Set([...vs.map((v) => v[i]), ...extra].filter(Boolean))].sort((a, b) => (mm(a) || 1e9) - (mm(b) || 1e9));
+  // polegada primeiro, depois milímetro (produto com as duas, ex.: inox 304)
+  const mmSis = (s: string) => /^M\d/.test(s) || /^\d+$/.test(s);
+  const uniq = (i: number, extra: string[] = []) =>
+    [...new Set([...vs.map((v) => v[i]), ...extra].filter(Boolean))].sort((a, b) => Number(mmSis(a)) - Number(mmSis(b)) || (mm(a) || 1e9) - (mm(b) || 1e9));
   const lengths = uniq(1, vs.some((v) => v[1]) ? (COMP_ANTIGOS.get(id) ?? []) : []);
   return { diameters: uniq(0), lengths: lengths.length ? lengths : null, finishes: ORDEM_ACAB.filter((a) => vs.some((v) => v[2] === a)) };
 }
@@ -160,6 +163,15 @@ export function tituloBonito(nome: string) {
 
 export const produtosDaLinha = (tipo: Produto['productType']) => PRODUTOS.filter((p) => p.productType === tipo);
 export const produtoPorId = (id: string) => PRODUTOS.find((p) => p.id === id);
+
+/** Norma da bitola escolhida. Produto com polegada e milímetro guarda "Norma A (polegada) · Norma B (mm)". */
+export function normaDa(p: { norma: string }, bitola: string) {
+  const partes = p.norma.split(' · ');
+  if (partes.length < 2) return p.norma;
+  const metrico = /^M\d/i.test(bitola.trim());
+  const parte = partes.find((x) => (metrico ? /\(mm\)$/ : /\(polegada\)$/).test(x));
+  return (parte ?? p.norma).replace(/ \((mm|polegada)\)$/, '');
+}
 
 export const NORMAS = [...new Set(PRODUTOS.map((p) => p.norma))];
 export const ACABAMENTOS = [...new Set(PRODUTOS.flatMap((p) => p.configurableOptions.finishes))];

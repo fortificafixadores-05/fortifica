@@ -5,8 +5,8 @@
     "baseCode": "A307304",
     "name": "PARAFUSO SEXTAVADO ROSCA TOTAL INOX 304",
     "image": "parafuso-inox-304.png",
-    "shortDescription": "Parafuso sextavado em aço inox 304, rosca UNC em polegada.",
-    "longDescription": "Parafuso sextavado de aço inoxidável 304, em polegada (rosca UNC, medidas pela ASME B18.2.1). Indicado para aplicações que exigem resistência à corrosão, como áreas úmidas e indústria alimentícia.",
+    "shortDescription": "Parafuso sextavado rosca total em aço inox 304, em polegada e em milímetro.",
+    "longDescription": "Parafuso sextavado de aço inoxidável 304, com rosca total, em polegada (rosca UNC, medidas pela ASME B18.2.1) e em milímetro (rosca métrica, DIN 933). Indicado para aplicações que exigem resistência à corrosão, como áreas úmidas e indústria alimentícia.",
     "configurableOptions": {
       "diameters": [
         "1/4\"",
@@ -38,7 +38,7 @@
       },
       {
         "label": "Norma Principal",
-        "value": "ASME B18.2.1 (polegada)"
+        "value": "ASME B18.2.1 (polegada) · DIN 933 (mm)"
       }
     ],
     "applicationsList": [
@@ -427,8 +427,8 @@
     "baseCode": "B165304",
     "name": "BARRA ROSCADA INOX 304",
     "image": "barra-inox-304.png",
-    "shortDescription": "Barra roscada em aço inoxidável para máxima resistência à corrosão.",
-    "longDescription": "Barra roscada fabricada em aço inoxidável 304, com rosca total. Ideal para ancoragens, chumbadores e tirantes em ambientes agressivos.",
+    "shortDescription": "Barra roscada em aço inox 304, em polegada e em milímetro.",
+    "longDescription": "Barra roscada de aço inoxidável 304, com rosca total, em polegada (rosca UNC) e em milímetro (rosca métrica, DIN 975). Ideal para ancoragens, chumbadores e tirantes em ambientes agressivos.",
     "configurableOptions": {
       "diameters": [
         "1/4\"",
@@ -455,7 +455,7 @@
       },
       {
         "label": "Norma Principal",
-        "value": "Rosca UNC (ASME B1.1)"
+        "value": "Rosca UNC (polegada) · DIN 975 (mm)"
       }
     ],
     "applicationsList": [
@@ -578,8 +578,8 @@
     "baseCode": "563304",
     "name": "PORCA SEXTAVADA INOX 304",
     "image": "porca-inox-304.png",
-    "shortDescription": "Porca sextavada em aço inox 304, rosca UNC em polegada.",
-    "longDescription": "Porca sextavada de aço inoxidável 304, em polegada (rosca UNC, medidas pela ASME B18.2.2), para uso com parafusos e barras roscadas de inox em ambientes corrosivos.",
+    "shortDescription": "Porca sextavada em aço inox 304, em polegada e em milímetro.",
+    "longDescription": "Porca sextavada de aço inoxidável 304, em polegada (rosca UNC, medidas pela ASME B18.2.2) e em milímetro (rosca métrica, DIN 934), para uso com parafusos e barras roscadas de inox em ambientes corrosivos.",
     "configurableOptions": {
       "diameters": [
         "1/4\"",
@@ -603,7 +603,7 @@
       },
       {
         "label": "Norma Principal",
-        "value": "ASME B18.2.2 (polegada)"
+        "value": "ASME B18.2.2 (polegada) · DIN 934 (mm)"
       }
     ],
     "applicationsList": [
@@ -820,8 +820,8 @@
     "baseCode": "994304",
     "name": "ARRUELA LISA INOX 304",
     "image": "arruela-inox-304.png",
-    "shortDescription": "Arruela lisa em aço inox 304 para distribuição de carga e proteção contra corrosão.",
-    "longDescription": "Arruela lisa de aço inoxidável 304, utilizada para distribuir a carga de um parafuso ou porca e para prevenir danos à superfície que está sendo fixada.",
+    "shortDescription": "Arruela lisa em aço inox 304, em polegada e em milímetro.",
+    "longDescription": "Arruela lisa de aço inoxidável 304, em polegada e em milímetro (DIN 125 A), utilizada para distribuir a carga de um parafuso ou porca e proteger a superfície que está sendo fixada.",
     "configurableOptions": {
       "diameters": [
         "1/4\"",
@@ -845,7 +845,7 @@
       },
       {
         "label": "Norma Principal",
-        "value": "Polegada (AISI 304)"
+        "value": "AISI 304 (polegada) · DIN 125 A (mm)"
       }
     ],
     "applicationsList": [
