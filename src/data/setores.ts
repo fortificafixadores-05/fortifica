@@ -25,7 +25,7 @@ export const SETORES: Setor[] = [
       'Nas ligações que transmitem esforço, o projeto estrutural define a classe do parafuso, o acabamento e o tipo de aperto. O A325 é o parafuso estrutural de alta resistência e vai sempre acompanhado de porca A194 2H e arruela F436. Para ligações secundárias, como terças, correntes e fixação de acessórios, o A307 costuma atender.',
     produtos: [
       { id: 'a325-rp', nota: 'Ligações estruturais. O corpo liso fica no plano de corte.' },
-      { id: 'a325-rt', nota: 'Pacotes de chapas finos e cargas axiais.' },
+      { id: 'a325-rt', nota: 'Pacotes de chapas finos, quando o projeto pede rosca total.' },
       { id: 'a194-2h', nota: 'Porca pesada que acompanha o A325.' },
       { id: 'f436', nota: 'Arruela estrutural endurecida do conjunto A325.' },
       { id: 'a307', nota: 'Ligações secundárias, terças e acessórios.' },
@@ -70,17 +70,17 @@ export const SETORES: Setor[] = [
     seo: 'Parafusos DIN 933 classe 8.8, porcas DIN 934, arruelas DIN 125 e barras roscadas para indústria, máquinas e manutenção industrial. Métrico e polegada.',
     lead: 'Fixadores métricos DIN para máquinas, equipamentos e manutenção, em classe 8.8 e 5.8.',
     quando:
-      'Máquinas e equipamentos costumam usar parafusos métricos DIN 933, de rosca inteira, em classe 8.8 para as cargas maiores e 5.8 para o uso geral. O conjunto completo leva porca DIN 934 da mesma classe e arruela DIN 125. Para flanges e equipamentos de maior carga, a barra roscada ASTM A193 B7 é a opção.',
+      'Máquinas e equipamentos costumam usar parafusos métricos DIN 933, de rosca inteira, em classe 8.8 para as cargas maiores e 5.8 para o uso geral. O conjunto completo leva porca DIN 934 da classe certa (classe 8 para o 8.8) e arruela DIN 125. Para flanges e equipamentos de maior carga, a barra roscada ASTM A193 B7 é a opção.',
     produtos: [
       { id: 'parafuso-din933-8-8', nota: 'Rosca inteira, classe 8.8, para máquinas e estruturas.' },
-      { id: 'porca-din934-8-8', nota: 'Porca da classe 8.8.' },
+      { id: 'porca-din934-8-8', nota: 'Porca classe 8, para o parafuso 8.8.' },
       { id: 'arruela-din125', nota: 'Arruela lisa métrica.' },
       { id: 'parafuso-din933-5-8', nota: 'Classe 5.8 para cargas moderadas.' },
-      { id: 'porca-din934-5-8', nota: 'Porca da classe 5.8.' },
+      { id: 'porca-din934-5-8', nota: 'Porca classe 6, para o parafuso 5.8.' },
       { id: 'barra-b7', nota: 'Barra roscada A193 B7 para flanges e cargas maiores.' },
     ],
     dicas: [
-      'Use porca da mesma classe do parafuso: 8.8 com 8.8, 5.8 com 5.8.',
+      'Use a porca da classe certa: classe 8 com parafuso 8.8; classe 5 ou 6 com parafuso 5.8.',
       'Confira o passo da rosca: o M12 padrão tem passo de 1,75 mm.',
       'Para reposição, guarde o código do item: ele diz tipo, norma, bitola, comprimento e banho.',
       'Tem uma lista de manutenção recorrente? Mande pelo WhatsApp que a equipe monta o orçamento.',
