@@ -39,6 +39,7 @@ export function lista(sel: HTMLSelectElement) {
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.textContent = o.text;
+      if (o.hidden || o.disabled) li.hidden = true; // opção de outro sistema (polegada x mm)
       li.setAttribute('aria-selected', String(i === sel.selectedIndex));
       if (i === ativo) li.classList.add('ativo');
       li.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -69,7 +70,10 @@ export function lista(sel: HTMLSelectElement) {
     botao.focus();
   };
   const marcar = (i: number) => {
-    ativo = Math.max(0, Math.min(sel.options.length - 1, i));
+    const passo = i < ativo ? -1 : 1;
+    while (i >= 0 && i < sel.options.length && sel.options[i].disabled) i += passo;
+    if (i < 0 || i >= sel.options.length) return;
+    ativo = i;
     [...ul.children].forEach((li, k) => li.classList.toggle('ativo', k === ativo));
     (ul.children[ativo] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
   };

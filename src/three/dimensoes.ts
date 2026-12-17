@@ -61,7 +61,7 @@ const HEX: Record<string, [number, number]> = {
 };
 // DIN 934: M → [s, m] em mm
 const DIN934: Record<number, [number, number]> = {
-  6: [10, 5], 8: [13, 6.5], 10: [17, 8], 12: [19, 10], 14: [22, 11], 16: [24, 13], 18: [27, 15], 20: [30, 16],
+  3: [5.5, 2.4], 4: [7, 3.2], 5: [8, 4], 6: [10, 5], 8: [13, 6.5], 10: [17, 8], 12: [19, 10], 14: [22, 11], 16: [24, 13], 18: [27, 15], 20: [30, 16],
   22: [32, 18], 24: [36, 19], 27: [41, 22], 30: [46, 24], 33: [50, 26], 36: [55, 29],
 };
 // ASTM F436 (arruela circular): bitola → [furo, externo, esp. mín, esp. máx] em polegadas
@@ -100,9 +100,12 @@ const DIN125: Record<number, [number, number, number]> = {
 
 /** Medidas da peça para a bitola escolhida, ou undefined se a norma não define. */
 export function dimensoes(ref: string, diametro: string): Dim | undefined {
-  const n = normaDe(ref);
-  if (!n || !diametro) return undefined;
   const metrico = /^M\d/i.test(diametro);
+  let n = normaDe(ref);
+  // inox 304 tem polegada (ASME) e milímetro (DIN 934 / DIN 125 A) no mesmo produto
+  if (metrico && /porca-inox/i.test(ref)) n = 'din934';
+  if (metrico && /arruela-inox/i.test(ref)) n = 'din125';
+  if (!n || !diametro) return undefined;
   if (n === 'din934' || n === 'din125') {
     if (!metrico) return undefined;
     const d = Number(diametro.slice(1));

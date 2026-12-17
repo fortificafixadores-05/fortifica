@@ -3,7 +3,7 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../../../layouts/Base.astro';
 import Icon from '../../../../components/Icon.astro';
-import { produtoPorId } from '../../../../data/catalogo';
+import { produtoPorId, normaDa } from '../../../../data/catalogo';
 import { imgProduto } from '../../../../data/imagens';
 import { SITE, waLink } from '../../../../data/site';
 import { MEDIDAS, medidasDo, medidaDe, bitolaMm, compTexto, type Medida } from '../../../../data/medidas';
@@ -16,6 +16,7 @@ export function getStaticPaths() {
 }
 const { m } = Astro.props as { m: Medida };
 const p = m.p;
+const norma = normaDa(p, m.bitola);
 const metrico = /^M\d/.test(m.bitola);
 const comp = compTexto(m.comprimento, metrico);
 const bMm = bitolaMm(m.bitola);
@@ -41,8 +42,8 @@ const acabs = m.variantes.map((v) => v[2]);
 const codigos = m.variantes.map((v) => v[3]);
 const lead =
   p.productType === 'parafuso' || p.productType === 'barra'
-    ? `${p.linha.singular} ${p.norma ? `${p.norma} ` : ''}na bitola ${m.bitola} (${bMm}) com ${comp.curto}${comp.mm && comp.mm !== comp.curto ? ` (${comp.mm})` : ''} de comprimento. ${acabs.length > 1 ? `Disponível em ${acabs.length} acabamentos` : `Acabamento ${acabs[0].toLowerCase()}`}, cada um com o seu código.`
-    : `${p.linha.singular} ${p.norma ? `${p.norma} ` : ''}para bitola ${m.bitola} (${bMm}).${dim ? ` Medidas pela ${dim.norma}: ${dimTexto(dim)}.` : ''}`;
+    ? `${p.linha.singular} ${norma ? `${norma} ` : ''}na bitola ${m.bitola} (${bMm}) com ${comp.curto}${comp.mm && comp.mm !== comp.curto ? ` (${comp.mm})` : ''} de comprimento. ${acabs.length > 1 ? `Disponível em ${acabs.length} acabamentos` : `Acabamento ${acabs[0].toLowerCase()}`}, cada um com o seu código.`
+    : `${p.linha.singular} ${norma ? `${norma} ` : ''}para bitola ${m.bitola} (${bMm}).${dim ? ` Medidas pela ${dim.norma}: ${dimTexto(dim)}.` : ''}`;
 
 // Conjunto: peças relacionadas na mesma bitola
 const relacionados = p.relatedProducts.map(produtoPorId).filter((r) => r && r.id !== p.id) as NonNullable<ReturnType<typeof produtoPorId>>[];
@@ -70,7 +71,7 @@ const outrasBitolas = [...new Set(todas.map((x) => x.bitola))]
 const configurar = `${p.url}?bitola=${encodeURIComponent(m.bitola)}${m.comprimento ? `&comprimento=${encodeURIComponent(m.comprimento)}` : ''}`;
 const msgWa = `Olá! Quero cotar ${nome}${codigos.length ? ` (código ${codigos.join(' / ')})` : ''}.`;
 
-const descricao = `${nome}${comp.mm ? ` (${bMm} × ${comp.mm})` : ` (${bMm})`}${p.norma ? `, ${p.norma}` : ''}. ${acabs.join(', ')}. Código ${codigos[0]}${codigos.length > 1 ? ' e outros' : ''}. Peça seu orçamento.`;
+const descricao = `${nome}${comp.mm ? ` (${bMm} × ${comp.mm})` : ` (${bMm})`}${norma ? `, ${norma}` : ''}. ${acabs.join(', ')}. Código ${codigos[0]}${codigos.length > 1 ? ' e outros' : ''}. Peça seu orçamento.`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -103,7 +104,7 @@ const ld = {
             {m.comprimento && <span class="mono">{comp.curto}</span>}
           </div>
           <div class="md-tags">
-            {p.norma && <span class="chip">{p.norma}</span>}
+            {norma && <span class="chip">{norma}</span>}
             <span class="chip chip-neutral">{p.linha.singular}</span>
           </div>
         </div>
@@ -155,7 +156,7 @@ const ld = {
         <div class="table-wrap" style="border-radius:16px">
           <table class="spec-table" style="min-width:0">
             <tbody>
-              {p.norma && <tr><th>Norma</th><td>{p.norma}</td></tr>}
+              {norma && <tr><th>Norma</th><td>{norma}</td></tr>}
               {p.material && <tr><th>Material</th><td>{p.material}</td></tr>}
               <tr><th>Bitola</th><td>{m.bitola} ({bMm})</td></tr>
               {rosca && <tr><th>Rosca</th><td>{rosca}</td></tr>}

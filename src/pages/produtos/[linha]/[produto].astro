@@ -91,12 +91,29 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             data-variants={JSON.stringify(p.variants)}
             data-medidas={JSON.stringify(Object.fromEntries(medidas.map((m) => [`${m.bitola}|${m.comprimento}`, m.url])))}
           >
+            {
+              opt.diameters.some((d) => /^M\d/i.test(d)) && opt.diameters.some((d) => !/^M\d/i.test(d)) && (
+                <fieldset>
+                  <legend>Medida em</legend>
+                  <div class="pills">
+                    <label class="pill">
+                      <input type="radio" name="sistema" value="pol" checked />
+                      <span>Polegada</span>
+                    </label>
+                    <label class="pill">
+                      <input type="radio" name="sistema" value="mm" />
+                      <span>Milímetro</span>
+                    </label>
+                  </div>
+                </fieldset>
+              )
+            }
             <fieldset>
               <legend>Bitola</legend>
               <div class="pills">
                 {
                   opt.diameters.map((d, i) => (
-                    <label class="pill">
+                    <label class="pill" data-sis={/^M\d/i.test(d) ? 'mm' : 'pol'}>
                       <input type="radio" name="diametro" value={d} checked={i === 0} />
                       <span>{d}</span>
                     </label>
@@ -111,7 +128,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
                   <label for="comprimento">{lenLabel}</label>
                   <select id="comprimento" name="comprimento" class="select" data-lista>
                     {opt.lengths.map((l) => (
-                      <option value={l}>{metric ? `${l} mm` : l}</option>
+                      <option value={l} data-sis={/^\d+$/.test(l) ? 'mm' : /"$/.test(l) ? 'pol' : ''}>{/^\d+$/.test(l) ? `${l} mm` : l}</option>
                     ))}
                   </select>
                 </div>
@@ -168,7 +185,7 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
             <tbody>
               {p.technicalInfo.map((t) => (<tr><th>{t.label}</th><td>{t.value}</td></tr>))}
               <tr><th>Bitolas</th><td>{opt.diameters.join(' · ')}</td></tr>
-              {opt.lengths && <tr><th>{lenLabel}</th><td>{opt.lengths.join(' · ')}</td></tr>}
+              {opt.lengths && <tr><th>{lenLabel}</th><td>{opt.lengths.map((l) => (!metric && /^\d+$/.test(l) ? `${l} mm` : l)).join(' · ')}</td></tr>}
               <tr><th>Acabamentos</th><td>{opt.finishes.join(' · ')}</td></tr>
             </tbody>
           </table>
@@ -590,7 +607,47 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     };
     // Vitor (09/12): todos os comprimentos em todas as bitolas e todos os acabamentos da linha em todas as medidas.
     // O código vem da lista do sistema quando a combinação existe nela; senão, da regra do código.
-    const ajustar = () => {};
+    // Produto com polegada e milímetro (inox): o comprimento acompanha o sistema da bitola escolhida.
+    const ajustar = (trocouSistema = false) => {
+      // 1) bitolas: só as do sistema escolhido (Polegada ou Milímetro)
+      const sisSel = form.querySelector<HTMLInputElement>('input[name="sistema"]:checked');
+      if (sisSel) {
+        const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="diametro"]')];
+        let marcado = radios.find((r) => r.checked);
+        if (!trocouSistema && marcado) {
+          // veio da bitola (ou do endereço): o sistema acompanha a bitola
+          const s = /^M\d/i.test(marcado.value) ? 'mm' : 'pol';
+          const alvo = form.querySelector<HTMLInputElement>(`input[name="sistema"][value="${s}"]`);
+          if (alvo) alvo.checked = true;
+        }
+        const sisAtual = form.querySelector<HTMLInputElement>('input[name="sistema"]:checked')!.value;
+        for (const r of radios) {
+          const lab = r.closest<HTMLElement>('label')!;
+          lab.style.display = lab.dataset.sis === sisAtual ? '' : 'none';
+        }
+        if (!marcado || marcado.closest<HTMLElement>('label')!.dataset.sis !== sisAtual) {
+          marcado = radios.find((r) => r.closest<HTMLElement>('label')!.dataset.sis === sisAtual);
+          if (marcado) marcado.checked = true;
+        }
+      }
+      // 2) comprimentos: só os do mesmo sistema da bitola
+      const sel = form.querySelector<HTMLSelectElement>('#comprimento');
+      if (!sel) return;
+      const b = String(new FormData(form).get('diametro') || '');
+      const sis = /^M\d/i.test(b) ? 'mm' : 'pol';
+      const opts = [...sel.options];
+      if (!opts.some((o) => o.dataset.sis === 'mm') || !opts.some((o) => o.dataset.sis === 'pol')) return;
+      for (const o of opts) {
+        const fora = !!o.dataset.sis && o.dataset.sis !== sis;
+        o.hidden = fora;
+        o.disabled = fora;
+      }
+      if (sel.selectedOptions[0]?.disabled) {
+        const comItem = opts.find((o) => !o.disabled && def.variants.some((v) => v[0] === b && v[1] === o.value));
+        sel.value = (comItem ?? opts.find((o) => !o.disabled))?.value ?? '';
+      }
+      sel.dispatchEvent(new Event('lista:atualizar'));
+    };
     const codeEl = form.querySelector<HTMLElement>('[data-code]')!;
     const qtd = form.querySelector<HTMLInputElement>('input[name="qtd"]')!;
     const val = () => {
@@ -627,7 +684,8 @@ const msgWa = `Olá! Tenho interesse no produto ${p.titulo}. Pode me ajudar?`;
     form.addEventListener('change', (e) => {
       const nome = (e.target as HTMLElement).getAttribute('name');
       if (nome === 'diametro' || nome === 'comprimento') mexeu = true;
-      if (nome === 'diametro' || nome === 'comprimento') ajustar();
+      if (nome === 'sistema') mexeu = true;
+      if (nome === 'diametro' || nome === 'comprimento' || nome === 'sistema') ajustar(nome === 'sistema');
       refresh();
     });
     // vindo da página de uma medida: ?bitola=5/8"&comprimento=2"

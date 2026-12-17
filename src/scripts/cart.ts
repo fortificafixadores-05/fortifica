@@ -61,7 +61,10 @@ export function productCode(
   const lenCustom = p.lengths ? !p.lengths.includes(comprimento) : false;
   if (diaCustom || lenCustom) return p.productType.toUpperCase();
   const comp = p.productType === 'parafuso' || p.productType === 'barra' ? comprimento : '';
-  return codigoFortifica(prefixoDe(p.id, p.baseCode), diametro, comp, acabamento) || p.productType.toUpperCase();
+  // inox em mm usa o prefixo da norma métrica (mesmo padrão dos itens do sistema: P933, C934, A304-M, B304-M)
+  const INOX_MM: Record<string, string> = { 'parafuso-inox': 'P933', 'porca-inox': 'C934' };
+  const prefixo = /^M\d/i.test(diametro) && p.id && INOX_MM[p.id] ? INOX_MM[p.id] : prefixoDe(p.id, p.baseCode);
+  return codigoFortifica(prefixo, diametro, comp, acabamento) || p.productType.toUpperCase();
 }
 
 export const medida = (i: Pick<Item, 'diametro' | 'comprimento'> & { id?: string }) => {
