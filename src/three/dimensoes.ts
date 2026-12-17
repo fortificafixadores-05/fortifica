@@ -61,7 +61,7 @@ const HEX: Record<string, [number, number]> = {
 };
 // DIN 934: M → [s, m] em mm
 const DIN934: Record<number, [number, number]> = {
-  6: [10, 5], 8: [13, 6.5], 10: [17, 8], 12: [19, 10], 14: [22, 11], 16: [24, 13], 20: [30, 16],
+  6: [10, 5], 8: [13, 6.5], 10: [17, 8], 12: [19, 10], 14: [22, 11], 16: [24, 13], 18: [27, 15], 20: [30, 16],
   22: [32, 18], 24: [36, 19], 27: [41, 22], 30: [46, 24], 33: [50, 26], 36: [55, 29],
 };
 // ASTM F436 (arruela circular): bitola → [furo, externo, esp. mín, esp. máx] em polegadas

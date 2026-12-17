@@ -121,7 +121,7 @@ const conjuntos = [
             </div>
             <div>
               <span class="chip chip-neutral">Rosca total</span>
-              <p>Rosca do começo ao fim, para <strong>engajamento completo</strong> da rosca, pacotes de chapas finos e cargas axiais.</p>
+              <p>Rosca do começo ao fim, para pacotes de chapas finos e quando o projeto pede rosca em todo o corpo. No A325, a rosca total (A325T) é prevista para comprimentos de até 4 vezes o diâmetro.</p>
             </div>
           </div>
         </article>
@@ -132,6 +132,7 @@ const conjuntos = [
           <div class="finishes">
             <div><strong>Galvanizado a fogo</strong><p class="muted">Camada grossa de zinco por imersão. Para áreas externas e expostas ao tempo.</p></div>
             <div><strong>Zincado branco</strong><p class="muted">Camada fina de zinco eletrolítico. Para áreas internas ou abrigadas.</p></div>
+            <div><strong>Enegrecido</strong><p class="muted">Película preta de oxidação, com óleo. Proteção leve: para peças internas e máquinas, não para área externa.</p></div>
             <div><strong>Natural (polido)</strong><p class="muted">Sem revestimento. Para ambientes secos ou peças que serão pintadas.</p></div>
             <div><strong>Inox 304</strong><p class="muted">O próprio aço resiste à corrosão. Para ambientes úmidos, litoral e indústria alimentícia.</p></div>
           </div>
@@ -141,7 +142,7 @@ const conjuntos = [
           <span class="mono num">06</span>
           <h2 class="h3">Bitolas em polegada para milímetro</h2>
           <div class="mm-grid">
-            {pol.map((p) => <div><span class="mono">{p}</span><strong class="mono">{toMm(p).toFixed(2).replace('.', ',')} mm</strong></div>)}
+            {pol.map((p) => <div><span class="mono">{p}</span><strong class="mono">{(Math.round(toMm(p) * 100 + 1e-6) / 100).toFixed(2).replace('.', ',')} mm</strong></div>)}
           </div>
         </article>
       </div>

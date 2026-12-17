@@ -17,7 +17,7 @@ export const FAQ: GrupoFaq[] = [
       {
         id: 'rosca-parcial-total',
         p: 'Preciso de rosca parcial ou rosca total?',
-        r: 'Na rosca parcial o corpo liso fica no plano de corte da ligação, o que dá melhor desempenho ao cisalhamento: é o padrão em ligações estruturais. A rosca total tem rosca do começo ao fim e serve para pacotes de chapas finos e cargas axiais. O projeto da ligação define qual usar.',
+        r: 'Na rosca parcial o corpo liso fica no plano de corte da ligação, o que dá melhor desempenho ao cisalhamento: é o padrão em ligações estruturais. A rosca total tem rosca do começo ao fim e serve para pacotes de chapas finos e para quando o projeto pede rosca em todo o corpo. O projeto da ligação define qual usar.',
         link: { href: '/informacoes/#rosca', label: 'Rosca parcial x total' },
       },
       {
@@ -62,7 +62,7 @@ export const FAQ: GrupoFaq[] = [
       {
         id: 'acabamento',
         p: 'Qual acabamento escolher?',
-        r: 'O galvanizado a fogo tem camada grossa de zinco e serve para áreas externas. O zincado branco tem camada fina e serve para áreas internas ou abrigadas. O natural (polido) é para ambientes secos ou peças que serão pintadas. O inox 304 resiste à corrosão por si só, para ambientes úmidos, litoral e indústria alimentícia.',
+        r: 'O galvanizado a fogo tem camada grossa de zinco e serve para áreas externas. O zincado branco tem camada fina e serve para áreas internas ou abrigadas. O enegrecido protege pouco e é para peças internas e máquinas. O natural (polido) é para ambientes secos ou peças que serão pintadas. O inox 304 resiste à corrosão por si só, para ambientes úmidos, litoral e indústria alimentícia.',
         link: { href: '/informacoes/#acabamentos', label: 'Acabamentos' },
       },
       {
