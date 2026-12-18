@@ -474,8 +474,8 @@
     "baseCode": "B165",
     "name": "BARRA ROSCADA SAE 1010/1020",
     "image": "barra-1020.png",
-    "shortDescription": "Barras com rosca total em aço carbono, para ancoragens, estruturas leves e tirantes.",
-    "longDescription": "Barra roscada fabricada em aço carbono SAE 1010/1020, com rosca total. Versátil para diversas aplicações como ancoragens, chumbadores, tirantes e montagens industriais diversas.",
+    "shortDescription": "Barras com rosca total em aço carbono, em polegada e em milímetro, para ancoragens, estruturas leves e tirantes.",
+    "longDescription": "Barra roscada fabricada em aço carbono SAE 1010/1020, com rosca total, em polegada (rosca UNC) e em milímetro (rosca métrica, DIN 975). Versátil para diversas aplicações como ancoragens, chumbadores, tirantes e montagens industriais diversas.",
     "configurableOptions": {
       "diameters": [
         "1/4\"",
@@ -488,7 +488,13 @@
         "1\"",
         "1-1/8\"",
         "1-1/4\"",
-        "1-1/2\""
+        "1-1/2\"",
+        "M10",
+        "M12",
+        "M16",
+        "M20",
+        "M24",
+        "M30"
       ],
       "lengths": [
         "1 Metro",
@@ -508,7 +514,7 @@
       },
       {
         "label": "Norma Principal",
-        "value": "Rosca UNC (ASME B1.1)"
+        "value": "Rosca UNC (polegada) · DIN 975 (mm)"
       }
     ],
     "applicationsList": [
@@ -519,7 +525,9 @@
     ],
     "relatedProducts": [
       "a563",
-      "a994-lisa"
+      "a994-lisa",
+      "porca-din934-5-8",
+      "arruela-din125"
     ]
   },
   {
