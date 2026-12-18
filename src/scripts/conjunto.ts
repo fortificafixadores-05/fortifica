@@ -4,6 +4,7 @@
 // Leve: um canvas só, monta quando chega perto da tela e só desenha enquanto algo se move.
 import { ACESFilmicToneMapping, DirectionalLight, Group, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
 import { adaptar } from '../three/desempenho';
+import { fxEconomico } from './fx';
 import { ACAB_3D, arruela, estudio, materialAco, parafuso, porca } from '../three/pecas';
 import { medida, specDe, type Spec } from '../three/catalogo3d';
 import { dimensoes, mm, type DimArruela, type DimPorca } from '../three/dimensoes';
@@ -35,7 +36,7 @@ function iniciar(raiz: HTMLElement) {
   const out = (k: string) => raiz.querySelector<HTMLElement>(`[data-c-${k}]`)!;
 
   // ----- 3D
-  const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({ canvas, antialias: !celular && !fxEconomico(), alpha: true, powerPreference: 'high-performance' });
   const medir = adaptar(renderer, Math.min(devicePixelRatio, celular ? 1.3 : 1.5));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;

@@ -63,6 +63,8 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
   <section class="hero is-dark" data-hero3d data-dark aria-label="Apresentação">
     <div class="hero-stage">
       <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <!-- modo leve (máquina fraca): fotos da própria cena 3D, aberta e montada, trocando na rolagem -->
+      <div class="hero-still" aria-hidden="true"><i class="aberta"></i><i class="montada"></i></div>
       <div class="hero-fallback" aria-hidden="true">
         <Image src={foto('banner-home-2.jpg')} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" />
       </div>
@@ -374,6 +376,46 @@ const normasMarquee = ['ASTM A325', 'ASTM A307', 'ASTM A193 B7', 'ASTM A194 2H',
   }
   .hero.no-webgl .hero-fallback {
     display: block;
+  }
+  .hero-still {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  .hero-still i {
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat;
+  }
+  /* só baixa as imagens quando o modo leve liga */
+  .hero.hero-leve .hero-still {
+    display: block;
+  }
+  .hero.hero-leve .hero-canvas {
+    display: none;
+  }
+  .hero.hero-leve .aberta {
+    background-image: url('/img/hero/aberta-pc.webp');
+  }
+  .hero.hero-leve .montada {
+    background-image: url('/img/hero/montada-pc.webp');
+    opacity: var(--montada, 0);
+  }
+  @media (max-width: 960px) {
+    .hero.hero-leve .aberta {
+      background-image: url('/img/hero/aberta-cel.webp');
+    }
+    .hero.hero-leve .montada {
+      background-image: url('/img/hero/montada-cel.webp');
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero.hero-leve .aberta {
+      background-image: none;
+    }
+    .hero.hero-leve .montada {
+      opacity: 1;
+    }
   }
   .hero-vignette {
     position: absolute;
