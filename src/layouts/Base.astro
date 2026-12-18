@@ -67,6 +67,42 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <Analytics />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Modo de desempenho (antes de pintar a página, para o CSS já saber):
+      //  completo = 3D e efeitos todos; medio = 3D mais barato, sem rolagem suave nem feixes;
+      //  leve = sem 3D automático (imagens no lugar, 3D só quando a pessoa pede), sem desfoques.
+      // Decide pelo aparelho (memória, núcleos, placa de vídeo, economia de dados) e lembra
+      // por 14 dias se o 3D travou nesta máquina. ?fx=leve|medio|completo força um modo.
+      (function () {
+        var h = document.documentElement, n = navigator, nivel = 'completo';
+        try {
+          var forcado = (location.search.match(/[?&]fx=(leve|medio|completo)/) || [])[1];
+          if (forcado) localStorage.setItem('fx-nivel', JSON.stringify({ n: forcado, ate: Date.now() + 864e6, manual: 1 }));
+          var salvo = JSON.parse(localStorage.getItem('fx-nivel') || 'null');
+          if (salvo && salvo.ate > Date.now()) nivel = salvo.n;
+          else {
+            var mem = n.deviceMemory || 8, nucleos = n.hardwareConcurrency || 8, gpu = '', pontos = 0;
+            var c = document.createElement('canvas');
+            var gl = c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+            if (!gl) pontos += 3; // sem WebGL ou só por software: o 3D roda na CPU
+            else {
+              var ext = gl.getExtension('WEBGL_debug_renderer_info');
+              gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+              var perder = gl.getExtension('WEBGL_lose_context');
+              if (perder) perder.loseContext();
+            }
+            if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(gpu)) pontos += 3;
+            // placas de vídeo integradas modestas (notebook ARM, Intel HD/UHD antigas, celulares de entrada)
+            else if (/adreno\D*([1-5]\d\d|6[0-4]\d)\b|mali-(t|g[1-5]\d\b|g7[0-2])|powervr|videocore|intel.*\b(hd|uhd) graphics|gma/i.test(gpu)) pontos += 1;
+            if (mem <= 2) pontos += 2;
+            else if (mem <= 4) pontos += 1;
+            if (nucleos <= 2) pontos += 2;
+            else if (nucleos <= 4) pontos += 1;
+            if (n.connection && n.connection.saveData) pontos += 2;
+            nivel = pontos >= 2 ? 'leve' : pontos === 1 ? 'medio' : 'completo';
+          }
+        } catch (e) {}
+        h.dataset.fx = nivel;
+      })();
       try {
         if (sessionStorage.getItem('fx-cortina') === '1') {
           sessionStorage.removeItem('fx-cortina');

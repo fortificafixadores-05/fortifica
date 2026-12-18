@@ -3,6 +3,8 @@ import 'lenis/dist/lenis.css';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+// máquina fraca (modo medio/leve, decidido no <head>): sem rolagem suave e sem feixes no fundo
+const efeitosCompletos = (document.documentElement.dataset.fx || 'completo') === 'completo';
 
 /* ---------- Rolagem suave ---------- */
 // Só no computador (mouse) e depois que a página carregou: no celular a rolagem nativa já é suave e mais leve.
@@ -12,7 +14,7 @@ const depoisDeCarregar = (fn: () => void) => {
   if (document.readyState === 'complete') go();
   else window.addEventListener('load', go, { once: true });
 };
-if (!reduce && finePointer) {
+if (!reduce && finePointer && efeitosCompletos) {
   depoisDeCarregar(() => {
     lenis = new Lenis({
       lerp: 0.11,
@@ -274,7 +276,7 @@ if (finePointer) {
 
 /* ---------- Feixes de luz correndo na grade do fundo ---------- */
 const canvas = document.querySelector<HTMLCanvasElement>('[data-beams]');
-if (canvas && !reduce && finePointer) depoisDeCarregar(() => {
+if (canvas && !reduce && finePointer && efeitosCompletos) depoisDeCarregar(() => {
   const ctx = canvas.getContext('2d')!;
   const CELL = 96;
   let w = 0,

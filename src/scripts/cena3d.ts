@@ -22,6 +22,7 @@ import { SPECS, medida, montarPeca, specDe, type Medida, type Spec } from '../th
 import { adaptar } from '../three/desempenho';
 import { dimensoes, type Dim } from '../three/dimensoes';
 import { simular, type Corpo } from '../three/fisica';
+import { fxEconomico, fxLeve } from './fx';
 
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const celular = matchMedia('(max-width: 760px)').matches;
@@ -39,9 +40,11 @@ function suporta() {
 export const depois = (fn: () => void, atraso = 520) =>
   setTimeout(() => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 800 }) : fn()), atraso);
 
-function base(canvas: HTMLCanvasElement, quente: boolean) {
-  const renderer = new WebGLRenderer({ canvas, antialias: !celular, alpha: true, powerPreference: 'high-performance' });
-  const medir = adaptar(renderer, Math.min(devicePixelRatio, quente ? (celular ? 1.2 : 1.3) : celular ? 1.4 : 1.6));
+const economico = fxEconomico();
+
+function base(canvas: HTMLCanvasElement, quente: boolean, aoTravar?: () => void) {
+  const renderer = new WebGLRenderer({ canvas, antialias: !celular && !economico, alpha: true, powerPreference: 'high-performance' });
+  const medir = adaptar(renderer, Math.min(devicePixelRatio, quente ? (celular ? 1.2 : 1.3) : celular ? 1.4 : 1.6), undefined, aoTravar);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = quente ? 0.88 : 1.04;
@@ -72,19 +75,23 @@ function base(canvas: HTMLCanvasElement, quente: boolean) {
 }
 
 /** `devagar`: quando devolve true a cena está calma e desenha a 30 quadros (metade do custo). */
-function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: () => boolean) {
+/** `quadro(t, dt, real)`: dt limitado (física estável); `real` = tempo de verdade por quadro, para medir desempenho. */
+function laco(alvo: Element, quadro: (t: number, dt: number, real: number) => void, devagar?: () => boolean) {
   let visivel = false;
   let raf = 0;
   let ant = performance.now();
   let n = 0;
+  let fim = false;
   const loop = (t: number) => {
-    raf = visivel && !document.hidden ? requestAnimationFrame(loop) : 0;
+    raf = visivel && !document.hidden && !fim ? requestAnimationFrame(loop) : 0;
+    if (fim) return;
     // cena calma: 30 quadros
     const passo = devagar?.() ? 2 : 1;
     if (++n % passo) return;
-    const dt = Math.min(0.05, (t - ant) / 1000);
+    const real = (t - ant) / 1000;
+    const dt = Math.min(0.05, real);
     ant = t;
-    quadro(t, dt);
+    quadro(t, dt, real / passo);
   };
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
@@ -94,11 +101,17 @@ function laco(alvo: Element, quadro: (t: number, dt: number) => void, devagar?: 
     }
   }).observe(alvo);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && visivel && !raf) {
+    if (!document.hidden && visivel && !raf && !fim) {
       ant = performance.now();
       raf = requestAnimationFrame(loop);
     }
   });
+  /** para de desenhar de vez */
+  return () => {
+    fim = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
 }
 
 const mouse = { x: 0, y: 0 };
@@ -126,7 +139,14 @@ function centralizar(o: Object3D) {
 // ---------------------------------------------------------------- nuvem de peças (com colisão)
 function nuvem(canvas: HTMLCanvasElement) {
   const sec = canvas.closest<HTMLElement>('section') ?? canvas;
-  const { renderer, scene, camera, medir } = base(canvas, true);
+  let parar = () => {};
+  const { renderer, scene, camera, medir } = base(canvas, true, () => {
+    // travou: as peças decorativas somem (o topo da página fica só com o fundo)
+    parar();
+    sec.classList.remove('cena-pronta');
+    canvas.style.display = 'none';
+    renderer.dispose();
+  });
   camera.position.set(0, 0, 16);
 
   const destaqueNome = canvas.dataset.destaque;
@@ -150,7 +170,7 @@ function nuvem(canvas: HTMLCanvasElement) {
   }
 
   // as peças entram uma por quadro, para não travar a página
-  const n = celular ? 4 : 7;
+  const n = celular || economico ? 4 : 7;
   const fila: number[] = Array.from({ length: n }, (_, i) => i);
   const criar = (i: number) => {
     const nome = destaqueNome && i % 2 === 0 ? destaqueNome.replace(/\.[a-z]+$/, '') : nomes[(i * 5) % nomes.length];
@@ -172,8 +192,8 @@ function nuvem(canvas: HTMLCanvasElement) {
   const limites = { x: [-4, 11] as [number, number], y: [-6.5, 6.5] as [number, number], z: [-16, 2] as [number, number] };
 
   const sm = { x: 0, y: 0 };
-  laco(sec, (t, dt) => {
-    medir(dt);
+  parar = laco(sec, (t, dt, real) => {
+    medir(real);
     if (fila.length) criar(fila.shift()!);
     const r = sec.getBoundingClientRect();
     const rol = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
@@ -249,7 +269,15 @@ function peca(canvas: HTMLCanvasElement) {
   const spec = specDe(canvas.dataset.peca ?? '');
   if (!spec) return;
   const caixa = canvas.parentElement!;
-  const { renderer, scene, camera, medir } = base(canvas, false);
+  let parar = () => {};
+  const { renderer, scene, camera, medir } = base(canvas, false, () => {
+    // travou: volta para a foto renderizada da peça (que já está embaixo do canvas)
+    parar();
+    caixa.classList.remove('peca-pronta');
+    canvas.style.display = 'none';
+    svg.remove();
+    renderer.dispose();
+  });
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('cotas');
   svg.setAttribute('aria-hidden', 'true');
@@ -569,8 +597,8 @@ function peca(canvas: HTMLCanvasElement) {
   };
   let ajuste = { zAlvo: 1, pxAlvo: 0, pyAlvo: 0 };
 
-  laco(caixa, (_, dt) => {
-    medir(dt);
+  parar = laco(caixa, (_, dt, real) => {
+    medir(real);
     if (!arrasto) {
       ang += vel * dt;
       vel += ((reduz ? 0 : 0.35) - vel) * Math.min(1, dt * 1.5);
@@ -602,8 +630,30 @@ function peca(canvas: HTMLCanvasElement) {
 }
 
 if (suporta()) {
-  depois(() => {
-    document.querySelectorAll<HTMLCanvasElement>('canvas[data-cena="peca"]').forEach(peca);
-    document.querySelectorAll<HTMLCanvasElement>('canvas[data-cena="nuvem"]').forEach(nuvem);
-  });
+  const pecas = document.querySelectorAll<HTMLCanvasElement>('canvas[data-cena="peca"]');
+  const nuvens = document.querySelectorAll<HTMLCanvasElement>('canvas[data-cena="nuvem"]');
+  if (fxLeve()) {
+    // máquina fraca: a foto renderizada da peça fica; o 3D só monta se a pessoa pedir.
+    // As peças decorativas do topo das páginas ficam desligadas.
+    pecas.forEach((c) => {
+      const caixa = c.parentElement!;
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      bt.className = 'ver-3d';
+      bt.textContent = 'Girar em 3D';
+      bt.addEventListener('click', () => {
+        bt.remove();
+        peca(c);
+      });
+      caixa.appendChild(bt);
+      caixa.classList.add('com-ver-3d');
+    });
+  } else {
+    // a peça do produto primeiro; as decorativas numa folga seguinte (duas montagens no mesmo
+    // instante seguravam a página por mais de 1 s em notebook fraco)
+    depois(() => {
+      pecas.forEach(peca);
+      depois(() => nuvens.forEach(nuvem), pecas.length ? 400 : 0);
+    });
+  }
 }
