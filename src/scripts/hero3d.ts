@@ -401,7 +401,7 @@ if (sec) {
     new IntersectionObserver(([e]) => {
       visivel = e.isIntersecting;
       if (visivel && !raf) raf = requestAnimationFrame(loop);
-    }).observe(sec);
+    }).observe(sec!);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
@@ -413,6 +413,6 @@ if (sec) {
       await renderer.compileAsync(scene, camera);
     } catch {}
     raf = requestAnimationFrame(loop);
-    sec.classList.add('is-ready');
+    sec!.classList.add('is-ready');
   }
 }
