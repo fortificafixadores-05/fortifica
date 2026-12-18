@@ -6,7 +6,10 @@ Site multipáginas da Fortifica, feito com [Astro](https://astro.build). Publica
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # gera a pasta dist/
+npm run check    # tipos + build: rode antes de entregar
 ```
+
+Para quem vai mexer (pessoa ou IA): `AGENTS.md`, `PRODUCT.md` e a pasta `docs/`.
 
 ## Onde fica cada coisa
 

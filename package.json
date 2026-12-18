@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "tipos": "astro check",
+    "check": "astro check && astro build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -19,5 +21,10 @@
     "marked": "^15.0.12",
     "sharp": "^0.35.6",
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "typescript": "^6.0.3"
   }
 }

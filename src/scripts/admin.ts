@@ -359,7 +359,8 @@ function chips(chave: 'diameters' | 'lengths' | 'finishes') {
       add(t);
     }
   };
-  box.onfocusout = (e) => {
+  // propriedade (não addEventListener): chips() roda de novo a cada produto aberto e não pode acumular ouvintes
+  (box as HTMLElement & { onfocusout: ((e: FocusEvent) => void) | null }).onfocusout = (e) => {
     const inp = e.target as HTMLInputElement;
     if (inp.tagName === 'INPUT' && inp.value.trim()) add(inp.value);
   };
